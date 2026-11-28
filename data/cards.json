@@ -24,6 +24,7 @@
       },
       "terms_url": "https://www.yonder.com/docs/account-terms-1-1",
       "rewards_url": "https://www.yonder.com/credit-cards/free-credit-card",
+      "image_url": null,
       "last_verified": "2026-10-24",
       "sources": [
         {
@@ -386,6 +387,7 @@
       },
       "terms_url": "https://www.yonder.com/docs/account-terms-1-1",
       "rewards_url": "https://www.yonder.com/credit-cards/premium-credit-card",
+      "image_url": null,
       "last_verified": "2026-10-24",
       "sources": [
         {
@@ -805,6 +807,7 @@
       },
       "terms_url": "https://www.yonder.com/docs/account-terms-1-1",
       "rewards_url": "https://www.yonder.com/debit-cards/free-debit-card",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -1185,6 +1188,7 @@
       },
       "terms_url": "https://www.yonder.com/docs/account-terms-1-1",
       "rewards_url": "https://www.yonder.com/debit-cards/premium-debit-card",
+      "image_url": null,
       "last_verified": "2026-10-24",
       "sources": [
         {
@@ -1595,6 +1599,7 @@
       },
       "terms_url": null,
       "rewards_url": "https://www.americanexpress.com/en-gb/credit-cards/platinum-cashback-everyday-credit-card/",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -2005,6 +2010,7 @@
       },
       "terms_url": null,
       "rewards_url": "https://www.americanexpress.com/en-gb/credit-cards/platinum-card/",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -2213,6 +2219,7 @@
       },
       "terms_url": null,
       "rewards_url": "https://www.americanexpress.com/en-gb/credit-cards/gold-credit-card/",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -2585,6 +2592,7 @@
       },
       "terms_url": null,
       "rewards_url": "https://www.americanexpress.com/en-gb/credit-cards/platinum-cashback-credit-card/",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -2835,6 +2843,7 @@
       },
       "terms_url": null,
       "rewards_url": "https://www.americanexpress.com/en-gb/credit-cards/ba-credit-card/",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -2938,6 +2947,7 @@
       },
       "terms_url": null,
       "rewards_url": "https://www.americanexpress.com/en-gb/credit-cards/ba-premium-plus-credit-card/",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -3359,6 +3369,7 @@
       },
       "terms_url": "https://www.americanexpress.com/en-gb/credit-cards/rewards-credit-card/",
       "rewards_url": "https://www.americanexpress.com/en-gb/credit-cards/rewards-credit-card/",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -3504,6 +3515,7 @@
       },
       "terms_url": "https://www.americanexpress.com/en-gb/credit-cards/nectar-credit-card/",
       "rewards_url": "https://www.americanexpress.com/en-gb/credit-cards/nectar-credit-card/",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -3778,6 +3790,7 @@
       },
       "terms_url": "https://www.americanexpress.com/en-gb/credit-cards/marriott-bonvoy-credit-card/",
       "rewards_url": "https://www.marriott.com/en-gb/credit-cards.mi",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -4040,6 +4053,7 @@
       },
       "terms_url": "https://www.americanexpress.com/en-gb/credit-cards/vitality-credit-card/",
       "rewards_url": "https://www.vitality.co.uk/rewards/partners/active-rewards/card/",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -4407,6 +4421,7 @@
       },
       "terms_url": "https://icm.aexp-static.com/Internet/internationalcardshop/en_gb/pdf/basic-card/Basic_Card_WG2_Sept_2013_TCs.pdf",
       "rewards_url": "https://www.americanexpress.com/en-gb/charge-cards/basic-card/",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -4455,6 +4470,7 @@
       },
       "terms_url": "https://www.barclays.co.uk/credit-cards/reward-cards/the-amazon-barclaycard/",
       "rewards_url": "https://www.barclays.co.uk/credit-cards/reward-cards/the-amazon-barclaycard/",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [],
       "rules": [
@@ -4771,6 +4787,7 @@
       },
       "terms_url": "https://www.barclays.co.uk/credit-cards/avios-cards/barclaycard-avios/",
       "rewards_url": "https://www.barclays.co.uk/credit-cards/avios-cards/barclaycard-avios/",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [],
       "rules": [
@@ -4979,6 +4996,7 @@
       },
       "terms_url": "https://www.barclays.co.uk/credit-cards/reward-cards/barclays-rewards/",
       "rewards_url": "https://www.barclays.co.uk/credit-cards/reward-cards/barclays-rewards/",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [],
       "rules": [
@@ -5122,6 +5140,7 @@
       },
       "terms_url": "https://www.barclays.co.uk/credit-cards/credit-building-credit-cards/barclays-forward/",
       "rewards_url": "https://www.barclays.co.uk/credit-cards/credit-building-credit-cards/barclays-forward/",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -5161,6 +5180,7 @@
       },
       "terms_url": "https://www.barclays.co.uk/premier-banking/current-accounts/",
       "rewards_url": "https://www.barclays.co.uk/premier-banking/current-accounts/",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -5553,6 +5573,7 @@
       },
       "terms_url": "https://www.barclays.co.uk/current-accounts/bank-account/",
       "rewards_url": "https://www.barclays.co.uk/current-accounts/bank-account/",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -5745,6 +5766,7 @@
       },
       "terms_url": "https://www.hsbc.co.uk/credit-cards/products/purchase-card/",
       "rewards_url": null,
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -5793,6 +5815,7 @@
       },
       "terms_url": "https://www.hsbc.co.uk/credit-cards/products/rewards/",
       "rewards_url": "https://www.hsbc.co.uk/credit-cards/products/rewards/faq/",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -6044,6 +6067,7 @@
       },
       "terms_url": "https://www.hsbc.co.uk/credit-cards/products/classic/",
       "rewards_url": null,
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -6092,6 +6116,7 @@
       },
       "terms_url": "https://www.hsbc.co.uk/credit-cards/products/premier/",
       "rewards_url": "https://www.hsbc.co.uk/credit-cards/products/premier/",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -6312,6 +6337,7 @@
       },
       "terms_url": "https://www.hsbc.co.uk/credit-cards/products/premier-world-elite/",
       "rewards_url": "https://www.hsbc.co.uk/credit-cards/products/premier-world-elite/",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -6532,6 +6558,7 @@
       },
       "terms_url": "https://www.hsbc.co.uk/credit-cards/products/student/",
       "rewards_url": null,
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -6594,6 +6621,7 @@
       },
       "terms_url": "https://www.hsbc.co.uk/current-accounts/products/bank-account/",
       "rewards_url": null,
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -6678,6 +6706,7 @@
       },
       "terms_url": "https://www.hsbc.co.uk/current-accounts/products/premier/",
       "rewards_url": null,
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {
@@ -6755,6 +6784,7 @@
       },
       "terms_url": "https://www.chase.co.uk/gb/en/product/chase-credit-card/",
       "rewards_url": "https://www.chase.co.uk/gb/en/product/2-percent-cashback/",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [],
       "rules": [
@@ -7117,6 +7147,7 @@
       },
       "terms_url": "https://www.johnlewismoney.com/partnership-credit-card/terms-and-conditions",
       "rewards_url": "https://www.johnlewismoney.com/partnership-credit-card",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -7585,6 +7616,7 @@
       },
       "terms_url": "https://www.marksandspencer.com/c/money/credit-card/rewards",
       "rewards_url": "https://www.marksandspencer.com/c/money/credit-card/rewards",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [],
       "rules": [
@@ -7707,6 +7739,7 @@
       },
       "terms_url": "https://www.marksandspencer.com/c/money/credit-card/purchase-plus",
       "rewards_url": "https://www.marksandspencer.com/c/money/credit-card/purchase-plus",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [],
       "rules": [
@@ -7766,6 +7799,7 @@
       },
       "terms_url": "https://www.tescobank.com/credit-cards/all-round-credit-card/",
       "rewards_url": "https://www.tescobank.com/credit-cards/rewards/",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -7957,6 +7991,7 @@
       },
       "terms_url": "https://uk.virginmoney.com/cards/products/vaa-cards/",
       "rewards_url": "https://uk.virginmoney.com/cards/vaa-cards/reward-terms/",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -8293,6 +8328,7 @@
       },
       "terms_url": "https://uk.virginmoney.com/cards/products/vaa-cards/",
       "rewards_url": "https://uk.virginmoney.com/cards/vaa-cards/reward-plus-terms/",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -8629,6 +8665,7 @@
       },
       "terms_url": "https://uk.virginmoney.com/cards/products/all-round-cards/",
       "rewards_url": "https://uk.virginmoney.com/service/rewards/virgin-money-cashback/terms/",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -8743,6 +8780,7 @@
       },
       "terms_url": "https://uk.virginmoney.com/cards/products/travel-cards/",
       "rewards_url": "https://uk.virginmoney.com/service/rewards/virgin-money-cashback/terms/",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -8857,6 +8895,7 @@
       },
       "terms_url": "https://www.lloydsbank.com/credit-cards/ultra.html",
       "rewards_url": "https://www.lloydsbank.com/credit-cards/ultra.html",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -9003,6 +9042,7 @@
       },
       "terms_url": "https://www.lloydsbank.com/credit-cards/mastercard-world-elite.html",
       "rewards_url": "https://www.lloydsbank.com/credit-cards/mastercard-world-elite.html",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -9153,6 +9193,7 @@
       },
       "terms_url": "https://www.lloydsbank.com/credit-cards/everyday-spending.html",
       "rewards_url": "https://www.lloydsbank.com/credit-cards/everyday-spending.html",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -9192,6 +9233,7 @@
       },
       "terms_url": "https://www.lloydsbank.com/credit-cards/large-purchase.html",
       "rewards_url": null,
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -9240,6 +9282,7 @@
       },
       "terms_url": "https://www.lloydsbank.com/current-accounts/help-and-guidance/debit-cards.html",
       "rewards_url": null,
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -9279,6 +9322,7 @@
       },
       "terms_url": "https://www.natwest.com/credit-cards/travel-reward-credit-card.html",
       "rewards_url": "https://www.natwest.com/myrewards/terms-and-exclusions.html",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -9440,6 +9484,7 @@
       },
       "terms_url": "https://www.natwest.com/credit-cards/the-natwest-credit-card.html",
       "rewards_url": null,
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -9479,6 +9524,7 @@
       },
       "terms_url": "https://www.natwest.com/credit-cards/reward-credit-card.html",
       "rewards_url": "https://www.natwest.com/myrewards/terms-and-exclusions.html",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [],
       "rules": [
@@ -9642,6 +9688,7 @@
       },
       "terms_url": "https://www.natwest.com/credit-cards/reward-black-credit-card.html",
       "rewards_url": "https://www.natwest.com/myrewards/terms-and-exclusions.html",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [],
       "rules": [
@@ -9805,6 +9852,7 @@
       },
       "terms_url": null,
       "rewards_url": null,
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -9856,6 +9904,7 @@
       },
       "terms_url": null,
       "rewards_url": "https://www.natwest.com/myrewards/terms-and-exclusions.html",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -10009,6 +10058,7 @@
       },
       "terms_url": null,
       "rewards_url": "https://www.natwest.com/myrewards/terms-and-exclusions.html",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [],
       "rules": [
@@ -10143,6 +10193,7 @@
       },
       "terms_url": null,
       "rewards_url": "https://www.natwest.com/myrewards/terms-and-exclusions.html",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [],
       "rules": [
@@ -10277,6 +10328,7 @@
       },
       "terms_url": null,
       "rewards_url": null,
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [],
       "rules": [],
@@ -10318,6 +10370,7 @@
       },
       "terms_url": null,
       "rewards_url": "https://www.natwest.com/myrewards/terms-and-exclusions.html",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -10462,6 +10515,7 @@
       },
       "terms_url": null,
       "rewards_url": "https://www.natwest.com/myrewards/terms-and-exclusions.html",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [],
       "rules": [
@@ -10596,6 +10650,7 @@
       },
       "terms_url": "https://www.santander.co.uk/personal/credit-cards/santander-world-elite-mastercard",
       "rewards_url": "https://www.santander.co.uk/personal/credit-cards/santander-world-elite-mastercard",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -10725,6 +10780,7 @@
       },
       "terms_url": "https://www.santander.co.uk/personal/credit-cards/santander-rewards-credit-card",
       "rewards_url": "https://www.santander.co.uk/personal/credit-cards/santander-rewards-credit-card",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -11016,6 +11072,7 @@
       },
       "terms_url": "https://www.santander.co.uk/personal/credit-cards/all-in-one-credit-card",
       "rewards_url": "https://www.santander.co.uk/personal/credit-cards/all-in-one-credit-card",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -11123,6 +11180,7 @@
       },
       "terms_url": "https://www.revolut.com/a-radically-better-account/",
       "rewards_url": "https://www.revolut.com/rev-points/",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -11251,6 +11309,7 @@
       },
       "terms_url": "https://www.revolut.com/revolut-plus/",
       "rewards_url": "https://www.revolut.com/rev-points/",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -11415,6 +11474,7 @@
       },
       "terms_url": "https://www.revolut.com/revolut-premium/",
       "rewards_url": "https://www.revolut.com/rev-points/",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -11570,6 +11630,7 @@
       },
       "terms_url": "https://www.revolut.com/metal/",
       "rewards_url": "https://www.revolut.com/rev-points/",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -11725,6 +11786,7 @@
       },
       "terms_url": "https://www.revolut.com/ultra-plan/",
       "rewards_url": "https://www.revolut.com/rev-points/",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -11894,6 +11956,7 @@
       },
       "terms_url": "https://monzo.com/credit-cards/aura",
       "rewards_url": "https://monzo.com/credit-cards/aura",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -12082,6 +12145,7 @@
       },
       "terms_url": "https://monzo.com/credit-cards/flex-build",
       "rewards_url": "https://monzo.com/credit-cards/flex",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -12176,6 +12240,7 @@
       },
       "terms_url": "https://monzo.com/credit-cards/flex",
       "rewards_url": "https://monzo.com/credit-cards/flex",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -12300,6 +12365,7 @@
       },
       "terms_url": "https://monzo.com/current-account/personal",
       "rewards_url": "https://monzo.com/current-account/personal",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [],
       "rules": [
@@ -12371,6 +12437,7 @@
       },
       "terms_url": "https://www.chase.co.uk/gb/en/product/chase-account/",
       "rewards_url": "https://www.chase.co.uk/gb/en/product/2-percent-cashback/",
+      "image_url": null,
       "last_verified": "2026-11-03",
       "sources": [
         {
@@ -12752,6 +12819,7 @@
       },
       "terms_url": "https://www.barclays.co.uk/credit-cards/avios-cards/barclaycard-avios-plus/",
       "rewards_url": "https://www.barclays.co.uk/credit-cards/avios-cards/barclaycard-avios-plus/",
+      "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
         {

@@ -8,8 +8,15 @@ import type { SiteData } from "@/lib/data";
 const TIER_TITLES: Record<Tier, { title: string; note: string }> = {
   known: { title: "Every number known", note: "Ranked by what you get back." },
   partly_known: { title: "Partly known", note: "Something about these is unconfirmed, so they rank below fully known cards." },
+  points_only: { title: "Earns points, £ value unknown", note: "We don't have a £ value for these points, so they can't be ranked against cashback. Sorted by points per £1." },
   unknown: { title: "Can't calculate yet", note: "We're missing data for these cards at this shop." },
   not_accepted: { title: "Not accepted here", note: "" },
+};
+
+const NETWORK_COLOURS: Record<string, string> = {
+  Visa: "from-blue-700 to-blue-900",
+  Mastercard: "from-orange-500 to-red-700",
+  "American Express": "from-sky-500 to-sky-800",
 };
 
 function todayIso() {
@@ -44,14 +51,48 @@ export default function ShopSearch({ data }: { data: SiteData }) {
     return recommend(data.cards, { merchant, amount, foreignCurrency: foreign, today: todayIso() }, data);
   }, [merchant, amount, amountOk, foreign, data]);
 
-  const groups = useMemo(() => {
-    if (!rec) return [];
-    const order: Tier[] = ["known", "partly_known", "unknown", "not_accepted"];
-    return order.map((tier) => ({ tier, results: rec.results.filter((r) => r.tier === tier) })).filter((g) => g.results.length);
+  const byTier = useMemo(() => {
+    const out = {} as Record<Tier, CardResult[]>;
+    for (const t of Object.keys(TIER_TITLES) as Tier[]) out[t] = rec ? rec.results.filter((r) => r.tier === t) : [];
+    return out;
   }, [rec]);
+
+  const group = (tier: Tier, collapsible: boolean) => {
+    const results = byTier[tier];
+    if (!results.length || !rec) return null;
+    const body = (
+      <ol className="mt-3 space-y-3">
+        {results.map((r) => (
+          <ResultCard key={r.card.id} r={r} rank={tier === "known" ? rec.results.indexOf(r) + 1 : null} />
+        ))}
+      </ol>
+    );
+    const heading = (
+      <>
+        {TIER_TITLES[tier].title} <span className="font-normal text-slate-500">({results.length})</span>
+      </>
+    );
+    if (collapsible) {
+      return (
+        <details className="mt-8">
+          <summary className="cursor-pointer text-lg font-semibold">{heading}</summary>
+          {TIER_TITLES[tier].note && <p className="mt-1 text-sm text-slate-500">{TIER_TITLES[tier].note}</p>}
+          {body}
+        </details>
+      );
+    }
+    return (
+      <div className="mt-8 first:mt-0">
+        <h2 className="text-lg font-semibold">{heading}</h2>
+        <p className="mt-1 text-sm text-slate-500">{TIER_TITLES[tier].note}</p>
+        {body}
+      </div>
+    );
+  };
 
   return (
     <div>
+      <div className="max-w-2xl">
       {/* Shop picker */}
       <label htmlFor="shop" className="block text-sm font-medium text-slate-700">
         Where are you buying?
@@ -141,41 +182,32 @@ export default function ShopSearch({ data }: { data: SiteData }) {
 
       {/* Results */}
       {!merchant && <p className="mt-8 text-slate-500">Pick a shop to see every card ranked, with the maths and sources.</p>}
+      </div>
 
       {rec && (
         <section className="mt-8" aria-live="polite">
-          <p className="rounded-lg bg-blue-50 p-4 text-[15px] leading-relaxed text-blue-950">{rec.why}</p>
+          <p className="max-w-2xl rounded-lg bg-blue-50 p-4 text-[15px] leading-relaxed text-blue-950">{rec.why}</p>
 
-          {groups.map(({ tier, results }) => {
-            const body = (
-              <ol className="mt-3 space-y-3">
-                {results.map((r) => (
-                  <ResultCard key={r.card.id} r={r} rank={tier === "known" ? rec.results.indexOf(r) + 1 : null} />
-                ))}
-              </ol>
-            );
-            const heading = (
-              <>
-                {TIER_TITLES[tier].title} <span className="font-normal text-slate-500">({results.length})</span>
-              </>
-            );
-            if (tier === "unknown" || tier === "not_accepted") {
-              return (
-                <details key={tier} className="mt-8">
-                  <summary className="cursor-pointer text-lg font-semibold">{heading}</summary>
-                  {TIER_TITLES[tier].note && <p className="mt-1 text-sm text-slate-500">{TIER_TITLES[tier].note}</p>}
-                  {body}
-                </details>
-              );
-            }
-            return (
-              <div key={tier} className="mt-8">
-                <h2 className="text-lg font-semibold">{heading}</h2>
-                <p className="mt-1 text-sm text-slate-500">{TIER_TITLES[tier].note}</p>
-                {body}
-              </div>
-            );
-          })}
+          {/* £ results and points results side by side on wider screens, stacked on phones. */}
+          <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-6">
+            <div>
+              {group("known", false)}
+              {group("partly_known", false)}
+              {!byTier.known.length && !byTier.partly_known.length && <p className="text-slate-500">No card has a £ value we can confirm here.</p>}
+            </div>
+            <div>
+              {group("points_only", false)}
+              {!byTier.points_only.length && (
+                <div>
+                  <h2 className="text-lg font-semibold">{TIER_TITLES.points_only.title}</h2>
+                  <p className="mt-1 text-sm text-slate-500">None for this purchase.</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {group("unknown", true)}
+          {group("not_accepted", true)}
         </section>
       )}
     </div>
@@ -186,20 +218,32 @@ function ResultCard({ r, rank }: { r: CardResult; rank: number | null }) {
   return (
     <li className="rounded-xl border border-slate-200 p-4 shadow-sm">
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+        <CardPicture r={r} />
+        <div className="min-w-0 flex-1">
           <p className="font-semibold leading-snug">
             {rank !== null && <span className="mr-1.5 text-slate-400">{rank}.</span>}
             {r.card.name}
           </p>
           <p className="text-sm text-slate-500">
-            {r.card.issuer ?? "Issuer unknown"} · {r.card.network ?? "network unknown"}
+            {r.card.issuer ?? "Issuer unknown"}
+            {r.card.network !== r.card.issuer && <> · {r.card.network ?? "network unknown"}</>}
           </p>
         </div>
-        <div className="shrink-0 text-right">
-          <p className={`text-xl font-bold ${r.netPercent === null ? "text-slate-400" : r.netPercent < 0 ? "text-red-700" : "text-slate-900"}`}>
-            {r.netPercent === null ? "unknown" : fmtPercent(r.netPercent)}
-          </p>
-          {r.netAmount !== null && <p className="text-sm text-slate-600">{fmtPounds(r.netAmount)}</p>}
+        <div className="max-w-[38%] shrink-0 text-right">
+          {r.points ? (
+            <>
+              <p className="text-xl font-bold text-slate-900">{r.points.amount.toLocaleString("en-GB")}</p>
+              <p className="text-xs leading-snug text-slate-600">{r.points.name}</p>
+              {r.feeAmount ? <p className="text-sm text-red-700">{fmtPounds(-r.feeAmount)} fees</p> : null}
+            </>
+          ) : (
+            <>
+              <p className={`text-xl font-bold ${r.netPercent === null ? "text-slate-400" : r.netPercent < 0 ? "text-red-700" : "text-slate-900"}`}>
+                {r.netPercent === null ? "unknown" : fmtPercent(r.netPercent)}
+              </p>
+              {r.netAmount !== null && <p className="text-sm text-slate-600">{fmtPounds(r.netAmount)}</p>}
+            </>
+          )}
         </div>
       </div>
 
@@ -242,6 +286,26 @@ function ResultCard({ r, rank }: { r: CardResult; rank: number | null }) {
         ))}
       </div>
     </li>
+  );
+}
+
+/** The card's picture, or a placeholder in the network's colours until a picture is added to the Sheet. */
+function CardPicture({ r }: { r: CardResult }) {
+  const url = r.card.image_url;
+  if (url) {
+    const src = /^https?:\/\//.test(url) ? url : `/cards/${url}`;
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={src} alt={`${r.card.name ?? "Card"} picture`} className="h-10 w-16 shrink-0 rounded-md object-cover ring-1 ring-slate-200" />
+    );
+  }
+  const colours = NETWORK_COLOURS[r.card.network ?? ""] ?? "from-slate-500 to-slate-700";
+  const issuer = (r.card.issuer ?? "?").replace(/\s*\(.*\)$/, "");
+  return (
+    <div aria-hidden className={`flex h-10 w-16 shrink-0 flex-col justify-between rounded-md bg-gradient-to-br p-1 text-white ${colours}`}>
+      <span className="truncate text-[8px] font-semibold leading-none">{issuer}</span>
+      <span className="self-end text-[7px] leading-none opacity-80">{r.card.network === "American Express" ? "AMEX" : (r.card.network ?? "").toUpperCase()}</span>
+    </div>
   );
 }
 

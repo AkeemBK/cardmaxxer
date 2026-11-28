@@ -74,6 +74,8 @@ export type Card = {
   };
   terms_url: string | null;
   rewards_url: string | null;
+  /** Optional picture of the card: a web link, or a file name in apps/web/public/cards/. */
+  image_url?: string | null;
   last_verified: string | null;
   sources: Source[];
   rules: Rule[];
@@ -134,7 +136,19 @@ export type ShownSource = {
   status: string | null;
 };
 
-export type Tier = "known" | "partly_known" | "unknown" | "not_accepted";
+/**
+ * known: every number known. partly_known: £ value known, something else unconfirmed.
+ * points_only: earns points we can't value in £ (shown separately, never ranked against £).
+ * unknown: can't calculate. not_accepted: the shop doesn't take this card.
+ */
+export type Tier = "known" | "partly_known" | "points_only" | "unknown" | "not_accepted";
+
+export type PointsEarned = {
+  /** Points for this purchase, before any rounding by the issuer. */
+  amount: number;
+  perPound: number;
+  name: string;
+};
 
 export type CardResult = {
   card: Card;
@@ -145,6 +159,10 @@ export type CardResult = {
   netAmount: number | null;
   rewardPercent: number | null;
   feePercent: number | null;
+  /** Set when the card earns points with no known £ value. */
+  points: PointsEarned | null;
+  /** Foreign fee in £ for this purchase (0 when paying in pounds). null = unknown. */
+  feeAmount: number | null;
   /** One line per step of the maths, in plain English. */
   maths: string[];
   /** Short reasons why something is unknown. Empty = fully known. */

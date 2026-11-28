@@ -7,7 +7,7 @@
 //   intro offers), use the standard, lower figure and say so in a label.
 // - Benefits without a clear money value are labels, never part of the score.
 import type {
-  Card, CardResult, Condition, Data, Label, Program, Purchase, Recommendation, Rule, ShownSource, Tier,
+  Card, CardResult, Condition, Data, Label, PointsEarned, Program, Purchase, Recommendation, Rule, ShownSource, Tier,
 } from "./types.ts";
 
 type Verdict = "yes" | "no" | "unknown";
@@ -26,7 +26,7 @@ export function fmtPounds(n: number): string {
   const sign = n < 0 ? "−" : "";
   return `${sign}£${Math.abs(n).toFixed(2)}`;
 }
-const fmtNumber = (n: number) => (Number.isInteger(n) ? String(n) : String(Math.round(n * 1000) / 1000));
+const fmtNumber = (n: number) => (Math.round(n * 1000) / 1000).toLocaleString("en-GB", { maximumFractionDigits: 3 });
 const fmtMoney = (n: number) => `£${n.toLocaleString("en-GB")}`;
 
 // ---------- conditions ----------
@@ -148,7 +148,7 @@ export function evaluateRule(rule: Rule, p: Purchase, data: Pick<Data, "membersh
 }
 
 // ---------- valuing a rule ----------
-type RuleValue = { percent: number | null; text: string; unknownReason?: string };
+type RuleValue = { percent: number | null; text: string; unknownReason?: string; points?: { perPound: number; name: string } };
 
 export function valueRule(rule: Rule, card: Card, programs: Program[]): RuleValue {
   const program = programs.find((x) => x.id === rule.program_id);
@@ -164,13 +164,13 @@ export function valueRule(rule: Rule, card: Card, programs: Program[]): RuleValu
     const name = program?.currency ?? program?.name ?? rule.program_id ?? "points";
     const earn = `${fmtNumber(rule.rate)} ${name} per £1`;
     if (!program) {
-      return { percent: null, text: `${earn} (value unknown)`, unknownReason: `We don't have "${rule.program_id}" in our points list, so its value is unknown` };
+      return { percent: null, text: `${earn}`, unknownReason: `We don't have "${rule.program_id}" in our points list, so its value is unknown`, points: { perPound: rule.rate, name } };
     }
     const conv = program.conversions.find(
       (c) => c.to_program_id === "cashback_gbp" && c.pence_per_unit !== null && (c.card_ids === null || c.card_ids.includes(card.id)),
     );
     if (!conv || conv.pence_per_unit === null) {
-      return { percent: null, text: `${earn} (value unknown)`, unknownReason: `We don't have a £ value for ${name}` };
+      return { percent: null, text: `${earn}`, unknownReason: `We don't have a £ value for ${name}`, points: { perPound: rule.rate, name } };
     }
     const pct = rule.rate * conv.pence_per_unit;
     const how = conv.type ? `, as ${conv.type.replace(/_/g, " ")}` : "";
@@ -196,15 +196,11 @@ export function evaluateCard(card: Card, p: Purchase, data: Data): CardResult {
   let tier: Tier | null = null;
 
   // 1. Will the shop take this card?
-  if (!card.network) {
-    unknowns.push("Card network (Visa, Mastercard or Amex) unknown, so we can't confirm it's accepted");
-  } else if (card.network === "American Express") {
-    if (p.merchant.accepts_amex === false) {
-      tier = "not_accepted";
-      labels.push({ kind: "warning", text: `${shop} doesn't accept American Express` });
-    } else if (p.merchant.accepts_amex === null) {
-      unknowns.push(`We haven't confirmed ${shop} accepts American Express`);
-    }
+  // Founder decision (2026-11-28): Amex acceptance isn't checked for now. Only a shop
+  // explicitly marked "doesn't accept Amex" in the Sheet (accepts_amex = FALSE) has an effect.
+  if (card.network === "American Express" && p.merchant.accepts_amex === false) {
+    tier = "not_accepted";
+    labels.push({ kind: "warning", text: `${shop} doesn't accept American Express` });
   }
 
   // 2. Earning rules.
@@ -230,19 +226,34 @@ export function evaluateCard(card: Card, p: Purchase, data: Data): CardResult {
 
   let rewardPercent: number | null = null;
   let applied: Scored[] = [];
+  let points: PointsEarned | null = null;
   if (confirmed.length === 0) {
+    // Founder decision (2026-11-28): no confirmed earning rate counts as 0 rewards, not unknown.
+    rewardPercent = 0;
     if (maybe.length) {
+      maths.push("Earn: 0 confirmed (a bonus may apply)");
       for (const m of maybe) {
         unknowns.push(`${m.value.percent !== null ? `${fmtPercent(m.value.percent)} ` : ""}${m.rule.name ?? "a bonus"} may apply, but we can't confirm ${shop} qualifies`);
       }
-    } else if (card.reward_program_id === null && everyday.length === 0) {
-      unknowns.push("We don't know if this card earns rewards");
+    } else if (everyday.length === 0) {
+      maths.push("Earn: 0 rewards (none in our data yet)");
     } else {
-      unknowns.push(`None of this card's earning rates are confirmed for ${shop}`);
+      maths.push(`Earn: 0 (none of this card's rates apply at ${shop})`);
     }
   } else {
     const valueUnknown = confirmed.filter((s) => s.value.percent === null);
-    if (valueUnknown.length) {
+    if (valueUnknown.length && valueUnknown.every((s) => s.value.points)) {
+      // Points we can't turn into £: show how many you'd earn, but never rank them against £.
+      const best = [...valueUnknown].sort((a, b) => b.value.points!.perPound - a.value.points!.perPound)[0];
+      const { perPound, name } = best.value.points!;
+      points = { amount: Math.round(perPound * p.amount * 100) / 100, perPound, name };
+      maths.push(`Earn: ${best.value.text} = ${fmtNumber(points.amount)} ${name} on ${fmtPounds(p.amount)} (£ value unknown)`);
+      applied = [best];
+      for (const l of best.outcome.labels) labels.push(l);
+      for (const cap of best.rule.caps) {
+        if (cap.amount !== null) labels.push({ kind: "info", text: `Capped at ${fmtNumber(cap.amount)} ${cap.unit ?? ""}`.trim() });
+      }
+    } else if (valueUnknown.length) {
       for (const s of valueUnknown) unknowns.push(s.value.unknownReason ?? "Value unknown");
       maths.push(`Earn: ${valueUnknown[0].value.text}`);
       applied = valueUnknown;
@@ -305,15 +316,20 @@ export function evaluateCard(card: Card, p: Purchase, data: Data): CardResult {
       maths.push(
         feePercent === 0
           ? "Foreign fee: none"
-          : `Foreign fee: −${fmtPercent(m)}${f ? ` and ${fmtPounds(f)} per transaction` : ""} = −${fmtPercent(feePercent)}`,
+          : f
+            ? `Foreign fee: −${fmtPercent(m)} and ${fmtPounds(f)} per transaction = −${fmtPercent(feePercent)}`
+            : `Foreign fee: −${fmtPercent(m)}`,
       );
     }
   }
 
+  const feeAmount = feePercent !== null ? Math.round(p.amount * feePercent) / 100 : null;
+
   // 4. Net result.
-  const netPercent = rewardPercent !== null && feePercent !== null ? rewardPercent - feePercent : null;
+  const netPercent = !points && rewardPercent !== null && feePercent !== null ? rewardPercent - feePercent : null;
   const netAmount = netPercent !== null ? Math.round(p.amount * netPercent) / 100 : null;
   if (netPercent !== null) maths.push(`Net: ${fmtPercent(netPercent)} = ${fmtPounds(netAmount!)} on ${fmtPounds(p.amount)}`);
+  else if (points && feeAmount) maths.push(`You also pay ${fmtPounds(feeAmount)} in foreign fees`);
   else if (maths.length === 0) maths.push("Earn: unknown");
 
   // 5. Benefits (labels only, never part of the score).
@@ -336,13 +352,13 @@ export function evaluateCard(card: Card, p: Purchase, data: Data): CardResult {
   const shaky = [...card.sources, ...applied.flatMap((s) => s.rule.sources)].find((s) => s.status && SHAKY_SOURCE.has(s.status));
   if (shaky) labels.push({ kind: "warning", text: `One of our sources for this card is marked "${shaky.status!.replace("_", " ")}"` });
 
-  if (tier === null) tier = netPercent === null ? "unknown" : unknowns.length ? "partly_known" : "known";
+  if (tier === null) tier = points ? "points_only" : netPercent === null ? "unknown" : unknowns.length ? "partly_known" : "known";
 
-  let headline = netPercent !== null ? `${fmtPercent(netPercent)} back` : "an unknown amount back";
+  let headline = points ? `${fmtNumber(points.amount)} ${points.name}` : netPercent !== null ? `${fmtPercent(netPercent)} back` : "an unknown amount back";
   if (p.foreignCurrency && feePercent !== null) headline += feePercent === 0 ? " with no foreign fee" : ` after a ${fmtPercent(feePercent)} foreign fee`;
 
   return {
-    card, tier, netPercent, netAmount, rewardPercent, feePercent,
+    card, tier, netPercent, netAmount, rewardPercent, feePercent, points, feeAmount,
     maths, unknowns, labels: dedupeLabels(labels), sources, headline,
   };
 }
@@ -370,7 +386,7 @@ function pickSources(card: Card, appliedRules: Rule[]): ShownSource[] {
 }
 
 // ---------- all cards ----------
-const TIER_ORDER: Record<Tier, number> = { known: 0, partly_known: 1, unknown: 2, not_accepted: 3 };
+const TIER_ORDER: Record<Tier, number> = { known: 0, partly_known: 1, points_only: 2, unknown: 3, not_accepted: 4 };
 
 export function recommend(cards: Card[], p: Purchase, data: Data): Recommendation {
   const results = cards.map((c) => evaluateCard(c, p, data));
@@ -378,6 +394,7 @@ export function recommend(cards: Card[], p: Purchase, data: Data): Recommendatio
     (a, b) =>
       TIER_ORDER[a.tier] - TIER_ORDER[b.tier] ||
       (b.netPercent ?? -Infinity) - (a.netPercent ?? -Infinity) ||
+      (b.points?.perPound ?? -Infinity) - (a.points?.perPound ?? -Infinity) ||
       (a.card.name ?? "").localeCompare(b.card.name ?? ""),
   );
   return { results, why: explain(results) };
@@ -391,10 +408,14 @@ function explain(results: CardResult[]): string {
     const known = results.filter((r) => r.tier === "known").length;
     const others = known > 1 ? `, the most of the ${known} cards where every number is known` : ", and it's the only card where every number is known";
     const beatenMaybe = results.some((r) => r.tier === "partly_known" && (r.netPercent ?? -Infinity) > (top.netPercent ?? 0));
-    return `${name} comes top: ${top.headline}${others}.${beatenMaybe ? " Some cards might pay more, but part of their maths is unknown." : ""}`;
+    const pointsNote = results.some((r) => r.tier === "points_only") ? " Cards earning points we can't value in £ are shown separately." : "";
+    return `${name} comes top: ${top.headline}${others}.${beatenMaybe ? " Some cards might pay more, but part of their maths is unknown." : ""}${pointsNote}`;
   }
   if (top.tier === "partly_known") {
     return `We can't name a best card with confidence: every card has at least one unknown. ${name} has the highest confirmed return (${top.headline}).`;
+  }
+  if (top.tier === "points_only") {
+    return "We can't confirm a £ value for any card here. The cards below earn points we can't value in £, so we can't say which is best.";
   }
   return "We don't have enough data to rank cards for this purchase yet.";
 }
