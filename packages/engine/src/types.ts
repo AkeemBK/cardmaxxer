@@ -1,0 +1,162 @@
+// Shapes of the data in /data (made by scripts/import-sheet.mjs).
+// null always means "unknown".
+
+export type Source = {
+  id: string;
+  type: string | null;
+  url: string | null;
+  title: string | null;
+  published: string | null;
+  last_checked: string | null;
+  status: string | null;
+};
+
+export type Condition = {
+  id: string;
+  group: string | null;
+  type: string | null;
+  operator: string | null;
+  value_1: string | null;
+  value_2: string | null;
+  unit: string | null;
+  category_id: string | null;
+  merchant_id: string | null;
+  membership_id: string | null;
+  event_id: string | null;
+};
+
+export type Cap = {
+  id: string;
+  type: string | null; // "spend" | "reward"
+  amount: number | null;
+  unit: string | null;
+  reset_frequency: string | null;
+};
+
+export type Rule = {
+  id: string;
+  name: string | null;
+  type: string | null; // base | tier | category | merchant | promotion | threshold | membership | event
+  program_id: string | null;
+  rate: number | null;
+  rate_unit: string | null; // points_per_pound | cashback_percent (as a fraction: 0.01 = 1%) | fixed_points | fixed_cashback
+  priority: number | null;
+  stacking: string | null; // highest_applicable | override | stack_additive | conditional | unknown
+  start_date: string | null;
+  end_date: string | null;
+  active: boolean | null;
+  calculation_method: string | null; // conditional | user_input_required
+  conditions: Condition[];
+  caps: Cap[];
+  sources: Source[];
+};
+
+export type Benefit = {
+  id: string;
+  type: string | null;
+  name: string | null;
+  value: number | null;
+  unit: string | null;
+};
+
+export type Card = {
+  id: string;
+  name: string | null;
+  issuer: string | null;
+  network: string | null;
+  card_type: string | null; // credit | debit | charge
+  reward_program_id: string | null;
+  annual_fee: number | null;
+  fx: {
+    rate_basis: string | null;
+    markup_percent: number | null; // 2.99 means 2.99%
+    fixed_fee: number | null; // £ per foreign transaction
+  };
+  terms_url: string | null;
+  rewards_url: string | null;
+  last_verified: string | null;
+  sources: Source[];
+  rules: Rule[];
+  caps: Cap[];
+  benefits: Benefit[];
+};
+
+export type Merchant = {
+  id: string;
+  name: string | null;
+  group: string | null;
+  accepts_amex: boolean | null;
+  categories: string[] | null; // null = the Sheet doesn't list categories yet
+  flags: Record<string, boolean | null>;
+};
+
+export type Conversion = {
+  id: string;
+  to_program_id: string;
+  pence_per_unit: number | null;
+  type: string | null;
+  card_ids: string[] | null; // null = applies to every card
+};
+
+export type Program = {
+  id: string;
+  name: string | null;
+  type: string | null; // points | cashback | voucher
+  currency: string | null;
+  conversions: Conversion[];
+};
+
+export type Membership = { id: string; name: string | null };
+
+export type Data = {
+  cards: Card[];
+  merchants: Merchant[];
+  programs: Program[];
+  memberships: Membership[];
+};
+
+export type Purchase = {
+  merchant: Merchant;
+  amount: number; // £
+  foreignCurrency: boolean;
+  today: string; // YYYY-MM-DD
+};
+
+export type Label = {
+  kind: "benefit" | "info" | "warning";
+  text: string;
+};
+
+export type ShownSource = {
+  title: string;
+  url: string | null;
+  last_checked: string | null;
+  status: string | null;
+};
+
+export type Tier = "known" | "partly_known" | "unknown" | "not_accepted";
+
+export type CardResult = {
+  card: Card;
+  tier: Tier;
+  /** Net return as a percent of the purchase (rewards minus fees). null = unknown. */
+  netPercent: number | null;
+  /** Net return in £ for this purchase. null = unknown. */
+  netAmount: number | null;
+  rewardPercent: number | null;
+  feePercent: number | null;
+  /** One line per step of the maths, in plain English. */
+  maths: string[];
+  /** Short reasons why something is unknown. Empty = fully known. */
+  unknowns: string[];
+  labels: Label[];
+  sources: ShownSource[];
+  /** Short phrase used in the "why it's top" sentence. */
+  headline: string;
+};
+
+export type Recommendation = {
+  results: CardResult[];
+  /** One plain sentence on why the top card is top (or why we can't say). */
+  why: string;
+};

@@ -1,0 +1,296 @@
+// Automatic checks for the recommendation engine. Run with: npm test (from the repo root).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { recommend, evaluateCard } from "../src/index.ts";
+import type { Card, Condition, Data, Merchant, Program, Purchase, Rule } from "../src/index.ts";
+
+// ---------- tiny builders for fake test data ----------
+const src = { id: "S1", type: "official_issuer_page", url: "https://bank.example/card", title: "Card page", published: null, last_checked: "2026-11-01", status: "verified" };
+
+function rule(over: Partial<Rule>): Rule {
+  return {
+    id: "R", name: "Everyday cashback", type: "base", program_id: "cashback_gbp", rate: 0.01, rate_unit: "cashback_percent",
+    priority: 1, stacking: "highest_applicable", start_date: null, end_date: null, active: true,
+    calculation_method: "conditional", conditions: [], caps: [], sources: [src], ...over,
+  };
+}
+function cond(over: Partial<Condition>): Condition {
+  return { id: "C", group: "1", type: null, operator: "=", value_1: null, value_2: null, unit: null, category_id: null, merchant_id: null, membership_id: null, event_id: null, ...over };
+}
+function card(over: Partial<Card>): Card {
+  return {
+    id: "card", name: "Test Card", issuer: "Test Bank", network: "Visa", card_type: "credit", reward_program_id: "cashback_gbp",
+    annual_fee: 0, fx: { rate_basis: "network_rate", markup_percent: 0, fixed_fee: 0 },
+    terms_url: "https://bank.example/terms", rewards_url: null, last_verified: "2026-11-01",
+    sources: [], rules: [rule({})], caps: [], benefits: [], ...over,
+  };
+}
+const shop = (over: Partial<Merchant> = {}): Merchant => ({ id: "M1", name: "Shop", group: "Grocery", accepts_amex: true, categories: ["groceries"], flags: {}, ...over });
+const programs: Program[] = [
+  { id: "cashback_gbp", name: "Cashback", type: "cashback", currency: "GBP", conversions: [] },
+  { id: "pts", name: "Test Points", type: "points", currency: "Test points", conversions: [{ id: "X", to_program_id: "cashback_gbp", pence_per_unit: 0.5, type: "voucher_face_value", card_ids: null }] },
+  { id: "air", name: "Air Miles", type: "points", currency: "Air miles", conversions: [] },
+];
+const data = (cards: Card[]): Data => ({ cards, merchants: [], programs, memberships: [{ id: "club", name: "Club membership" }] });
+const buy = (over: Partial<Purchase> = {}): Purchase => ({ merchant: shop(), amount: 100, foreignCurrency: false, today: "2026-11-28", ...over });
+const one = (c: Card, p: Purchase = buy()) => evaluateCard(c, p, data([c]));
+const hasLabel = (r: ReturnType<typeof one>, text: RegExp) => r.labels.some((l) => text.test(l.text));
+
+// ---------- basic maths ----------
+test("plain cashback: 1% on £100 is £1, fully known", () => {
+  const r = one(card({}));
+  assert.equal(r.tier, "known");
+  assert.equal(r.netPercent, 1);
+  assert.equal(r.netAmount, 1);
+  assert.deepEqual(r.unknowns, []);
+});
+
+// ---------- point valuations ----------
+test("points are turned into pounds using the stated value, and the value is shown", () => {
+  const r = one(card({ rules: [rule({ program_id: "pts", rate: 2, rate_unit: "points_per_pound" })] }));
+  assert.equal(r.netPercent, 1); // 2 points × 0.5p = 1p per £1
+  assert.ok(r.maths.some((m) => m.includes("0.5p each")));
+  assert.equal(r.tier, "known");
+});
+
+test("points with no £ value are unknown, never guessed", () => {
+  const r = one(card({ rules: [rule({ program_id: "air", rate: 1.5, rate_unit: "points_per_pound" })] }));
+  assert.equal(r.netPercent, null);
+  assert.equal(r.tier, "unknown");
+  assert.ok(r.unknowns.some((u) => /value/i.test(u)));
+});
+
+test("a points value limited to other cards is not used for this card", () => {
+  const limited: Program = { ...programs[1], id: "lim", conversions: [{ ...programs[1].conversions[0], card_ids: ["someone_else"] }] };
+  const c = card({ rules: [rule({ program_id: "lim", rate: 1, rate_unit: "points_per_pound" })] });
+  const r = evaluateCard(c, buy(), { ...data([c]), programs: [...programs, limited] });
+  assert.equal(r.netPercent, null);
+});
+
+// ---------- caps ----------
+test("reward cap: 2% capped at £20 a month on a £2,000 purchase pays £20 (1%)", () => {
+  const c = card({ rules: [rule({ rate: 0.02, caps: [{ id: "cap", type: "reward", amount: 20, unit: "GBP", reset_frequency: "monthly" }] })] });
+  const r = one(c, buy({ amount: 2000 }));
+  assert.equal(r.netAmount, 20);
+  assert.equal(r.netPercent, 1);
+  assert.ok(hasLabel(r, /capped at £20 a month/i));
+});
+
+test("spend cap: rate only applies to the first £1,000", () => {
+  const c = card({ rules: [rule({ rate: 0.01, caps: [{ id: "cap", type: "spend", amount: 1000, unit: "GBP", reset_frequency: "monthly" }] })] });
+  const r = one(c, buy({ amount: 2000 }));
+  assert.equal(r.netAmount, 10);
+  assert.ok(hasLabel(r, /first £1,000/));
+});
+
+test("cap below the purchase isn't applied when not reached", () => {
+  const c = card({ rules: [rule({ rate: 0.02, caps: [{ id: "cap", type: "reward", amount: 20, unit: "GBP", reset_frequency: "monthly" }] })] });
+  assert.equal(one(c, buy({ amount: 100 })).netAmount, 2);
+});
+
+// ---------- Amex acceptance ----------
+test("shop that doesn't take Amex: Amex card is marked not accepted and ranked last", () => {
+  const amex = card({ id: "amex", name: "Amex", network: "American Express", rules: [rule({ rate: 0.05 })] });
+  const visa = card({ id: "visa", name: "Visa" });
+  const rec = recommend([amex, visa], buy({ merchant: shop({ accepts_amex: false }) }), data([amex, visa]));
+  assert.equal(rec.results[0].card.id, "visa");
+  assert.equal(rec.results[1].tier, "not_accepted");
+});
+
+test("unknown Amex acceptance: never ranked above a fully known card, even if it pays more", () => {
+  const amex = card({ id: "amex", name: "Amex", network: "American Express", rules: [rule({ rate: 0.05 })] });
+  const visa = card({ id: "visa", name: "Visa", rules: [rule({ rate: 0.005 })] });
+  const rec = recommend([amex, visa], buy({ merchant: shop({ accepts_amex: null }) }), data([amex, visa]));
+  assert.equal(rec.results[0].card.id, "visa");
+  assert.equal(rec.results[1].tier, "partly_known");
+  assert.match(rec.why, /Some cards might pay more/);
+});
+
+test("unknown card network is treated as an unknown", () => {
+  assert.equal(one(card({ network: null })).tier, "partly_known");
+});
+
+// ---------- debit vs credit ----------
+test("credit card over £100 shows Section 75; debit card doesn't", () => {
+  assert.ok(hasLabel(one(card({ card_type: "credit" }), buy({ amount: 250 })), /Section 75/));
+  assert.ok(!hasLabel(one(card({ card_type: "debit" }), buy({ amount: 250 })), /Section 75/));
+});
+
+test("unknown card type says Section 75 is unknown; nothing shown under £100", () => {
+  assert.ok(hasLabel(one(card({ card_type: null }), buy({ amount: 250 })), /Section 75 protection is unknown/));
+  assert.ok(!hasLabel(one(card({ card_type: null }), buy({ amount: 50 })), /Section 75/));
+});
+
+// ---------- foreign currency ----------
+test("foreign fee cancels cashback: 1% − 2.99% = −1.99%", () => {
+  const r = one(card({ fx: { rate_basis: "issuer_rate", markup_percent: 2.99, fixed_fee: 0 } }), buy({ foreignCurrency: true }));
+  assert.equal(Math.round(r.netPercent! * 100) / 100, -1.99);
+  assert.equal(r.tier, "known");
+});
+
+test("no foreign fee is counted when paying in pounds", () => {
+  assert.equal(one(card({ fx: { rate_basis: null, markup_percent: 2.99, fixed_fee: 0 } })).netPercent, 1);
+});
+
+test("sterling-only rate doesn't apply to a foreign purchase; foreign rate does", () => {
+  const c = card({ rules: [
+    rule({ id: "gbp", rate: 0.01, conditions: [cond({ type: "currency", operator: "=", value_1: "GBP" })] }),
+    rule({ id: "fx", type: "category", rate: 0.02, conditions: [cond({ type: "currency", operator: "<>", value_1: "GBP" })] }),
+  ] });
+  assert.equal(one(c).netPercent, 1);
+  assert.equal(one(c, buy({ foreignCurrency: true })).netPercent, 2);
+});
+
+// ---------- missing data ----------
+test("missing foreign fee when paying abroad: result is unknown", () => {
+  const r = one(card({ fx: { rate_basis: null, markup_percent: null, fixed_fee: null } }), buy({ foreignCurrency: true }));
+  assert.equal(r.netPercent, null);
+  assert.equal(r.tier, "unknown");
+});
+
+test("missing fixed foreign fee is unknown too", () => {
+  const r = one(card({ fx: { rate_basis: null, markup_percent: 0, fixed_fee: null } }), buy({ foreignCurrency: true }));
+  assert.equal(r.tier, "unknown");
+});
+
+test("missing rate is unknown", () => {
+  assert.equal(one(card({ rules: [rule({ rate: null })] })).tier, "unknown");
+});
+
+test("card with no earning rules is unknown, not zero", () => {
+  const r = one(card({ rules: [], reward_program_id: null }));
+  assert.equal(r.netPercent, null);
+});
+
+test("missing source is flagged", () => {
+  const r = one(card({ rules: [rule({ sources: [] })], terms_url: null, rewards_url: null }));
+  assert.ok(hasLabel(r, /Source link missing/));
+});
+
+test("shaky source is flagged", () => {
+  const r = one(card({ rules: [rule({ sources: [{ ...src, status: "conflicting" }] })] }));
+  assert.ok(hasLabel(r, /conflicting/));
+});
+
+// ---------- categories ----------
+test("category bonus applies when the shop is in the category", () => {
+  const c = card({ rules: [rule({}), rule({ id: "bonus", type: "category", rate: 0.03, conditions: [cond({ type: "category", category_id: "groceries" })] })] });
+  const r = one(c);
+  assert.equal(r.netPercent, 3);
+  assert.equal(r.tier, "known");
+});
+
+test("category bonus doesn't apply to a shop outside the category", () => {
+  const c = card({ rules: [rule({}), rule({ id: "bonus", type: "category", rate: 0.03, conditions: [cond({ type: "category", category_id: "travel" })] })] });
+  assert.equal(one(c).netPercent, 1);
+});
+
+test("unknown shop categories: base rate counts, bonus 'may apply', card is partly known", () => {
+  const c = card({ rules: [rule({}), rule({ id: "bonus", type: "category", rate: 0.03, conditions: [cond({ type: "category", category_id: "groceries" })] })] });
+  const r = one(c, buy({ merchant: shop({ categories: null }) }));
+  assert.equal(r.netPercent, 1);
+  assert.equal(r.tier, "partly_known");
+  assert.ok(r.unknowns.some((u) => /may apply/.test(u)));
+});
+
+test("Amazon-style shop flag: rule applies only where the flag is TRUE", () => {
+  const c = card({ rules: [rule({ rate: 0.01, conditions: [cond({ type: "merchant", merchant_id: "amazon_supported_channels" })] })] });
+  assert.equal(one(c, buy({ merchant: shop({ flags: { amazon_supported_channels: true } }) })).netPercent, 1);
+  assert.equal(one(c, buy({ merchant: shop({ flags: { amazon_supported_channels: false } }) })).netPercent, null);
+  assert.equal(one(c, buy({ merchant: shop({ flags: { amazon_supported_channels: null } }) })).tier, "unknown");
+});
+
+// ---------- "use the lower figure" ----------
+test("spend tiers: uses the lower tier and says when it rises", () => {
+  const c = card({ rules: [
+    rule({ id: "t1", type: "tier", rate: 0.005, stacking: "conditional", conditions: [cond({ type: "spend", operator: "<=", value_1: "10000", unit: "GBP/Cardmembership_year" })] }),
+    rule({ id: "t2", type: "tier", rate: 0.01, stacking: "conditional", conditions: [cond({ type: "spend", operator: ">", value_1: "10000", unit: "GBP/Cardmembership_year" })] }),
+  ] });
+  const r = one(c);
+  assert.equal(r.netPercent, 0.5);
+  assert.ok(hasLabel(r, /Rises to 1% cashback once you spend over £10,000 a year/));
+});
+
+test("minimum yearly spend is counted but labelled", () => {
+  const c = card({ rules: [rule({ conditions: [cond({ type: "spend", operator: ">=", value_1: "3000", unit: "GBP per Cardmembership year" })] })] });
+  const r = one(c);
+  assert.equal(r.netPercent, 1);
+  assert.ok(hasLabel(r, /at least £3,000 a year/));
+});
+
+test("intro-period rate (first 12 months) is not counted", () => {
+  const c = card({ rules: [
+    rule({ id: "intro", rate: 0.03, conditions: [cond({ type: "tenure_months", operator: "<=", value_1: "12" })] }),
+    rule({ id: "std", rate: 0.0025, conditions: [cond({ type: "tenure_months", operator: ">", value_1: "12" })] }),
+  ] });
+  assert.equal(one(c).netPercent, 0.25);
+});
+
+test("per-purchase minimum spend is checked against the purchase", () => {
+  const c = card({ rules: [rule({ conditions: [cond({ type: "spend", operator: ">=", value_1: "0.5", unit: "GBP" })] })] });
+  assert.equal(one(c, buy({ amount: 0.4 })).netPercent, null);
+  assert.equal(one(c, buy({ amount: 10 })).netPercent, 1);
+});
+
+test("membership needed: counted, with a label", () => {
+  const c = card({ rules: [rule({ conditions: [cond({ type: "membership", membership_id: "club" })] })] });
+  const r = one(c);
+  assert.equal(r.netPercent, 1);
+  assert.ok(hasLabel(r, /Needs Club membership/));
+});
+
+test("welcome offers are not counted, only labelled", () => {
+  const c = card({ rules: [rule({}), rule({ id: "promo", type: "promotion", rate: 0.05 })] });
+  const r = one(c);
+  assert.equal(r.netPercent, 1);
+  assert.ok(hasLabel(r, /offers exist \(not counted\)/));
+});
+
+test("expired and future rules are ignored", () => {
+  const c = card({ rules: [rule({}), rule({ id: "old", type: "category", rate: 0.05, end_date: "2026-01-01" }), rule({ id: "new", type: "category", rate: 0.05, start_date: "2027-01-01" })] });
+  assert.equal(one(c).netPercent, 1);
+});
+
+test("rates that explicitly stack are added together", () => {
+  const c = card({ rules: [rule({}), rule({ id: "extra", type: "category", rate: 0.005, stacking: "stack_additive" })] });
+  assert.equal(one(c).netPercent, 1.5);
+});
+
+// ---------- ranking ----------
+test("ranking: known cards by return, then partly known, then unknown, then not accepted", () => {
+  const a = card({ id: "a", name: "A", rules: [rule({ rate: 0.01 })] });
+  const b = card({ id: "b", name: "B", rules: [rule({ rate: 0.02 })] });
+  const u = card({ id: "u", name: "U", rules: [rule({ rate: null })] });
+  const p = card({ id: "p", name: "P", network: null, rules: [rule({ rate: 0.09 })] });
+  const rec = recommend([a, u, p, b], buy(), data([a, b, u, p]));
+  assert.deepEqual(rec.results.map((r) => r.card.id), ["b", "a", "p", "u"]);
+  assert.match(rec.why, /^Test Card comes top|^B comes top/);
+});
+
+test("when nothing is fully known, the sentence says so", () => {
+  const p = card({ id: "p", name: "P", network: null });
+  assert.match(recommend([p], buy(), data([p])).why, /can't name a best card with confidence/);
+});
+
+// ---------- real data smoke test ----------
+test("real data: every card at every shop gives a sensible result", () => {
+  const read = (f: string) => JSON.parse(fs.readFileSync(new URL(`../../../data/${f}`, import.meta.url), "utf8"));
+  const cards = read("cards.json").cards as Card[];
+  const merchants = read("merchants.json").merchants as Merchant[];
+  const prog = read("programs.json");
+  const real: Data = { cards, merchants, programs: prog.programs, memberships: prog.memberships };
+  for (const merchant of merchants) {
+    for (const foreignCurrency of [false, true]) {
+      const rec = recommend(cards, { merchant, amount: 100, foreignCurrency, today: "2026-11-28" }, real);
+      assert.equal(rec.results.length, cards.length);
+      for (const r of rec.results) {
+        if (r.netPercent !== null) assert.ok(Number.isFinite(r.netPercent) && r.netPercent > -10 && r.netPercent < 20, `${r.card.id} at ${merchant.name}: ${r.netPercent}`);
+        if (r.tier === "known") assert.equal(r.unknowns.length, 0);
+      }
+      // Rule: nothing with unknowns ranks above something fully known.
+      const firstNotKnown = rec.results.findIndex((r) => r.tier !== "known");
+      if (firstNotKnown >= 0) assert.ok(rec.results.slice(firstNotKnown).every((r) => r.tier !== "known"));
+    }
+  }
+});

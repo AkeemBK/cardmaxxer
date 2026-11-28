@@ -1,0 +1,8 @@
+{
+  "name": "cardmaxxer",
+  "private": true,
+  "scripts": {
+    "test": "npm --prefix packages/engine test",
+    "import-sheet": "node scripts/import-sheet.mjs"
+  }
+}

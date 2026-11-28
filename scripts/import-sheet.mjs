@@ -208,10 +208,15 @@ for (const c of R("Conversions")) {
     to_units: to,
     pence_per_unit: pencePerUnit,
     type: text(c.conversion_type),
+    // Optional column: which cards this value applies to (comma-separated card_ids). Blank = all cards.
+    card_ids: blank(c.card_ids) ? null : String(c.card_ids).split(",").map((x) => x.trim()).filter(Boolean),
     effective_date: date(c.effective_date, tab, row, "effective_date"),
     end_date: date(c.end_date, tab, row, "end_date"),
     notes: text(c.notes),
   };
+  if (!T.Conversions.header.includes("card_ids") && /only/i.test(c.notes ?? "")) {
+    issue("blocks", tab, row, "(new column) card_ids", `This value seems to apply only to some cards (notes say: "${String(c.notes).slice(0, 80)}..."), but there's no way to say which. The app will use it for every card earning ${c.from_program_id}.`, "Add a card_ids column to Conversions and list the card_ids it applies to (comma-separated). Leave blank where it applies to all cards.");
+  }
   if (!conversionsByProgram.has(c.from_program_id)) conversionsByProgram.set(c.from_program_id, []);
   conversionsByProgram.get(c.from_program_id).push(conv);
 }
@@ -348,11 +353,11 @@ for (const r of R("Reward_Rules")) {
 
 // Category IDs: the Sheet has no tab saying which shops or MCCs belong to each category.
 const categories = [...categoryIdsUsed.entries()].map(([id, rules]) => ({ id, used_by_rules: [...rules].sort() }));
-if (categories.length) {
+if (categories.length && !["category_ids", "categories", "category_id", "category"].some((c) => T.Merchants.header.includes(c))) {
   issue(
     "blocks", "(new tab) Categories", "-", "-",
-    `${categories.length} category IDs are used in Rule_Conditions (e.g. ${categories.slice(0, 4).map((c) => c.id).join(", ")}), but nothing says which shops or MCC codes belong to each one. Until then, category and shop bonuses can't be matched to a shop and show as "may apply, unknown".`,
-    "Add a Categories tab with columns: category_id, description, mccs (comma-separated), merchant_ids (comma-separated), source_url, last_checked. The full list of IDs is at the end of this report.",
+    `${categories.length} category IDs are used in Rule_Conditions (e.g. ${categories.slice(0, 4).map((c) => c.id).join(", ")}), but nothing says which shops belong to each one. Until then, category bonuses can't be matched to a shop and show as "may apply, unknown".`,
+    "Add a category_ids column to Merchants listing each shop's category IDs (comma-separated), using exactly the IDs in Rule_Conditions. The full list is at the end of this report.",
   );
 }
 
@@ -424,7 +429,7 @@ for (const e of R("Eligibility_Rules")) {
 
 // ---------- cards ----------
 const KNOWN_NETWORKS = new Set(["Visa", "Mastercard", "American Express", "Visa/Mastercard"]);
-issue(
+if (!T.Cards.header.includes("card_type")) issue(
   "blocks", "Cards", "all rows", "(new column) card_type",
   "There's no column saying whether each card is credit, debit or charge. This matters for Section 75 purchase protection and for the debit vs credit rules.",
   "Add a card_type column with credit, debit or charge for every card.",
@@ -477,7 +482,16 @@ const cards = R("Cards").map((c) => {
     name: text(c.card_name),
     issuer: text(c.issuer),
     network,
-    card_type: null, // not in the Sheet yet: see report
+    card_type: (() => {
+      if (!T.Cards.header.includes("card_type")) return null;
+      const v = text(c.card_type)?.toLowerCase() ?? null;
+      if (v && !["credit", "debit", "charge"].includes(v)) {
+        issue("fix", tab, row, "card_type", `"${c.card_type}" should be credit, debit or charge.`, "Use credit, debit or charge.");
+        return null;
+      }
+      if (!v) issue("fix", tab, row, "card_type", "Blank.", "Enter credit, debit or charge.");
+      return v;
+    })(),
     country: text(c.country),
     status: text(c.status),
     reward_program_id: text(c.reward_program_id),
@@ -505,7 +519,7 @@ const cards = R("Cards").map((c) => {
 });
 
 // ---------- merchants ----------
-issue(
+if (!merchantColumns.has("accepts_amex")) issue(
   "blocks", "Merchants", "all rows", "(new column) accepts_amex",
   "No column says whether each shop accepts American Express. Amex cards will show \"Amex acceptance: unknown\" at every shop.",
   "Add an accepts_amex column with TRUE, FALSE or blank (unknown), ideally with a source.",
@@ -516,6 +530,7 @@ for (const col of ["amazon_supported_channels", "virgin_atlantic_direct"]) {
     issue("blocks", "Merchants", "all rows", col, `The ${col} column is empty for every shop, but rules depend on it (${example}). That bonus can't be matched to any shop.`, "Put TRUE in this column for the shops it applies to.");
   }
 }
+const categoryColumn = ["category_ids", "categories", "category_id", "category"].find((c) => merchantColumns.has(c)) ?? null;
 const merchants = R("Merchants").map((m) => {
   const tab = "Merchants", row = m._row;
   if (blank(m.merchant_name)) issue("blocks", tab, row, "merchant_name", "Shop name is blank.", "Enter the name.");
@@ -531,6 +546,7 @@ const merchants = R("Merchants").map((m) => {
   if (blank(m.visa_primary_mcc) && blank(m.mastercard_primary_mcc)) issue("fix", tab, row, "visa_primary_mcc", "No MCC codes.", "Enter the typical MCC.");
   const extra = {};
   for (const col of T.Merchants.header) {
+    if (col === categoryColumn || col === "accepts_amex") continue;
     if (!["merchant_id", "merchant_name", "merchant_group", "notes", "visa_primary_mcc", "visa_secondary_mcc", "visa_category", "mastercard_primary_mcc", "mastercard_secondary_mcc", "mastercard_category"].includes(col) && col) {
       extra[col] = bool(m[col], tab, row, col);
     }
@@ -540,7 +556,9 @@ const merchants = R("Merchants").map((m) => {
     name: text(m.merchant_name),
     group: text(m.merchant_group),
     notes: text(m.notes),
-    accepts_amex: null, // not in the Sheet yet: see report
+    accepts_amex: merchantColumns.has("accepts_amex") ? bool(m.accepts_amex, tab, row, "accepts_amex") : null,
+    // Optional column: category IDs for this shop (comma-separated). If the column doesn't exist, categories are unknown.
+    categories: categoryColumn ? (blank(m[categoryColumn]) ? [] : String(m[categoryColumn]).split(",").map((x) => x.trim()).filter(Boolean)) : null,
     mcc: {
       visa: { primary: mcc(m.visa_primary_mcc, "visa_primary_mcc"), secondary: mcc(m.visa_secondary_mcc, "visa_secondary_mcc"), category: text(m.visa_category) },
       mastercard: { primary: mcc(m.mastercard_primary_mcc, "mastercard_primary_mcc"), secondary: mcc(m.mastercard_secondary_mcc, "mastercard_secondary_mcc"), category: text(m.mastercard_category) },

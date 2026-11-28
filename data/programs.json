@@ -16,6 +16,7 @@
           "to_units": 1,
           "pence_per_unit": 0.1,
           "type": "cash_equivalent_credit",
+          "card_ids": null,
           "effective_date": null,
           "end_date": null
         }
@@ -69,6 +70,7 @@
           "to_units": 1,
           "pence_per_unit": 1,
           "type": "purchase_credit_equivalent",
+          "card_ids": null,
           "effective_date": null,
           "end_date": null
         }
@@ -94,6 +96,7 @@
           "to_units": 1,
           "pence_per_unit": 1,
           "type": "voucher_face_value",
+          "card_ids": null,
           "effective_date": null,
           "end_date": null
         }
@@ -119,6 +122,7 @@
           "to_units": 1,
           "pence_per_unit": 1,
           "type": "voucher_face_value",
+          "card_ids": null,
           "effective_date": null,
           "end_date": null
         }
@@ -137,6 +141,7 @@
           "to_units": 1,
           "pence_per_unit": 1,
           "type": "voucher_face_value",
+          "card_ids": null,
           "effective_date": null,
           "end_date": null
         }
