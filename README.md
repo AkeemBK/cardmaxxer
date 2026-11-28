@@ -8,6 +8,7 @@ The best card for every purchase. A UK website that shows which of your cards is
 | --- | --- |
 | Code | This GitHub repo (public). Never put passwords, keys or personal information here. |
 | Website code | `apps/web` (Next.js) |
+| Recommendation engine | `packages/engine` (shared maths + tests). Run tests with `npm test` from the top folder. |
 | Card data (master copy) | The founders' private Google Sheet "Cardmaxxer (Clean)". Converted into `/data` (see below). |
 | Live site | https://cardmaxxer-chi.vercel.app, hosted on Vercel (free Hobby plan, Akeem's personal account). Every change to the `main` branch goes live automatically. |
 
