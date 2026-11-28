@@ -226,7 +226,19 @@
       "name": "Revolut RevPoints",
       "type": "points",
       "currency": "RevPoints",
-      "conversions": []
+      "conversions": [
+        {
+          "id": "CONV_REVPOINTS_CMX_001",
+          "to_program_id": "cashback_gbp",
+          "from_units": 200,
+          "to_units": 1,
+          "pence_per_unit": 0.5,
+          "type": "cardmaxxer_valuation",
+          "card_ids": null,
+          "effective_date": null,
+          "end_date": null
+        }
+      ]
     },
     {
       "id": "cashback_gbp",
@@ -258,6 +270,10 @@
   "categories": [
     {
       "id": "amex_travel_eligible",
+      "name": "Amex Travel bookings",
+      "status": "draft by Claude",
+      "source_url": "https://www.americanexpress.com/en-gb/credit-cards/gold-credit-card/",
+      "last_checked": "2026-11-02",
       "used_by_rules": [
         "AMEX_GOLD_R003",
         "AMEX_PLAT_R002"
@@ -265,24 +281,40 @@
     },
     {
       "id": "direct_airline_purchase",
+      "name": "Airlines (booked direct)",
+      "status": "draft by Claude",
+      "source_url": "https://www.americanexpress.com/en-gb/credit-cards/gold-credit-card/",
+      "last_checked": "2026-11-02",
       "used_by_rules": [
         "AMEX_GOLD_R002"
       ]
     },
     {
       "id": "nectar_partner",
+      "name": "Nectar partners",
+      "status": "draft by Claude",
+      "source_url": "https://www.americanexpress.com/en-gb/credit-cards/nectar-credit-card/",
+      "last_checked": "2026-11-02",
       "used_by_rules": [
         "AMEX_NECTAR_R002"
       ]
     },
     {
       "id": "eligible_marriott_property",
+      "name": "Marriott hotels",
+      "status": "draft by Claude",
+      "source_url": "https://www.marriott.com/en-gb/credit-cards.mi",
+      "last_checked": "2026-11-02",
       "used_by_rules": [
         "AMEX_MARRIOTT_R002"
       ]
     },
     {
       "id": "uk_warehouse_retailer",
+      "name": "UK warehouse clubs",
+      "status": "draft by Claude",
+      "source_url": "https://www.americanexpress.com/en-gb/credit-cards/nectar-credit-card/",
+      "last_checked": "2026-11-02",
       "used_by_rules": [
         "AMEX_NECTAR_R001",
         "AMEX_NECTAR_R002",
@@ -291,6 +323,10 @@
     },
     {
       "id": "groceries_supermarkets",
+      "name": "Groceries and supermarkets",
+      "status": "draft by Claude",
+      "source_url": "https://www.chase.co.uk/gb/en/product/chase-credit-card/",
+      "last_checked": "2026-11-03",
       "used_by_rules": [
         "CHASE_CC_R001",
         "CHASE_R001",
@@ -299,6 +335,10 @@
     },
     {
       "id": "everyday_transport",
+      "name": "Everyday transport",
+      "status": "draft by Claude",
+      "source_url": "https://www.chase.co.uk/gb/en/product/chase-credit-card/",
+      "last_checked": "2026-11-03",
       "used_by_rules": [
         "CHASE_CC_R001",
         "CHASE_R001",
@@ -307,6 +347,10 @@
     },
     {
       "id": "fuel_ev_charging",
+      "name": "Fuel and EV charging",
+      "status": "draft by Claude",
+      "source_url": "https://www.chase.co.uk/gb/en/product/chase-credit-card/",
+      "last_checked": "2026-11-03",
       "used_by_rules": [
         "CHASE_CC_R001",
         "CHASE_R001",
@@ -315,6 +359,10 @@
     },
     {
       "id": "restaurants_cafes",
+      "name": "Restaurants and cafes",
+      "status": "draft by Claude",
+      "source_url": "https://www.chase.co.uk/gb/en/product/chase-credit-card/",
+      "last_checked": "2026-11-03",
       "used_by_rules": [
         "CHASE_CC_R001",
         "CHASE_R001",
@@ -323,6 +371,10 @@
     },
     {
       "id": "takeaways",
+      "name": "Takeaways and food delivery",
+      "status": "draft by Claude",
+      "source_url": "https://www.chase.co.uk/gb/en/product/chase-credit-card/",
+      "last_checked": "2026-11-03",
       "used_by_rules": [
         "CHASE_CC_R001",
         "CHASE_R001",
@@ -331,61 +383,74 @@
     },
     {
       "id": "jlp_partnership_spend",
+      "name": "John Lewis and Waitrose",
+      "status": "draft by Claude",
+      "source_url": "https://www.johnlewismoney.com/partnership-credit-card/terms-and-conditions",
+      "last_checked": "2026-11-03",
       "used_by_rules": [
         "JLP_R001",
+        "JLP_R002",
         "JLP_R003"
       ]
     },
     {
-      "id": "jlp_non_partnership_or_foreign",
-      "used_by_rules": [
-        "JLP_R002"
-      ]
-    },
-    {
       "id": "jlp_john_lewis_stores",
+      "name": "John Lewis stores",
+      "status": "draft by Claude",
+      "source_url": "https://www.johnlewismoney.com/partnership-credit-card/terms-and-conditions",
+      "last_checked": "2026-11-03",
       "used_by_rules": [
         "JLP_R005"
       ]
     },
     {
       "id": "jlp_johnlewis_com",
+      "name": "johnlewis.com",
+      "status": "draft by Claude",
+      "source_url": "https://www.johnlewismoney.com/partnership-credit-card/terms-and-conditions",
+      "last_checked": "2026-11-03",
       "used_by_rules": [
         "JLP_R006"
       ]
     },
     {
       "id": "jlp_john_lewis_campaign",
+      "name": "John Lewis campaign",
+      "status": "draft by Claude",
+      "source_url": "https://www.johnlewismoney.com/partnership-credit-card/terms-and-conditions",
+      "last_checked": "2026-11-03",
       "used_by_rules": [
         "JLP_R007"
       ]
     },
     {
       "id": "marks_spencer_purchase",
+      "name": "M&S",
+      "status": "draft by Claude",
+      "source_url": "https://www.marksandspencer.com/c/money/credit-card/rewards",
+      "last_checked": "2026-11-03",
       "used_by_rules": [
-        "MS_REW_R001"
-      ]
-    },
-    {
-      "id": "non_marks_spencer_purchase",
-      "used_by_rules": [
+        "MS_REW_R001",
         "MS_REW_R002"
       ]
     },
     {
       "id": "tesco_purchase",
+      "name": "Tesco",
+      "status": "draft by Claude",
+      "source_url": "https://www.tescobank.com/credit-cards/all-round-credit-card/",
+      "last_checked": "2026-11-03",
       "used_by_rules": [
-        "TESCO_AR_R001"
-      ]
-    },
-    {
-      "id": "non_tesco_purchase",
-      "used_by_rules": [
+        "TESCO_AR_R001",
         "TESCO_AR_R002"
       ]
     },
     {
       "id": "virgin_direct_purchases",
+      "name": "Virgin Atlantic and Virgin Holidays (direct)",
+      "status": "draft by Claude",
+      "source_url": "https://uk.virginmoney.com/cards/vaa-cards/reward-plus-terms/",
+      "last_checked": "2026-11-03",
       "used_by_rules": [
         "VIRGIN_REWPLUS_R002",
         "VIRGIN_REW_R002"
@@ -393,12 +458,20 @@
     },
     {
       "id": "natwest_eligible_travel",
+      "name": "Travel (NatWest)",
+      "status": "draft by Claude",
+      "source_url": "https://www.natwest.com/credit-cards/travel-reward-credit-card.html",
+      "last_checked": "2026-11-03",
       "used_by_rules": [
         "NW_TRAVEL_R001"
       ]
     },
     {
       "id": "natwest_supermarkets",
+      "name": "Supermarkets (NatWest)",
+      "status": "draft by Claude",
+      "source_url": "https://www.natwest.com/myrewards/terms-and-exclusions.html",
+      "last_checked": "2026-11-03",
       "used_by_rules": [
         "NW_REWARD_BLACK_R001",
         "NW_REWARD_CC_R001"

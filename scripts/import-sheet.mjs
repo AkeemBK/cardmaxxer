@@ -126,8 +126,12 @@ const T = {};
 for (const tab of [
   "Cards", "Reward_Programs", "Reward_Rules", "Rule_Conditions", "Merchants", "Caps_Resets",
   "Benefits", "Conversions", "Sources", "Account_Products", "Card_Relationships", "Memberships",
-  "Events", "Eligibility_Rules", "Eligibility_Conditions",
+  "Events", "Eligibility_Rules", "Eligibility_Conditions", "Categories",
 ]) {
+  if (tab === "Categories" && !fs.existsSync(path.join(RAW, "Categories.json"))) {
+    T[tab] = { header: [], records: [] }; // optional tab
+    continue;
+  }
   T[tab] = load(tab);
   reportUnnamed(tab, T[tab].records);
 }
@@ -352,7 +356,22 @@ for (const r of R("Reward_Rules")) {
 }
 
 // Category IDs: the Sheet has no tab saying which shops or MCCs belong to each category.
-const categories = [...categoryIdsUsed.entries()].map(([id, rules]) => ({ id, used_by_rules: [...rules].sort() }));
+const categoryInfo = new Map(R("Categories").map((c) => [c.category_id, c]));
+const categories = [...categoryIdsUsed.entries()].map(([id, rules]) => {
+  const info = categoryInfo.get(id);
+  if (T.Categories.header.length && !info) issue("fix", "Categories", "(new row)", "category_id", `"${id}" is used in Rule_Conditions but isn't listed in Categories.`, "Add a row for it.");
+  return {
+    id,
+    name: text(info?.display_name) ?? id,
+    status: text(info?.status),
+    source_url: info ? url(info.source_url, "Categories", info._row, "source_url") : null,
+    last_checked: info ? date(info.last_checked, "Categories", info._row, "last_checked") : null,
+    used_by_rules: [...rules].sort(),
+  };
+});
+for (const c of R("Categories")) {
+  if (!categoryIdsUsed.has(c.category_id)) issue("info", "Categories", c._row, "category_id", `"${c.category_id}" isn't used by any rule.`, "Fine to keep; delete it if it's not needed.");
+}
 if (categories.length && !["category_ids", "categories", "category_id", "category"].some((c) => T.Merchants.header.includes(c))) {
   issue(
     "blocks", "(new tab) Categories", "-", "-",
@@ -428,6 +447,13 @@ for (const e of R("Eligibility_Rules")) {
 }
 
 // ---------- cards ----------
+const CARD_IMAGE_DIR = path.join(ROOT, "apps", "web", "public", "cards");
+function findCardImage(cardId) {
+  for (const ext of ["webp", "png", "jpg", "jpeg"]) {
+    if (fs.existsSync(path.join(CARD_IMAGE_DIR, `${cardId}.${ext}`))) return `${cardId}.${ext}`;
+  }
+  return null;
+}
 const KNOWN_NETWORKS = new Set(["Visa", "Mastercard", "American Express", "Visa/Mastercard"]);
 if (!T.Cards.header.includes("card_type")) issue(
   "blocks", "Cards", "all rows", "(new column) card_type",
@@ -509,7 +535,8 @@ const cards = R("Cards").map((c) => {
     terms_url: terms,
     rewards_url: rewardsUrl,
     // Optional column: a picture of the card (a web link, or a file name in apps/web/public/cards/).
-    image_url: T.Cards.header.includes("image_url") ? text(c.image_url) : null,
+    // A file named after the card in apps/web/public/cards/ (e.g. chase_uk_credit.png) is used automatically.
+    image_url: (T.Cards.header.includes("image_url") ? text(c.image_url) : null) ?? findCardImage(c.card_id),
     last_verified: lastVerified,
     sources: cardSources,
     rules,
@@ -548,7 +575,7 @@ const merchants = R("Merchants").map((m) => {
   if (blank(m.visa_primary_mcc) && blank(m.mastercard_primary_mcc)) issue("fix", tab, row, "visa_primary_mcc", "No MCC codes.", "Enter the typical MCC.");
   const extra = {};
   for (const col of T.Merchants.header) {
-    if (col === categoryColumn || col === "accepts_amex") continue;
+    if (col === categoryColumn || col === "accepts_amex" || col === "category_status") continue;
     if (!["merchant_id", "merchant_name", "merchant_group", "notes", "visa_primary_mcc", "visa_secondary_mcc", "visa_category", "mastercard_primary_mcc", "mastercard_secondary_mcc", "mastercard_category"].includes(col) && col) {
       extra[col] = bool(m[col], tab, row, col);
     }
@@ -560,6 +587,7 @@ const merchants = R("Merchants").map((m) => {
     group: text(m.merchant_group),
     notes: text(m.notes),
     accepts_amex: merchantColumns.has("accepts_amex") ? bool(m.accepts_amex, tab, row, "accepts_amex") : null,
+    category_status: merchantColumns.has("category_status") ? text(m.category_status)?.toLowerCase() ?? null : null,
     // Optional column: category IDs for this shop (comma-separated). If the column doesn't exist, categories are unknown.
     // Blank = not categorised yet (unknown). "none" = checked, in no category.
     categories: !categoryColumn || blank(m[categoryColumn])

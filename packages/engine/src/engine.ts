@@ -86,7 +86,12 @@ export function evaluateCondition(c: Condition, p: Purchase, data: Pick<Data, "m
       const id = c.category_id ?? c.value_1;
       if (!id) return { verdict: "unknown" };
       const has = p.merchant.categories === null ? null : p.merchant.categories.includes(id);
-      return { verdict: matchSet(has, op) };
+      const verdict = matchSet(has, op);
+      // A bonus that relies on a shop category we haven't checked yet is counted, but labelled.
+      if (verdict === "yes" && has && p.merchant.category_status !== "verified") {
+        return { verdict, label: { kind: "info", text: "Shop category is our best guess, not yet checked" } };
+      }
+      return { verdict };
     }
     case "merchant": {
       const id = c.merchant_id ?? c.value_1;
