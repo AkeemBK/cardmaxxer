@@ -4,7 +4,7 @@ Last updated: 2026-11-28
 
 ## Snapshot
 
-- **Phase:** 0, Foundations
+- **Phase:** 1, MVP build (Stage 1 of 4 done: live site)
 - **WAU:** 0 (pre-launch)
 - **Users spoken to this week:** 0
 - **This week's one goal:** Own every account jointly and get the card/merchant data into one clean Google Sheet.
@@ -13,18 +13,25 @@ Last updated: 2026-11-28
 ## Current state
 
 - Rebuilding from scratch. The old prototype (cardmaxxer.vercel.app) belongs to the former tech partner; we don't control its code, hosting or domain.
-- We own the card and merchant rewards data.
-- No repo code yet beyond CLAUDE.md and STATUS.md.
+- **Live site:** https://cardmaxxer-chi.vercel.app (home page only, "Coming soon"). Hosted on Akeem's personal Vercel account, free Hobby plan.
+- **Repo:** github.com/AkeemBK/cardmaxxer, public. Cofounder invited as a collaborator.
+- Website code is in `apps/web` (Next.js). Vercel Root Directory is set to `apps/web`.
+- Card data: `Cardmaxxer (Clean) - Cards.csv` uploaded (68 cards). Other Sheet tabs (merchants, reward programmes, earn rules, sources) not yet uploaded.
+
+## Shipped
+
+- 2026-11-28: Stage 0, setup check. No installs needed; founders work via Claude Code in the cloud.
+- 2026-11-28: Stage 1, live site. Home page, product brief in CLAUDE.md, README, public repo, Vercel connected, cofounder invited.
 
 ## Next 3 tasks
 
-1. Set up a GitHub organisation, Vercel team and shared password manager with both founders as owners. Register a new domain.
-2. Move all card and merchant data into one Google Sheet using the schema in the project instructions. Fill in source URLs and last-checked dates.
-3. Book 5 user conversations about how people choose which card to use.
+1. Stage 2: upload the other Google Sheet tabs as CSVs, convert to `/data`, list problems to fix in the Sheet.
+2. Stage 3: shop search with ranking, maths, benefits, sources and a foreign-currency option.
+3. Stage 4: My wallet (tick your cards, saved in the browser only).
 
 ## Blockers
 
-- None yet.
+- None. Note: Claude's cloud computer can't open vercel.app links, so founders check the live and preview links themselves.
 
 ## Decision log
 

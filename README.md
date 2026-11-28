@@ -9,7 +9,7 @@ The best card for every purchase. A UK website that shows which of your cards is
 | Code | This GitHub repo (public). Never put passwords, keys or personal information here. |
 | Website code | `apps/web` (Next.js) |
 | Card data (master copy) | The founders' Google Sheet. CSV exports are converted into `/data`. |
-| Live site | Vercel (free Hobby plan, Akeem's personal account). Every change to the `main` branch goes live automatically. |
+| Live site | https://cardmaxxer-chi.vercel.app, hosted on Vercel (free Hobby plan, Akeem's personal account). Every change to the `main` branch goes live automatically. |
 
 ## Accounts
 
