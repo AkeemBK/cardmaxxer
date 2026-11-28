@@ -15,7 +15,9 @@ export function loadData(): SiteData {
     return copy as Card;
   });
   const merchants = (merchantsFile.merchants as unknown as (Merchant & Record<string, unknown>)[]).map(
-    ({ id, name, group, accepts_amex, categories, flags }) => ({ id, name, group, accepts_amex, categories: categories ?? null, flags }),
+    ({ id, name, group, accepts_amex, categories, category_status, flags }) => ({
+      id, name, group, accepts_amex, categories: categories ?? null, category_status: category_status ?? null, flags,
+    }),
   );
   return {
     cards,

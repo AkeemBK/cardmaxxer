@@ -237,6 +237,14 @@ test("category bonus applies when the shop is in the category", () => {
   assert.equal(r.tier, "known");
 });
 
+test("category bonus on an unchecked shop category is counted but labelled", () => {
+  const c = card({ rules: [rule({}), rule({ id: "bonus", type: "category", rate: 0.03, conditions: [cond({ type: "category", category_id: "groceries" })] })] });
+  const guessed = one(c, buy({ merchant: shop({ category_status: "assumed" }) }));
+  assert.equal(guessed.netPercent, 3);
+  assert.ok(hasLabel(guessed, /best guess/));
+  assert.ok(!hasLabel(one(c, buy({ merchant: shop({ category_status: "verified" }) })), /best guess/));
+});
+
 test("category bonus doesn't apply to a shop outside the category", () => {
   const c = card({ rules: [rule({}), rule({ id: "bonus", type: "category", rate: 0.03, conditions: [cond({ type: "category", category_id: "travel" })] })] });
   assert.equal(one(c).netPercent, 1);

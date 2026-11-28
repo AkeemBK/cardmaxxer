@@ -89,6 +89,8 @@ export type Merchant = {
   group: string | null;
   accepts_amex: boolean | null;
   categories: string[] | null; // null = the Sheet doesn't list categories yet
+  /** "verified" once a founder has checked this shop's categories; anything else is a best guess. */
+  category_status?: string | null;
   flags: Record<string, boolean | null>;
 };
 
