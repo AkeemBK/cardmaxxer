@@ -4,7 +4,7 @@ Last updated: 2026-11-28
 
 ## Snapshot
 
-- **Phase:** 1, MVP build (Stages 1 to 3 of 4 done: live site, data, shop search)
+- **Phase:** 1, MVP build. All 4 stages done (live site, data, shop search, my wallet). Next: data quality and analytics before sharing with real users.
 - **WAU:** 0 (pre-launch)
 - **Users spoken to this week:** 0
 - **This week's one goal:** Own every account jointly and get the card/merchant data into one clean Google Sheet.
@@ -13,7 +13,7 @@ Last updated: 2026-11-28
 ## Current state
 
 - Rebuilding from scratch. The old prototype (cardmaxxer.vercel.app) belongs to the former tech partner; we don't control its code, hosting or domain.
-- **Live site:** https://cardmaxxer-chi.vercel.app (shop search: pick a shop, amount and currency; every card ranked with maths, labels and sources). Hosted on Akeem's personal Vercel account, free Hobby plan.
+- **Live site:** https://cardmaxxer-chi.vercel.app (shop search: pick a shop, amount and currency; every card ranked with maths, labels and sources; "Your cards" wallet saved in the browser, with a My cards / All cards switch). Hosted on Akeem's personal Vercel account, free Hobby plan.
 - **Repo:** github.com/AkeemBK/cardmaxxer, public. Cofounder invited as a collaborator.
 - Website code is in `apps/web` (Next.js). Vercel Root Directory is set to `apps/web`.
 - Card data: converted from the private Google Sheet into `data/cards.json` (68 cards), `data/merchants.json` (462 shops), `data/programs.json` (16 programmes). Problems report lists 91 blocking issues for the founders to fix in the Sheet.
@@ -25,12 +25,13 @@ Last updated: 2026-11-28
 - 2026-11-28: Stage 2, data. Converter script, 3 public data files, private problems report.
 - 2026-11-28: Stage 3, shop search. Shared engine in `packages/engine` with automatic tests (41 now); search page on the home page.
 - 2026-11-28: Founder tweaks: Amex check off, points group side by side with £ results, 0 rewards instead of unknown, card picture space.
+- 2026-11-28: Stage 4, my wallet. Tick your cards (saved only in the browser); results default to My cards with a switch to All cards. 43 automatic tests.
 
 ## Next 3 tasks
 
-1. Stage 4: My wallet (tick your cards, saved in the browser only).
-2. Founders: work through the problems report, starting with "Blocks correct recommendations", then re-import.
-3. Analytics: set up PostHog (EU, free tier) with a cookie consent banner, and add the events listed in CLAUDE.md.
+1. Founders: work through the problems report (start with "Blocks correct recommendations"), especially the category_ids column on Merchants, then ask Claude to re-import.
+2. Analytics: set up PostHog (EU, free tier) with a cookie consent banner, and add the events listed in CLAUDE.md (including wallet_card_added).
+3. Show the site to 5 people and note what confuses them (Learnings section).
 
 ## Founder data to-do (from the problems report)
 

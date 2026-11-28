@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { recommend, fmtPercent, fmtPounds } from "@engine";
 import type { CardResult, Label, Merchant, Tier } from "@engine";
 import type { SiteData } from "@/lib/data";
+import { useWallet } from "@/lib/wallet";
+import Wallet from "@/components/Wallet";
 
 const TIER_TITLES: Record<Tier, { title: string; note: string }> = {
   known: { title: "Every number known", note: "Ranked by what you get back." },
@@ -34,6 +36,16 @@ export default function ShopSearch({ data }: { data: SiteData }) {
   const [merchant, setMerchant] = useState<Merchant | null>(null);
   const [amountText, setAmountText] = useState("100");
   const [foreign, setForeign] = useState(false);
+  const [scopeChoice, setScopeChoice] = useState<"mine" | "all" | null>(null);
+
+  const validIds = useMemo(() => new Set(data.cards.map((c) => c.id)), [data.cards]);
+  const wallet = useWallet(validIds);
+  // "My cards" by default once the wallet has cards; the user can switch to "All cards".
+  const scope = wallet.ids.length === 0 ? "all" : (scopeChoice ?? "mine");
+  const cardsInScope = useMemo(
+    () => (scope === "mine" ? data.cards.filter((c) => wallet.ids.includes(c.id)) : data.cards),
+    [scope, data.cards, wallet.ids],
+  );
 
   const suggestions = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -48,8 +60,15 @@ export default function ShopSearch({ data }: { data: SiteData }) {
 
   const rec = useMemo(() => {
     if (!merchant || !amountOk) return null;
-    return recommend(data.cards, { merchant, amount, foreignCurrency: foreign, today: todayIso() }, data);
-  }, [merchant, amount, amountOk, foreign, data]);
+    return recommend(cardsInScope, { merchant, amount, foreignCurrency: foreign, today: todayIso() }, data);
+  }, [merchant, amount, amountOk, foreign, data, cardsInScope]);
+
+  const why = useMemo(() => {
+    if (!rec) return "";
+    if (scope !== "mine") return rec.why;
+    const n = cardsInScope.length;
+    return `Out of your ${n} card${n === 1 ? "" : "s"}, ${rec.why.replace(/^We /, "we ")}`;
+  }, [rec, scope, cardsInScope.length]);
 
   const byTier = useMemo(() => {
     const out = {} as Record<Tier, CardResult[]>;
@@ -93,6 +112,8 @@ export default function ShopSearch({ data }: { data: SiteData }) {
   return (
     <div>
       <div className="max-w-2xl">
+      <Wallet cards={data.cards} ids={wallet.ids} toggle={wallet.toggle} />
+
       {/* Shop picker */}
       <label htmlFor="shop" className="block text-sm font-medium text-slate-700">
         Where are you buying?
@@ -186,7 +207,22 @@ export default function ShopSearch({ data }: { data: SiteData }) {
 
       {rec && (
         <section className="mt-8" aria-live="polite">
-          <p className="max-w-2xl rounded-lg bg-blue-50 p-4 text-[15px] leading-relaxed text-blue-950">{rec.why}</p>
+          {wallet.ids.length > 0 && (
+            <div className="mb-4 inline-grid grid-cols-2 overflow-hidden rounded-lg border border-slate-300" role="group" aria-label="Which cards to compare">
+              {(["mine", "all"] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={scope === v}
+                  onClick={() => setScopeChoice(v)}
+                  className={`px-4 py-2 text-sm font-medium ${scope === v ? "bg-slate-900 text-white" : "bg-white text-slate-700"}`}
+                >
+                  {v === "mine" ? `My cards (${wallet.ids.length})` : `All cards (${data.cards.length})`}
+                </button>
+              ))}
+            </div>
+          )}
+          <p className="max-w-2xl rounded-lg bg-blue-50 p-4 text-[15px] leading-relaxed text-blue-950">{why}</p>
 
           {/* £ results and points results side by side on wider screens, stacked on phones. */}
           <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-6">

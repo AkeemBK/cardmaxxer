@@ -313,6 +313,23 @@ test("when nothing is fully known, the sentence says so", () => {
   assert.match(recommend([p], buy({ merchant: shop({ categories: null }) }), data([p])).why, /can't name a best card with confidence/);
 });
 
+// ---------- wallet ----------
+test("wallet: ranking only your cards gives the same order as the full list, minus other cards", () => {
+  const a = card({ id: "a", name: "A", rules: [rule({ rate: 0.01 })] });
+  const b = card({ id: "b", name: "B", rules: [rule({ rate: 0.02 })] });
+  const c = card({ id: "c", name: "C", rules: [rule({ rate: 0.03 })] });
+  const all = recommend([a, b, c], buy(), data([a, b, c])).results.map((r) => r.card.id);
+  const mine = recommend([a, c], buy(), data([a, b, c])).results.map((r) => r.card.id);
+  assert.deepEqual(mine, ["c", "a"]);
+  assert.deepEqual(all.filter((id) => mine.includes(id)), mine);
+});
+
+test("wallet with no cards gives no results and a clear sentence", () => {
+  const rec = recommend([], buy(), data([]));
+  assert.equal(rec.results.length, 0);
+  assert.match(rec.why, /Add some cards/);
+});
+
 // ---------- real data smoke test ----------
 test("real data: every card at every shop gives a sensible result", () => {
   const read = (f: string) => JSON.parse(fs.readFileSync(new URL(`../../../data/${f}`, import.meta.url), "utf8"));
