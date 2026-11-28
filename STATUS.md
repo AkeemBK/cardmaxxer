@@ -33,6 +33,8 @@ Last updated: 2026-11-28
 - 2026-11-28: North-star metric is WAU (unique users receiving a card recommendation in 7 days).
 - 2026-11-28: MVP order: web (search + on-device wallet) first, then extension checkout nudge. No accounts, no affiliate links in MVP.
 - 2026-11-28: Revenue model undecided until 50+ WAU.
+- 2026-11-28: Host on Akeem's personal Vercel account (free Hobby plan) instead of a Vercel team, to stay free. GitHub repo stays under AkeemBK and is made public (needed on the free plan so the cofounder's changes deploy). Cofounder joins as a GitHub collaborator.
+- 2026-11-28: Founders work through Claude Code in the cloud (claude.ai/code), so no local installs are needed.
 
 ## Learnings
 

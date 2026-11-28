@@ -18,6 +18,49 @@ Two non-technical, part-time cofounders. They cannot read code fluently and cann
 
 A UK tool that tells users which of their cards earns the most at a given merchant, showing the maths, caps and sources. Website plus Chrome extension. Pre-launch. The current phase and next tasks are in STATUS.md.
 
+## Product brief (from the founders, 2026-11-28)
+
+**Working with the founders.** Treat them as complete beginners. Use simple English and numbered steps, with one action per step and exactly what to click or type. For anything outside the chat (GitHub, Vercel, Google Sheets), walk through it screen by screen and wait for "done". Explain technical words in a few plain words the first time. Before a big change, explain what and why in 2 to 3 sentences and wait for OK. When asking permission to run a command, say in one line what it does.
+
+**What we're building.** A UK website (later a Chrome extension) that tells you the best card to use for a specific online purchase. "Best" includes:
+- Money back: cashback, points, category bonuses, spending caps.
+- Costs: foreign transaction (FX) fees when paying in another currency or with an overseas retailer.
+- Benefits: travel insurance, purchase protection (e.g. Section 75 on credit cards), extended warranty, other perks in our data.
+- Traps: shops that don't take Amex, and shops that issuers classify differently from how they look (e.g. a marketplace, or a supermarket's petrol station).
+
+**How to combine them.**
+- Anything with a clear money value goes into the maths (e.g. a 2.99% FX fee cancels out 1% cashback on a euro purchase).
+- Benefits without a clear money value (insurance, protection) are never turned into a score. Show them as labels when relevant (e.g. "Includes travel insurance" when booking a flight).
+- Always say in one plain sentence why a card came out top.
+
+**Our promise:** we show the maths and the source. No bank login, no card numbers, ever.
+
+**Accuracy rules (most important).**
+- A wrong recommendation is worse than no recommendation.
+- Never guess a rate, fee or benefit. If something is missing or unclear, show "unknown". Never rank a card with unknowns above a card with known values.
+- Every rate, fee and benefit shown links to the issuer's page and shows its last-checked date. If either is missing, flag it.
+- If points are converted to pounds, show the value used (e.g. "1 point = 1p").
+- Founder data may contain mistakes. On import, list problems as specific fixes for the Google Sheet (file, row, column, what's wrong). Never silently fix or invent anything.
+- The Google Sheet is the master copy. Founders export CSVs; Claude converts them into what the app uses. No live connection to Google Sheets for now.
+
+**Tech choices.** As simple and free as possible. Next.js on Vercel's free Hobby plan, under Akeem's personal Vercel account. No database, no logins. The wallet is saved only in the user's browser. The GitHub repo is public (needed so the cofounder's changes can go live on the free plan), so never put passwords, keys or personal information in it. Flag anything that would cost money before adding it. Clean design that works well on mobile.
+
+**Not in the MVP:** user accounts, a database, the Chrome extension, affiliate links or "apply for this card" links (may be regulated; need a decision in STATUS.md first), anything that collects card details.
+
+**MVP build stages** (each ends with the live site working and saved):
+0. Setup check.
+1. Live site: home page "Cardmaxxer: the best card for every purchase.", public repo, Vercel, cofounder added as collaborator.
+2. Data: convert the Sheet's CSVs, list problems to fix, mark unconfirmed values "unknown".
+3. Shop search: type a shop, see every card ranked with the maths, relevant benefits, source link and last-checked date. A "Paying in a foreign currency?" yes/no option so FX fees count. Real shops from the data.
+4. My wallet: tick the cards you own; search shows the best card from your wallet. Saved in the browser only.
+
+**Handling change requests.**
+- Small: do it, save it, say how to check it.
+- Big: show a short plan first.
+- Not in the MVP list: say so and suggest adding it to the STATUS.md Backlog (founders can overrule).
+- If a change breaks something, say so plainly and go back to the last working version.
+- At the end of every session, update STATUS.md, then save and push.
+
 ## Stack (defaults; change only with a decision logged in STATUS.md)
 
 - **Website:** Next.js (App Router), TypeScript, Tailwind CSS, hosted on Vercel.
