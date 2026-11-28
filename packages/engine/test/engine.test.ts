@@ -54,11 +54,28 @@ test("points are turned into pounds using the stated value, and the value is sho
   assert.equal(r.tier, "known");
 });
 
-test("points with no £ value are unknown, never guessed", () => {
+test("points with no £ value: points are counted, but no £ value is guessed", () => {
   const r = one(card({ rules: [rule({ program_id: "air", rate: 1.5, rate_unit: "points_per_pound" })] }));
   assert.equal(r.netPercent, null);
-  assert.equal(r.tier, "unknown");
-  assert.ok(r.unknowns.some((u) => /value/i.test(u)));
+  assert.equal(r.tier, "points_only");
+  assert.deepEqual(r.points, { amount: 150, perPound: 1.5, name: "Air miles" });
+  assert.ok(r.maths.some((m) => m.includes("150 Air miles") && m.includes("£ value unknown")));
+});
+
+test("points with no £ value still show the foreign fee in pounds", () => {
+  const r = one(card({ rules: [rule({ program_id: "air", rate: 1, rate_unit: "points_per_pound" })], fx: { rate_basis: null, markup_percent: 2.99, fixed_fee: 0 } }), buy({ foreignCurrency: true }));
+  assert.equal(r.tier, "points_only");
+  assert.equal(r.feeAmount, 2.99);
+  assert.ok(r.maths.some((m) => m.includes("£2.99 in foreign fees")));
+});
+
+test("points cards rank below £ cards, and by points per £1 among themselves", () => {
+  const cash = card({ id: "cash", name: "Cash", rules: [rule({ rate: 0.001 })] });
+  const few = card({ id: "few", name: "Few", rules: [rule({ program_id: "air", rate: 1, rate_unit: "points_per_pound" })] });
+  const many = card({ id: "many", name: "Many", rules: [rule({ program_id: "air", rate: 3, rate_unit: "points_per_pound" })] });
+  const rec = recommend([few, many, cash], buy(), data([few, many, cash]));
+  assert.deepEqual(rec.results.map((r) => r.card.id), ["cash", "many", "few"]);
+  assert.match(rec.why, /shown separately/);
 });
 
 test("a points value limited to other cards is not used for this card", () => {
@@ -98,17 +115,25 @@ test("shop that doesn't take Amex: Amex card is marked not accepted and ranked l
   assert.equal(rec.results[1].tier, "not_accepted");
 });
 
-test("unknown Amex acceptance: never ranked above a fully known card, even if it pays more", () => {
+test("Amex acceptance not in the data: not checked (founder decision), Amex ranks on its maths", () => {
   const amex = card({ id: "amex", name: "Amex", network: "American Express", rules: [rule({ rate: 0.05 })] });
   const visa = card({ id: "visa", name: "Visa", rules: [rule({ rate: 0.005 })] });
   const rec = recommend([amex, visa], buy({ merchant: shop({ accepts_amex: null }) }), data([amex, visa]));
-  assert.equal(rec.results[0].card.id, "visa");
-  assert.equal(rec.results[1].tier, "partly_known");
-  assert.match(rec.why, /Some cards might pay more/);
+  assert.equal(rec.results[0].card.id, "amex");
+  assert.equal(rec.results[0].tier, "known");
 });
 
-test("unknown card network is treated as an unknown", () => {
-  assert.equal(one(card({ network: null })).tier, "partly_known");
+test("unknown card network doesn't make the result unknown", () => {
+  assert.equal(one(card({ network: null })).tier, "known");
+});
+
+test("partly known card never ranks above a fully known card, even if it pays more", () => {
+  const maybeCard = card({ id: "maybe", name: "Maybe", rules: [rule({ rate: 0.05 }), rule({ id: "b", type: "category", rate: 0.09, conditions: [cond({ type: "category", category_id: "groceries" })] })] });
+  const sure = card({ id: "sure", name: "Sure", rules: [rule({ rate: 0.005 })] });
+  const rec = recommend([maybeCard, sure], buy({ merchant: shop({ categories: null }) }), data([maybeCard, sure]));
+  assert.equal(rec.results[0].card.id, "sure");
+  assert.equal(rec.results[1].tier, "partly_known");
+  assert.match(rec.why, /Some cards might pay more/);
 });
 
 // ---------- debit vs credit ----------
@@ -154,13 +179,24 @@ test("missing fixed foreign fee is unknown too", () => {
   assert.equal(r.tier, "unknown");
 });
 
+test("card picture link is passed through when present", () => {
+  assert.equal(one(card({ image_url: "https://bank.example/card.png" })).card.image_url, "https://bank.example/card.png");
+});
+
 test("missing rate is unknown", () => {
   assert.equal(one(card({ rules: [rule({ rate: null })] })).tier, "unknown");
 });
 
-test("card with no earning rules is unknown, not zero", () => {
+test("card with no earning rules shows 0 rewards (founder decision), clearly labelled", () => {
   const r = one(card({ rules: [], reward_program_id: null }));
-  assert.equal(r.netPercent, null);
+  assert.equal(r.netPercent, 0);
+  assert.equal(r.tier, "known");
+  assert.ok(r.maths.some((m) => m.includes("none in our data yet")));
+});
+
+test("0-rewards card abroad shows the loss from foreign fees", () => {
+  const r = one(card({ rules: [], fx: { rate_basis: null, markup_percent: 2.99, fixed_fee: 0 } }), buy({ foreignCurrency: true }));
+  assert.equal(Math.round(r.netPercent! * 100) / 100, -2.99);
 });
 
 test("missing source is flagged", () => {
@@ -197,8 +233,10 @@ test("unknown shop categories: base rate counts, bonus 'may apply', card is part
 test("Amazon-style shop flag: rule applies only where the flag is TRUE", () => {
   const c = card({ rules: [rule({ rate: 0.01, conditions: [cond({ type: "merchant", merchant_id: "amazon_supported_channels" })] })] });
   assert.equal(one(c, buy({ merchant: shop({ flags: { amazon_supported_channels: true } }) })).netPercent, 1);
-  assert.equal(one(c, buy({ merchant: shop({ flags: { amazon_supported_channels: false } }) })).netPercent, null);
-  assert.equal(one(c, buy({ merchant: shop({ flags: { amazon_supported_channels: null } }) })).tier, "unknown");
+  assert.equal(one(c, buy({ merchant: shop({ flags: { amazon_supported_channels: false } }) })).netPercent, 0);
+  const unsure = one(c, buy({ merchant: shop({ flags: { amazon_supported_channels: null } }) }));
+  assert.equal(unsure.netPercent, 0);
+  assert.equal(unsure.tier, "partly_known");
 });
 
 // ---------- "use the lower figure" ----------
@@ -229,7 +267,7 @@ test("intro-period rate (first 12 months) is not counted", () => {
 
 test("per-purchase minimum spend is checked against the purchase", () => {
   const c = card({ rules: [rule({ conditions: [cond({ type: "spend", operator: ">=", value_1: "0.5", unit: "GBP" })] })] });
-  assert.equal(one(c, buy({ amount: 0.4 })).netPercent, null);
+  assert.equal(one(c, buy({ amount: 0.4 })).netPercent, 0);
   assert.equal(one(c, buy({ amount: 10 })).netPercent, 1);
 });
 
@@ -262,15 +300,17 @@ test("ranking: known cards by return, then partly known, then unknown, then not 
   const a = card({ id: "a", name: "A", rules: [rule({ rate: 0.01 })] });
   const b = card({ id: "b", name: "B", rules: [rule({ rate: 0.02 })] });
   const u = card({ id: "u", name: "U", rules: [rule({ rate: null })] });
-  const p = card({ id: "p", name: "P", network: null, rules: [rule({ rate: 0.09 })] });
-  const rec = recommend([a, u, p, b], buy(), data([a, b, u, p]));
-  assert.deepEqual(rec.results.map((r) => r.card.id), ["b", "a", "p", "u"]);
-  assert.match(rec.why, /^Test Card comes top|^B comes top/);
+  const p = card({ id: "p", name: "P", rules: [rule({ rate: 0.09, conditions: [cond({ type: "category", category_id: "x" })] })] });
+  const pts = card({ id: "pts", name: "Pts", rules: [rule({ program_id: "air", rate: 2, rate_unit: "points_per_pound" })] });
+  const no = card({ id: "no", name: "No", network: "American Express" });
+  const rec = recommend([a, u, p, b, pts, no], buy({ merchant: shop({ categories: null, accepts_amex: false }) }), data([a, b, u, p, pts, no]));
+  assert.deepEqual(rec.results.map((r) => r.card.id), ["b", "a", "p", "pts", "u", "no"]);
+  assert.match(rec.why, /^B comes top/);
 });
 
 test("when nothing is fully known, the sentence says so", () => {
-  const p = card({ id: "p", name: "P", network: null });
-  assert.match(recommend([p], buy(), data([p])).why, /can't name a best card with confidence/);
+  const p = card({ id: "p", name: "P", rules: [rule({ rate: 0.02, conditions: [cond({ type: "category", category_id: "x" })] })] });
+  assert.match(recommend([p], buy({ merchant: shop({ categories: null }) }), data([p])).why, /can't name a best card with confidence/);
 });
 
 // ---------- real data smoke test ----------

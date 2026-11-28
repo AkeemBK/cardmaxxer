@@ -23,7 +23,8 @@ Last updated: 2026-11-28
 - 2026-11-28: Stage 0, setup check. No installs needed; founders work via Claude Code in the cloud.
 - 2026-11-28: Stage 1, live site. Home page, product brief in CLAUDE.md, README, public repo, Vercel connected, cofounder invited.
 - 2026-11-28: Stage 2, data. Converter script, 3 public data files, private problems report.
-- 2026-11-28: Stage 3, shop search. Shared engine in `packages/engine` with 36 automatic tests; search page on the home page.
+- 2026-11-28: Stage 3, shop search. Shared engine in `packages/engine` with automatic tests (41 now); search page on the home page.
+- 2026-11-28: Founder tweaks: Amex check off, points group side by side with £ results, 0 rewards instead of unknown, card picture space.
 
 ## Next 3 tasks
 
@@ -38,6 +39,7 @@ Last updated: 2026-11-28
 - Add an `avios` row to Reward_Programs.
 - Fill blank network and foreign transaction fee values in Cards.
 - Conversions: Yonder's 0.1p a point is Premium-only, but the app currently applies it to the free Yonder cards too (they show 0.1%). Add a card_ids column to Conversions to fix.
+- Optional: add an image_url column to Cards for card pictures.
 - Add a category_ids column to Merchants (comma-separated IDs, matching Rule_Conditions). The converter already supports it.
 
 ## Blockers
@@ -55,6 +57,10 @@ Last updated: 2026-11-28
 - 2026-11-28: Founders work through Claude Code in the cloud (claude.ai/code), so no local installs are needed.
 - 2026-11-28: Data is read from the private Google Sheet through Claude's Google Sheets connection (read-only), not uploaded as CSV or .xlsx. The raw copy and the problems report stay private (`data/raw/`, git-ignored). Public data files leave out free-text notes. (Replaces "CSV export" in CLAUDE.md's Stack section.)
 - 2026-11-28: "Use the lower figure": where a rate depends on the user (yearly spend, card age, intro offers, caps used), the engine uses the standard, lower figure and says so in a label. Required memberships (e.g. Nectar) are assumed held, with a label.
+- 2026-11-28: Amex acceptance is not checked for now (founder decision). Only a shop explicitly marked accepts_amex = FALSE in the Sheet would exclude Amex cards. Trade-off accepted: the site may suggest Amex where it isn't taken.
+- 2026-11-28: Points with no £ value are shown as points earned (e.g. "150 Avios") in their own group beside the £ results, never ranked against £.
+- 2026-11-28: Cards with no confirmed earning rate show "0 rewards" (counted as 0) instead of "unknown", until rewards are added to the Sheet.
+- 2026-11-28: Card pictures: optional image_url column on the Cards tab (web link or file in apps/web/public/cards/). Placeholder in network colours until then.
 - 2026-11-28: Analytics (PostHog) deferred until after Stage 4; needs an account and cookie consent banner.
 - 2026-11-28: Ranking rules for the MVP: (1) welcome offers and promotions don't count towards the ranking and show as labels; (2) points with no £ value in the Conversions tab count as "value unknown" and rank below cards with known values; (3) annual and monthly fees are shown but not included in per-purchase maths.
 
@@ -63,6 +69,9 @@ Last updated: 2026-11-28
 - (Add user insights here, dated.)
 
 ## Backlog (not in current phase)
+
+- Check permission/trademark position before showing banks' card artwork (most comparison sites do; confirm before launch)
+- Amex acceptance per shop (accepts_amex column on Merchants; the site already supports it)
 
 - Offer stacking in the extension (cashback portals, card-linked offers)
 - Accounts and wallet sync

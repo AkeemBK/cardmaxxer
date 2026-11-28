@@ -438,7 +438,7 @@ if (!T.Cards.header.includes("card_type")) issue(
 const cards = R("Cards").map((c) => {
   const tab = "Cards", row = c._row;
   const network = text(c.network);
-  if (!network) issue("blocks", tab, row, "network", `Network is blank for ${c.card_name}. We can't tell if shops that don't take Amex will accept it.`, "Enter Visa, Mastercard or American Express.");
+  if (!network) issue("fix", tab, row, "network", `Network is blank for ${c.card_name}. The site shows "network unknown".`, "Enter Visa, Mastercard or American Express.");
   else if (!KNOWN_NETWORKS.has(network)) issue("fix", tab, row, "network", `Unexpected network "${network}".`, "Use Visa, Mastercard or American Express.");
   if (network === "Visa/Mastercard") issue("info", tab, row, "network", `"Visa/Mastercard": either network may be issued. Fine for Amex checks; MCC-based bonuses use both.`, "No action needed unless you know which one.");
   if (!programIds.has(c.reward_program_id) && !blank(c.reward_program_id)) mustExist(programIds, c.reward_program_id, tab, row, "reward_program_id", "programme in Reward_Programs");
@@ -467,7 +467,7 @@ const cards = R("Cards").map((c) => {
   const everyday = rules.filter((r) => EVERYDAY_TYPES.has(r.type));
   const hasBase = everyday.some((r) => (r.type === "base" || r.type === "tier") && r.calculation_method !== "user_input_required");
   if (!blank(c.reward_program_id) && !hasBase) {
-    issue("blocks", "Reward_Rules", "(new row)", "rule_type", `${c.card_name} (${c.card_id}) has no "base" rule, so we don't know what it earns on ordinary purchases outside its bonus categories.`, 'Add a base rule. If it earns nothing outside bonuses, add a base rule with reward_rate 0.');
+    issue("blocks", "Reward_Rules", "(new row)", "rule_type", `${c.card_name} (${c.card_id}) has no "base" rule, so the site shows 0 rewards on ordinary purchases outside its bonus categories.`, 'If it does earn on ordinary purchases, add a base rule with the rate. If it earns nothing, add a base rule with reward_rate 0 to confirm.');
   }
   const unknownStacking = everyday.filter((r) => r.stacking === "unknown" && r.calculation_method !== "user_input_required");
   if (everyday.filter((r) => r.calculation_method !== "user_input_required").length > 1 && unknownStacking.length) {
@@ -508,6 +508,8 @@ const cards = R("Cards").map((c) => {
     notes: text(c.general_notes),
     terms_url: terms,
     rewards_url: rewardsUrl,
+    // Optional column: a picture of the card (a web link, or a file name in apps/web/public/cards/).
+    image_url: T.Cards.header.includes("image_url") ? text(c.image_url) : null,
     last_verified: lastVerified,
     sources: cardSources,
     rules,
@@ -520,8 +522,8 @@ const cards = R("Cards").map((c) => {
 
 // ---------- merchants ----------
 if (!merchantColumns.has("accepts_amex")) issue(
-  "blocks", "Merchants", "all rows", "(new column) accepts_amex",
-  "No column says whether each shop accepts American Express. Amex cards will show \"Amex acceptance: unknown\" at every shop.",
+  "info", "Merchants", "all rows", "(new column) accepts_amex",
+  "No column says whether each shop accepts American Express. Amex acceptance isn't checked for now (founder decision); adding this column later switches the check on.",
   "Add an accepts_amex column with TRUE, FALSE or blank (unknown), ideally with a source.",
 );
 for (const col of ["amazon_supported_channels", "virgin_atlantic_direct"]) {
