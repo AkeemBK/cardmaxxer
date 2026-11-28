@@ -6,3 +6,6 @@ out/
 .env*.local
 *.log
 .DS_Store
+
+# Raw Google Sheet copy: private, never uploaded
+data/raw/
