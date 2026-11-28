@@ -173,7 +173,7 @@ export function valueRule(rule: Rule, card: Card, programs: Program[]): RuleValu
       return { percent: null, text: `${earn}`, unknownReason: `We don't have a £ value for ${name}`, points: { perPound: rule.rate, name } };
     }
     const pct = rule.rate * conv.pence_per_unit;
-    const how = conv.type ? `, as ${conv.type.replace(/_/g, " ")}` : "";
+    const how = conv.type === "cardmaxxer_valuation" ? " (Cardmaxxer valuation)" : conv.type ? `, as ${conv.type.replace(/_/g, " ")}` : "";
     return { percent: pct, text: `${earn} × ${fmtNumber(conv.pence_per_unit)}p each${how} = ${fmtPercent(pct)}` };
   }
 
@@ -241,7 +241,17 @@ export function evaluateCard(card: Card, p: Purchase, data: Data): CardResult {
       maths.push(`Earn: 0 (none of this card's rates apply at ${shop})`);
     }
   } else {
-    const valueUnknown = confirmed.filter((s) => s.value.percent === null);
+    // If a card earns something we can value (e.g. Avios) plus points we can't (e.g. BA Tier Points,
+    // which are for airline status), count the valued part and show the rest as a label.
+    let usable = confirmed;
+    if (confirmed.some((s) => s.value.percent !== null)) {
+      for (const s of confirmed.filter((x) => x.value.percent === null && x.value.points)) {
+        const { perPound, name } = s.value.points!;
+        labels.push({ kind: "info", text: `Also earns ${fmtNumber(perPound * p.amount)} ${name} (not valued in £)` });
+      }
+      usable = confirmed.filter((x) => !(x.value.percent === null && x.value.points));
+    }
+    const valueUnknown = usable.filter((s) => s.value.percent === null);
     if (valueUnknown.length && valueUnknown.every((s) => s.value.points)) {
       // Points we can't turn into £: show how many you'd earn, but never rank them against £.
       const best = [...valueUnknown].sort((a, b) => b.value.points!.perPound - a.value.points!.perPound)[0];
@@ -258,8 +268,8 @@ export function evaluateCard(card: Card, p: Purchase, data: Data): CardResult {
       maths.push(`Earn: ${valueUnknown[0].value.text}`);
       applied = valueUnknown;
     } else {
-      const additive = confirmed.filter((s) => s.rule.stacking === "stack_additive");
-      const others = confirmed.filter((s) => s.rule.stacking !== "stack_additive");
+      const additive = usable.filter((s) => s.rule.stacking === "stack_additive");
+      const others = usable.filter((s) => s.rule.stacking !== "stack_additive");
       if (others.length > 1 && others.some((s) => s.rule.stacking === "unknown" || s.rule.stacking === null)) {
         labels.push({ kind: "info", text: "Not sure if this card's rates add together, so we count only the highest" });
       }

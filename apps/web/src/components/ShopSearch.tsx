@@ -10,7 +10,7 @@ import Wallet from "@/components/Wallet";
 const TIER_TITLES: Record<Tier, { title: string; note: string }> = {
   known: { title: "Every number known", note: "Ranked by what you get back." },
   partly_known: { title: "Partly known", note: "Something about these is unconfirmed, so they rank below fully known cards." },
-  points_only: { title: "Earns points, £ value unknown", note: "We don't have a £ value for these points, so they can't be ranked against cashback. Sorted by points per £1." },
+  points_only: { title: "Earns points, £ value unknown", note: "We don't have a £ value for these points yet, so they can't be ranked against the list above. Sorted by points per £1." },
   unknown: { title: "Can't calculate yet", note: "We're missing data for these cards at this shop." },
   not_accepted: { title: "Not accepted here", note: "" },
 };
@@ -224,26 +224,15 @@ export default function ShopSearch({ data }: { data: SiteData }) {
           )}
           <p className="max-w-2xl rounded-lg bg-blue-50 p-4 text-[15px] leading-relaxed text-blue-950">{why}</p>
 
-          {/* £ results and points results side by side on wider screens, stacked on phones. */}
-          <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-6">
-            <div>
-              {group("known", false)}
-              {group("partly_known", false)}
-              {!byTier.known.length && !byTier.partly_known.length && <p className="text-slate-500">No card has a £ value we can confirm here.</p>}
-            </div>
-            <div>
-              {group("points_only", false)}
-              {!byTier.points_only.length && (
-                <div>
-                  <h2 className="text-lg font-semibold">{TIER_TITLES.points_only.title}</h2>
-                  <p className="mt-1 text-sm text-slate-500">None for this purchase.</p>
-                </div>
-              )}
-            </div>
+          {/* One ranked list. Points with no £ value (rare now) come after it. */}
+          <div className="max-w-2xl">
+            {group("known", false)}
+            {group("partly_known", false)}
+            {!byTier.known.length && !byTier.partly_known.length && <p className="mt-8 text-slate-500">No card has a £ value we can confirm here.</p>}
+            {group("points_only", false)}
+            {group("unknown", true)}
+            {group("not_accepted", true)}
           </div>
-
-          {group("unknown", true)}
-          {group("not_accepted", true)}
         </section>
       )}
     </div>

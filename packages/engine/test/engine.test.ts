@@ -78,6 +78,26 @@ test("points cards rank below £ cards, and by points per £1 among themselves",
   assert.match(rec.why, /shown separately/);
 });
 
+test("Cardmaxxer's own points valuation is used and labelled as ours", () => {
+  const own: Program = { id: "own", name: "Own", type: "points", currency: "Own points", conversions: [{ id: "O", to_program_id: "cashback_gbp", pence_per_unit: 1, type: "cardmaxxer_valuation", card_ids: null }] };
+  const c = card({ rules: [rule({ program_id: "own", rate: 1.5, rate_unit: "points_per_pound" })] });
+  const r = evaluateCard(c, buy(), { ...data([c]), programs: [...programs, own] });
+  assert.equal(r.netPercent, 1.5);
+  assert.equal(r.tier, "known");
+  assert.ok(r.maths.some((m) => m.includes("1p each (Cardmaxxer valuation)")));
+});
+
+test("valued points count; extra unvalued points (like Tier Points) become a label", () => {
+  const c = card({ rules: [
+    rule({ id: "pts", program_id: "pts", rate: 2, rate_unit: "points_per_pound" }),
+    rule({ id: "tier", program_id: "air", rate: 0.1, rate_unit: "points_per_pound", stacking: "conditional" }),
+  ] });
+  const r = one(c);
+  assert.equal(r.netPercent, 1);
+  assert.equal(r.tier, "known");
+  assert.ok(hasLabel(r, /Also earns 10 Air miles \(not valued in £\)/));
+});
+
 test("a points value limited to other cards is not used for this card", () => {
   const limited: Program = { ...programs[1], id: "lim", conversions: [{ ...programs[1].conversions[0], card_ids: ["someone_else"] }] };
   const c = card({ rules: [rule({ program_id: "lim", rate: 1, rate_unit: "points_per_pound" })] });

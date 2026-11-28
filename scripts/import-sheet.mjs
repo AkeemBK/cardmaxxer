@@ -225,7 +225,7 @@ const programs = R("Reward_Programs").map((p) => {
   const convs = conversionsByProgram.get(p.reward_program_id) ?? [];
   const isGbpCash = p.reward_program_id === "cashback_gbp";
   if (!isGbpCash && p.reward_type === "points" && convs.length === 0) {
-    issue("info", "Conversions", "(new row)", "from_program_id", `No £ value for "${p.reward_program_id}" (${p.program_name}). Cards earning these points will show "value unknown" and rank below cards with known values.`, "If you want these ranked, add a Conversions row with the value you're confident in and its source.");
+    issue("info", "Conversions", `new row for ${p.reward_program_id}`, "from_program_id", `No £ value for "${p.reward_program_id}" (${p.program_name}). Cards earning these points will show "value unknown" and rank below cards with known values.`, "If you want these ranked, add a Conversions row with the value you're confident in and its source.");
   }
   return {
     id: p.reward_program_id,
@@ -467,7 +467,7 @@ const cards = R("Cards").map((c) => {
   const everyday = rules.filter((r) => EVERYDAY_TYPES.has(r.type));
   const hasBase = everyday.some((r) => (r.type === "base" || r.type === "tier") && r.calculation_method !== "user_input_required");
   if (!blank(c.reward_program_id) && !hasBase) {
-    issue("blocks", "Reward_Rules", "(new row)", "rule_type", `${c.card_name} (${c.card_id}) has no "base" rule, so the site shows 0 rewards on ordinary purchases outside its bonus categories.`, 'If it does earn on ordinary purchases, add a base rule with the rate. If it earns nothing, add a base rule with reward_rate 0 to confirm.');
+    issue("blocks", "Reward_Rules", `new row for ${c.card_id}`, "rule_type", `${c.card_name} (${c.card_id}) has no "base" rule, so the site shows 0 rewards on ordinary purchases outside its bonus categories.`, 'If it does earn on ordinary purchases, add a base rule with the rate. If it earns nothing, add a base rule with reward_rate 0 to confirm.');
   }
   const unknownStacking = everyday.filter((r) => r.stacking === "unknown" && r.calculation_method !== "user_input_required");
   if (everyday.filter((r) => r.calculation_method !== "user_input_required").length > 1 && unknownStacking.length) {
@@ -537,7 +537,7 @@ const merchants = R("Merchants").map((m) => {
   const tab = "Merchants", row = m._row;
   if (blank(m.merchant_name)) issue("blocks", tab, row, "merchant_name", "Shop name is blank.", "Enter the name.");
   const mcc = (v, col) => {
-    if (blank(v)) return null;
+    if (blank(v) || /^n\/?a$/i.test(String(v).trim())) return null;
     const s = String(v).trim();
     if (!/^\d{3,4}$/.test(s)) {
       issue("fix", tab, row, col, `"${s}" isn't a 4-digit MCC code.`, "Enter the 4-digit code.");
@@ -554,13 +554,19 @@ const merchants = R("Merchants").map((m) => {
     }
   }
   return {
+    _row: m._row,
     id: m.merchant_id,
     name: text(m.merchant_name),
     group: text(m.merchant_group),
     notes: text(m.notes),
     accepts_amex: merchantColumns.has("accepts_amex") ? bool(m.accepts_amex, tab, row, "accepts_amex") : null,
     // Optional column: category IDs for this shop (comma-separated). If the column doesn't exist, categories are unknown.
-    categories: categoryColumn ? (blank(m[categoryColumn]) ? [] : String(m[categoryColumn]).split(",").map((x) => x.trim()).filter(Boolean)) : null,
+    // Blank = not categorised yet (unknown). "none" = checked, in no category.
+    categories: !categoryColumn || blank(m[categoryColumn])
+      ? null
+      : String(m[categoryColumn]).trim().toLowerCase() === "none"
+        ? []
+        : String(m[categoryColumn]).split(",").map((x) => x.trim()).filter(Boolean),
     mcc: {
       visa: { primary: mcc(m.visa_primary_mcc, "visa_primary_mcc"), secondary: mcc(m.visa_secondary_mcc, "visa_secondary_mcc"), category: text(m.visa_category) },
       mastercard: { primary: mcc(m.mastercard_primary_mcc, "mastercard_primary_mcc"), secondary: mcc(m.mastercard_secondary_mcc, "mastercard_secondary_mcc"), category: text(m.mastercard_category) },
@@ -569,10 +575,25 @@ const merchants = R("Merchants").map((m) => {
   };
 });
 
+if (categoryColumn) {
+  const uncategorised = merchants.filter((m) => m.categories === null);
+  if (uncategorised.length) {
+    issue("blocks", "Merchants", uncategorised.length === merchants.length ? "all rows" : uncategorised.map((m) => m._row ?? m.id).join(", "), categoryColumn,
+      `${uncategorised.length} of ${merchants.length} shops have a blank ${categoryColumn}, so category bonuses there show as "may apply".`,
+      'List the shop\'s category IDs (comma-separated), or write "none" if it\'s in no category.');
+  }
+  const known = new Set(categories.map((c) => c.id));
+  for (const m of merchants) {
+    for (const id of m.categories ?? []) {
+      if (!known.has(id)) issue("fix", "Merchants", m._row, categoryColumn, `"${id}" isn't used by any rule in Rule_Conditions (typo?).`, "Check the spelling against the category list.");
+    }
+  }
+}
+
 // ---------- write public files ----------
 const meta = { generated_on: TODAY, source: "Founders' Google Sheet \"Cardmaxxer (Clean)\" (private master copy)", about: "Generated by scripts/import-sheet.mjs. Do not edit by hand. null means unknown." };
 // Free-text research notes stay private: they are removed from the public files.
-const stripNotes = (key, value) => (key === "notes" ? undefined : value);
+const stripNotes = (key, value) => (key === "notes" || key === "_row" ? undefined : value);
 const write = (file, data) => fs.writeFileSync(path.join(OUT, file), JSON.stringify(data, stripNotes, 2) + "\n");
 write("cards.json", { ...meta, cards });
 write("merchants.json", { ...meta, merchants });
@@ -585,6 +606,21 @@ write("programs.json", {
 });
 
 // ---------- write private report ----------
+/** Groups problems that share the same tab, column and fix, so the Sheet tab stays short. */
+function groupIssues(list) {
+  const groups = new Map();
+  for (const i of list) {
+    const key = [i.severity, i.tab, i.column, i.fix].join("|");
+    if (!groups.has(key)) groups.set(key, { ...i, rows: [], problems: new Set() });
+    const g = groups.get(key);
+    g.rows.push(String(i.row));
+    g.problems.add(i.problem);
+  }
+  return [...groups.values()].map((g) => ({
+    ...g,
+    problem: g.problems.size === 1 ? g.problem : `${[...g.problems][0]} (Similar problem on each row listed.)`,
+  }));
+}
 const order = { blocks: 0, fix: 1, info: 2 };
 const label = { blocks: "Blocks correct recommendations", fix: "Should fix", info: "Worth knowing" };
 issues.sort((a, b) => order[a.severity] - order[b.severity] || a.tab.localeCompare(b.tab) || String(a.row).localeCompare(String(b.row), undefined, { numeric: true }));
@@ -602,6 +638,13 @@ for (const s of ["blocks", "fix", "info"]) {
 md += `\n## Category IDs that need defining\n\n| category_id | Used by rules |\n| --- | --- |\n`;
 for (const c of categories) md += `| ${c.id} | ${c.used_by_rules.join(", ")} |\n`;
 fs.writeFileSync(path.join(RAW, "import-report.md"), md);
+// Same list as rows, for the "Import_Problems" tab in the Google Sheet (written by Claude during a session).
+const sheetRows = [
+  [`Generated ${TODAY} by Claude from this Sheet. Rewritten on every import, so don't edit this tab. Row numbers match the rows you see.`, "", "", "", "", ""],
+  ["Severity", "Tab", "Row", "Column", "What's wrong", "How to fix"],
+  ...groupIssues(issues).map((g) => [label[g.severity], g.tab, g.rows.join(", "), g.column, g.problem, g.fix]),
+];
+fs.writeFileSync(path.join(RAW, "import-report-rows.json"), JSON.stringify(sheetRows));
 
 console.log(`cards: ${cards.length}, merchants: ${merchants.length}, programs: ${programs.length}, categories: ${categories.length}`);
 for (const s of ["blocks", "fix", "info"]) console.log(`${label[s]}: ${issues.filter((i) => i.severity === s).length}`);
