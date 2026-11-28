@@ -8,13 +8,24 @@ The best card for every purchase. A UK website that shows which of your cards is
 | --- | --- |
 | Code | This GitHub repo (public). Never put passwords, keys or personal information here. |
 | Website code | `apps/web` (Next.js) |
-| Card data (master copy) | The founders' Google Sheet. CSV exports are converted into `/data`. |
-| Live site | Vercel (free Hobby plan, Akeem's personal account). Every change to the `main` branch goes live automatically. |
+| Card data (master copy) | The founders' private Google Sheet "Cardmaxxer (Clean)". Converted into `/data` (see below). |
+| Live site | https://cardmaxxer-chi.vercel.app, hosted on Vercel (free Hobby plan, Akeem's personal account). Every change to the `main` branch goes live automatically. |
 
 ## Accounts
 
 - **GitHub:** repo `AkeemBK/cardmaxxer`, owned by Akeem. Cofounder is a collaborator (can make changes).
 - **Vercel:** Akeem's personal account, project connected to this repo. Free plan. Settings: Root Directory = `apps/web`, Framework = Next.js.
+
+## Updating the card data
+
+The Google Sheet is the master copy and stays private. Only the converted files in `/data` (`cards.json`, `merchants.json`, `programs.json`) are public, and they leave out free-text notes.
+
+1. Edit the Google Sheet as usual.
+2. In a Claude Code session, say: "Re-import the data from the Sheet". Paste the Sheet link if Claude asks.
+3. Claude reads the Sheet through the Google Sheets connection (read-only), saves a private copy in `data/raw/` (never uploaded), and runs `node scripts/import-sheet.mjs`.
+4. Claude shows you the problems report (`data/raw/import-report.md`, private) and opens a pull request with the updated data.
+
+For this to work, the person running the session needs Google Sheets connected to their Claude account (claude.ai, Settings, Connectors), and the Sheet must be shared with their Google account.
 
 ## How to make a change (no installs needed)
 

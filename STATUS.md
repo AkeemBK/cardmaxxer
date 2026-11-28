@@ -4,7 +4,7 @@ Last updated: 2026-11-28
 
 ## Snapshot
 
-- **Phase:** 0, Foundations
+- **Phase:** 1, MVP build (Stage 1 of 4 done: live site)
 - **WAU:** 0 (pre-launch)
 - **Users spoken to this week:** 0
 - **This week's one goal:** Own every account jointly and get the card/merchant data into one clean Google Sheet.
@@ -13,18 +13,33 @@ Last updated: 2026-11-28
 ## Current state
 
 - Rebuilding from scratch. The old prototype (cardmaxxer.vercel.app) belongs to the former tech partner; we don't control its code, hosting or domain.
-- We own the card and merchant rewards data.
-- No repo code yet beyond CLAUDE.md and STATUS.md.
+- **Live site:** https://cardmaxxer-chi.vercel.app (home page only, "Coming soon"). Hosted on Akeem's personal Vercel account, free Hobby plan.
+- **Repo:** github.com/AkeemBK/cardmaxxer, public. Cofounder invited as a collaborator.
+- Website code is in `apps/web` (Next.js). Vercel Root Directory is set to `apps/web`.
+- Card data: converted from the private Google Sheet into `data/cards.json` (68 cards), `data/merchants.json` (462 shops), `data/programs.json` (16 programmes). Problems report lists 91 blocking issues for the founders to fix in the Sheet.
+
+## Shipped
+
+- 2026-11-28: Stage 0, setup check. No installs needed; founders work via Claude Code in the cloud.
+- 2026-11-28: Stage 1, live site. Home page, product brief in CLAUDE.md, README, public repo, Vercel connected, cofounder invited.
+- 2026-11-28: Stage 2, data. Converter script, 3 public data files, private problems report.
 
 ## Next 3 tasks
 
-1. Set up a GitHub organisation, Vercel team and shared password manager with both founders as owners. Register a new domain.
-2. Move all card and merchant data into one Google Sheet using the schema in the project instructions. Fill in source URLs and last-checked dates.
-3. Book 5 user conversations about how people choose which card to use.
+1. Founders: work through the problems report, starting with the "Blocks correct recommendations" section.
+2. Stage 3: shop search with ranking, maths, benefits, sources and a foreign-currency option.
+3. Stage 4: My wallet (tick your cards, saved in the browser only).
+
+## Founder data to-do (from the problems report)
+
+- Add a Categories tab saying which MCCs or shops belong to each of the 22 category IDs.
+- Add card_type (credit/debit/charge) to Cards and accepts_amex to Merchants.
+- Add an `avios` row to Reward_Programs.
+- Fill blank network and foreign transaction fee values in Cards.
 
 ## Blockers
 
-- None yet.
+- None. Note: Claude's cloud computer can't open vercel.app links, so founders check the live and preview links themselves.
 
 ## Decision log
 
@@ -35,6 +50,8 @@ Last updated: 2026-11-28
 - 2026-11-28: Revenue model undecided until 50+ WAU.
 - 2026-11-28: Host on Akeem's personal Vercel account (free Hobby plan) instead of a Vercel team, to stay free. GitHub repo stays under AkeemBK and is made public (needed on the free plan so the cofounder's changes deploy). Cofounder joins as a GitHub collaborator.
 - 2026-11-28: Founders work through Claude Code in the cloud (claude.ai/code), so no local installs are needed.
+- 2026-11-28: Data is read from the private Google Sheet through Claude's Google Sheets connection (read-only), not uploaded as CSV or .xlsx. The raw copy and the problems report stay private (`data/raw/`, git-ignored). Public data files leave out free-text notes. (Replaces "CSV export" in CLAUDE.md's Stack section.)
+- 2026-11-28: Ranking rules for the MVP: (1) welcome offers and promotions don't count towards the ranking and show as labels; (2) points with no £ value in the Conversions tab count as "value unknown" and rank below cards with known values; (3) annual and monthly fees are shown but not included in per-purchase maths.
 
 ## Learnings
 
