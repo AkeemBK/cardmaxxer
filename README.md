@@ -24,7 +24,7 @@ The Google Sheet is the master copy and stays private. Only the converted files 
 1. Edit the Google Sheet as usual.
 2. In a Claude Code session, say: "Re-import the data from the Sheet". Paste the Sheet link if Claude asks.
 3. Claude reads the Sheet through the Google Sheets connection (read-only), saves a private copy in `data/raw/` (never uploaded), and runs `node scripts/import-sheet.mjs`.
-4. Claude shows you the problems report (`data/raw/import-report.md`, private) and opens a pull request with the updated data.
+4. Claude rewrites the **Import_Problems** tab in the Sheet (the list of things to fix, grouped by tab and column; the only tab Claude writes to apart from rows you ask it to add) and opens a pull request with the updated data.
 
 For this to work, the person running the session needs Google Sheets connected to their Claude account (claude.ai, Settings, Connectors), and the Sheet must be shared with their Google account.
 

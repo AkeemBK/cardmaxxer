@@ -37,11 +37,10 @@ Last updated: 2026-11-28
 
 - Add a Categories tab saying which MCCs or shops belong to each of the 22 category IDs.
 - Add card_type (credit/debit/charge) to Cards and accepts_amex to Merchants.
-- Add an `avios` row to Reward_Programs.
 - Fill blank network and foreign transaction fee values in Cards.
 - Conversions: Yonder's 0.1p a point is Premium-only, but the app currently applies it to the free Yonder cards too (they show 0.1%). Add a card_ids column to Conversions to fix.
 - Optional: add an image_url column to Cards for card pictures.
-- Add a category_ids column to Merchants (comma-separated IDs, matching Rule_Conditions). The converter already supports it.
+- Fill the category_ids column on Merchants (comma-separated IDs matching Rule_Conditions, or "none").
 
 ## Blockers
 
@@ -62,6 +61,9 @@ Last updated: 2026-11-28
 - 2026-11-28: Points with no £ value are shown as points earned (e.g. "150 Avios") in their own group beside the £ results, never ranked against £.
 - 2026-11-28: Cards with no confirmed earning rate show "0 rewards" (counted as 0) instead of "unknown", until rewards are added to the Sheet.
 - 2026-11-28: Card pictures: optional image_url column on the Cards tab (web link or file in apps/web/public/cards/). Placeholder in network colours until then.
+- 2026-11-28: Points are valued using Cardmaxxer valuations in the Conversions tab (conversion_type = cardmaxxer_valuation), shown as "(Cardmaxxer valuation)": Avios 1p, Membership Rewards 1p, Nectar 0.5p, Marriott Bonvoy 0.5p, HSBC Premier 0.5p, Virgin Points 1p. RevPoints not valued yet (founder's figure was a placeholder). BA Tier Points are never valued (status only) and show as a label. Results are one ranked list again.
+- 2026-11-28: Merchants category_ids: blank = not categorised yet (unknown, bonuses show "may apply"); "none" = checked, in no category.
+- 2026-11-28: Claude may write to the Sheet only for: the Import_Problems tab (rewritten each import) and rows/values the founders explicitly ask for.
 - 2026-11-28: Analytics (PostHog) deferred until after Stage 4; needs an account and cookie consent banner.
 - 2026-11-28: Ranking rules for the MVP: (1) welcome offers and promotions don't count towards the ranking and show as labels; (2) points with no £ value in the Conversions tab count as "value unknown" and rank below cards with known values; (3) annual and monthly fees are shown but not included in per-purchase maths.
 

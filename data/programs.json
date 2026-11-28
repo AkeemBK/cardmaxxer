@@ -27,7 +27,19 @@
       "name": "Membership Rewards",
       "type": "points",
       "currency": "Membership Rewards points",
-      "conversions": []
+      "conversions": [
+        {
+          "id": "CONV_MR_CMX_001",
+          "to_program_id": "cashback_gbp",
+          "from_units": 100,
+          "to_units": 1,
+          "pence_per_unit": 1,
+          "type": "cardmaxxer_valuation",
+          "card_ids": null,
+          "effective_date": null,
+          "end_date": null
+        }
+      ]
     },
     {
       "id": "ba_tier_points",
@@ -41,14 +53,38 @@
       "name": "Nectar",
       "type": "points",
       "currency": "Nectar points",
-      "conversions": []
+      "conversions": [
+        {
+          "id": "CONV_NECTAR_CMX_001",
+          "to_program_id": "cashback_gbp",
+          "from_units": 200,
+          "to_units": 1,
+          "pence_per_unit": 0.5,
+          "type": "cardmaxxer_valuation",
+          "card_ids": null,
+          "effective_date": null,
+          "end_date": null
+        }
+      ]
     },
     {
       "id": "marriott_bonvoy_points",
       "name": "Marriott Bonvoy",
       "type": "points",
       "currency": "Marriott Bonvoy points",
-      "conversions": []
+      "conversions": [
+        {
+          "id": "CONV_MARRIOTT_CMX_001",
+          "to_program_id": "cashback_gbp",
+          "from_units": 200,
+          "to_units": 1,
+          "pence_per_unit": 0.5,
+          "type": "cardmaxxer_valuation",
+          "card_ids": null,
+          "effective_date": null,
+          "end_date": null
+        }
+      ]
     },
     {
       "id": "amazon_rewards",
@@ -81,7 +117,19 @@
       "name": "HSBC Premier Rewards",
       "type": "points",
       "currency": "HSBC Premier reward points",
-      "conversions": []
+      "conversions": [
+        {
+          "id": "CONV_HSBC_PREM_CMX_001",
+          "to_program_id": "cashback_gbp",
+          "from_units": 200,
+          "to_units": 1,
+          "pence_per_unit": 0.5,
+          "type": "cardmaxxer_valuation",
+          "card_ids": null,
+          "effective_date": null,
+          "end_date": null
+        }
+      ]
     },
     {
       "id": "jlp_points",
@@ -152,7 +200,19 @@
       "name": "Virgin Points",
       "type": "points",
       "currency": "Virgin Points",
-      "conversions": []
+      "conversions": [
+        {
+          "id": "CONV_VIRGIN_CMX_001",
+          "to_program_id": "cashback_gbp",
+          "from_units": 100,
+          "to_units": 1,
+          "pence_per_unit": 1,
+          "type": "cardmaxxer_valuation",
+          "card_ids": null,
+          "effective_date": null,
+          "end_date": null
+        }
+      ]
     },
     {
       "id": "natwest_myrewards",
@@ -174,6 +234,25 @@
       "type": "cashback",
       "currency": "GBP",
       "conversions": []
+    },
+    {
+      "id": "avios",
+      "name": "Avios",
+      "type": "points",
+      "currency": "Avios",
+      "conversions": [
+        {
+          "id": "CONV_AVIOS_CMX_001",
+          "to_program_id": "cashback_gbp",
+          "from_units": 100,
+          "to_units": 1,
+          "pence_per_unit": 1,
+          "type": "cardmaxxer_valuation",
+          "card_ids": null,
+          "effective_date": null,
+          "end_date": null
+        }
+      ]
     }
   ],
   "categories": [
