@@ -1,14 +1,15 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { fmtPercent, fmtPounds } from "@engine";
-import type { Card, CardResult, ComparisonTile, Label, TileBadge } from "@engine";
+import type { Card, CardResult, ComparisonTile, Label, Program, TileBadge } from "@engine";
 import { CardArt, formatChecked } from "@/components/card-art";
+import { PointsHeld } from "@/components/PointsHeld";
 
 const BADGE_LABEL: Record<TileBadge, string> = {
   overall: "Best overall",
   free: "Best free",
-  free_next: "Next best free",
   wallet: "Best card from your wallet",
 };
 
@@ -49,10 +50,24 @@ export function TileSkeleton() {
 
 export default function ComparisonTiles({
   tiles,
+  programs,
+  balances,
+  loggedIn,
   onAddCards,
+  signInHref,
+  createHref,
+  onSavePointValue,
+  onResetPointValue,
 }: {
   tiles: ComparisonTile[];
+  programs: Program[];
+  balances: Record<string, number>;
+  loggedIn: boolean;
   onAddCards: () => void;
+  signInHref: string;
+  createHref: string;
+  onSavePointValue: (programId: string, pence: number) => void;
+  onResetPointValue: (programId: string) => void;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
@@ -82,11 +97,20 @@ export default function ComparisonTiles({
         className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 md:mx-0 md:grid md:grid-cols-3 md:items-stretch md:gap-4 md:overflow-visible md:px-0 md:pb-0"
       >
         {tiles.map((tile) => (
-          <div key={tile.kind === "card" ? tile.result.card.id : tile.slot} className="flex w-[82%] shrink-0 snap-start md:h-full md:w-auto">
+          <div key={tile.slot} className="flex w-[82%] shrink-0 snap-start md:h-full md:w-auto">
             {tile.kind === "card" ? (
-              <CardTile tile={tile} tiles={tiles} />
+              <CardTile
+                tile={tile}
+                tiles={tiles}
+                programs={programs}
+                balances={balances}
+                loggedIn={loggedIn}
+                signInHref={signInHref}
+                onSavePointValue={onSavePointValue}
+                onResetPointValue={onResetPointValue}
+              />
             ) : (
-              <EmptyTile tile={tile} tiles={tiles} onAddCards={onAddCards} />
+              <EmptyTile tile={tile} loggedIn={loggedIn} onAddCards={onAddCards} signInHref={signInHref} createHref={createHref} />
             )}
           </div>
         ))}
@@ -96,7 +120,7 @@ export default function ComparisonTiles({
         <p className="sr-only">Swipe sideways to see each card</p>
         {tiles.map((tile, i) => (
           <button
-            key={tile.kind === "card" ? tile.result.card.id : tile.slot}
+            key={tile.slot}
             type="button"
             aria-label={tileLabel(tile)}
             aria-current={page === i}
@@ -120,12 +144,29 @@ function tileLabel(tile: ComparisonTile): string {
   return "Best card from your wallet";
 }
 
-function CardTile({ tile, tiles }: { tile: Extract<ComparisonTile, { kind: "card" }>; tiles: ComparisonTile[] }) {
+function CardTile({
+  tile,
+  tiles,
+  programs,
+  balances,
+  loggedIn,
+  signInHref,
+  onSavePointValue,
+  onResetPointValue,
+}: {
+  tile: Extract<ComparisonTile, { kind: "card" }>;
+  tiles: ComparisonTile[];
+  programs: Program[];
+  balances: Record<string, number>;
+  loggedIn: boolean;
+  signInHref: string;
+  onSavePointValue: (programId: string, pence: number) => void;
+  onResetPointValue: (programId: string) => void;
+}) {
   const [open, setOpen] = useState(false);
   const r = tile.result;
   const winner = tile.badges.includes("overall");
-  const walletColumn = tiles[2];
-  const showGainHere = walletColumn.kind === "card" && walletColumn.result.card.id === r.card.id;
+  const showGainHere = tile.slot === "wallet";
 
   return (
     <article className={`${SHELL} ${winner ? "shadow-[0_16px_40px_rgba(21,36,51,0.08)] ring-1 ring-stone-900/15" : "shadow-[0_1px_2px_rgba(21,36,51,0.04)] ring-1 ring-stone-200"}`}>
@@ -147,8 +188,18 @@ function CardTile({ tile, tiles }: { tile: Extract<ComparisonTile, { kind: "card
         {r.card.network && r.card.network !== r.card.issuer ? ` · ${r.card.network}` : ""}
       </p>
       <p className="mt-1 text-xs leading-relaxed text-stone-500">{feeLine(r.card)}</p>
+      <PointsHeld card={r.card} programs={programs} balances={balances} />
+      {tile.inWallet && tile.slot !== "wallet" && <p className="mt-2 text-sm font-medium text-stone-800">In your wallet</p>}
+      {tile.slot === "wallet" && r.netAmount === 0 && <p className="mt-2 text-sm text-stone-700">None of your cards earn rewards here.</p>}
 
       <ReturnFigure r={r} />
+      <PointValueControl
+        value={r.pointValue}
+        loggedIn={loggedIn}
+        signInHref={signInHref}
+        onSave={onSavePointValue}
+        onReset={onResetPointValue}
+      />
 
       {r.unknowns.length > 0 && <p className="mt-2 text-xs text-amber-800">Part of this is unconfirmed.</p>}
       {/* Warnings stay visible on the tile, not only inside "Show the maths". */}
@@ -207,6 +258,99 @@ function CardTile({ tile, tiles }: { tile: Extract<ComparisonTile, { kind: "card
 
       {open && <FullMaths r={r} />}
     </article>
+  );
+}
+
+function PointValueControl({
+  value,
+  loggedIn,
+  signInHref,
+  onSave,
+  onReset,
+}: {
+  value: CardResult["pointValue"];
+  loggedIn: boolean;
+  signInHref: string;
+  onSave: (programId: string, pence: number) => void;
+  onReset: (programId: string) => void;
+}) {
+  const [text, setText] = useState(value ? value.pence.toFixed(2) : "");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    setText(value ? value.pence.toFixed(2) : "");
+    setError("");
+  }, [value?.pence, value?.source, value?.programId]);
+
+  if (!value) return null;
+  const current = value;
+  const shown = `${current.pence.toFixed(2).replace(/0$/, "").replace(/\.0$/, "")}p`;
+
+  if (!loggedIn) {
+    return (
+      <div className="mt-3 rounded-2xl bg-stone-50 px-3 py-3">
+        <p className="text-sm text-stone-800">
+          1 {current.name} = {shown}
+        </p>
+        <label className="mt-2 block text-xs font-medium text-stone-600">
+          Your value, in pence
+          <input disabled value={current.pence.toFixed(2)} className="mt-1 w-full rounded-xl border border-stone-200 bg-stone-100 px-3 py-2 text-sm text-stone-500" />
+        </label>
+        <p className="mt-2 text-sm text-stone-600">Sign in to set your own value. It changes the ranking for you only.</p>
+        <Link href={signInHref} className="mt-2 inline-flex text-sm font-medium text-clay-ink underline decoration-clay/40 underline-offset-4">
+          Sign in
+        </Link>
+      </div>
+    );
+  }
+
+  function save() {
+    const match = text.trim().match(/^\d+(\.\d{1,2})?$/);
+    const n = match ? Number(match[0]) : NaN;
+    if (!Number.isFinite(n) || n < 0.01 || n > 10) {
+      setError("Enter a value from 0.01p to 10.00p, with up to two decimal places.");
+      return;
+    }
+    setError("");
+    onSave(current.programId, Math.round(n * 100) / 100);
+  }
+
+  return (
+    <form
+      className="mt-3 rounded-2xl bg-stone-50 px-3 py-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        save();
+      }}
+    >
+      <p className="text-sm text-stone-800">
+        1 {current.name} = {shown}
+        {current.source === "yours" && <span className="ml-2 font-medium">Your value</span>}
+      </p>
+      <label className="mt-2 block text-xs font-medium text-stone-600">
+        Your value, in pence
+        <input
+          inputMode="decimal"
+          value={text}
+          onChange={(event) => {
+            setError("");
+            setText(event.target.value);
+          }}
+          className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm outline-none focus:border-stone-800"
+        />
+      </label>
+      {error && <p className="mt-2 text-xs text-red-700">{error}</p>}
+      <div className="mt-2 flex flex-wrap gap-3">
+        <button type="submit" className="text-sm font-medium text-clay-ink underline decoration-clay/40 underline-offset-4">
+          Save
+        </button>
+        {current.source === "yours" && (
+          <button type="button" onClick={() => onReset(current.programId)} className="text-sm font-medium text-stone-600 underline decoration-stone-300 underline-offset-4">
+            Reset to default
+          </button>
+        )}
+      </div>
+    </form>
   );
 }
 
@@ -281,48 +425,48 @@ function FullMaths({ r }: { r: CardResult }) {
 
 function EmptyTile({
   tile,
-  tiles,
+  loggedIn,
   onAddCards,
+  signInHref,
+  createHref,
 }: {
   tile: Extract<ComparisonTile, { kind: "empty" }>;
-  tiles: ComparisonTile[];
+  loggedIn: boolean;
   onAddCards: () => void;
+  signInHref: string;
+  createHref: string;
 }) {
   const title = tile.slot === "overall" ? "Best overall" : tile.slot === "free" ? "Best free" : "Best card from your wallet";
   let body = "Nothing to show for this shop yet.";
   if (tile.slot === "overall" && tile.reason === "none") body = "No card has a confirmed pound return for this shop.";
   if (tile.slot === "free" && tile.reason === "none") body = "No free card has a confirmed pound return. Free means no annual fee and no monthly fee.";
-  if (tile.slot === "free" && tile.reason === "no_runner_up") body = "The best free card is already shown. There isn't another free card with a confirmed return.";
   if (tile.slot === "wallet" && tile.reason === "none") body = "None of your cards can be priced for this shop yet.";
+
+  if (tile.reason === "no_wallet" && !loggedIn) {
+    return (
+      <article className={`${SHELL} min-h-72 shadow-[0_1px_2px_rgba(21,36,51,0.04)] ring-1 ring-stone-200`}>
+        <Badge>{title}</Badge>
+        <p className="mt-6 text-sm leading-relaxed text-stone-600">Log into your account to see this option.</p>
+        <div className="mt-auto flex flex-wrap gap-2 pt-6">
+          <Link href={signInHref} className="inline-flex min-h-11 items-center rounded-xl bg-clay px-4 text-sm font-medium text-white hover:bg-clay-deep">
+            Sign in
+          </Link>
+          <Link href={createHref} className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-medium text-stone-900 ring-1 ring-stone-300 hover:bg-stone-50">
+            Create account
+          </Link>
+        </div>
+      </article>
+    );
+  }
 
   if (tile.reason === "no_wallet") {
     return (
       <article className={`${SHELL} min-h-72 shadow-[0_1px_2px_rgba(21,36,51,0.04)] ring-1 ring-stone-200`}>
         <Badge>{title}</Badge>
-        <p className="mt-6 text-sm leading-relaxed text-stone-600">Add the cards you already have and we&apos;ll pick the best one for this shop.</p>
+        <p className="mt-6 text-sm leading-relaxed text-stone-600">Your wallet is empty. Add the cards you own and we will pick the best one for this shop.</p>
         <button type="button" onClick={onAddCards} className="mt-auto self-start rounded-xl bg-clay px-4 py-2.5 text-sm font-medium text-white hover:bg-clay-deep">
-          Add your cards
+          Add cards to your wallet
         </button>
-      </article>
-    );
-  }
-
-  if (tile.reason === "already_shown") {
-    const other = tiles.find((t) => t.kind === "card" && t.result.card.id === tile.cardId);
-    const name = other && other.kind === "card" ? (other.result.card.name ?? "Your card") : "Your card";
-    const where =
-      other && other.kind === "card"
-        ? other.badges
-            .filter((b) => b !== "wallet")
-            .map((b) => BADGE_LABEL[b])
-            .join(" and ")
-        : "another tile";
-    const walletResult = other && other.kind === "card" ? other.result : null;
-    return (
-      <article className={`${SHELL} min-h-72 shadow-[0_1px_2px_rgba(21,36,51,0.04)] ring-1 ring-stone-200`}>
-        <Badge>{title}</Badge>
-        <p className="mt-6 text-base font-medium leading-snug text-stone-900">{name} is already shown as {where}.</p>
-        <p className="mt-3 text-sm leading-relaxed text-stone-700">{gainCopy(tile.gainVsOverall, walletResult, overallOf(tiles))}</p>
       </article>
     );
   }

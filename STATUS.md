@@ -29,6 +29,12 @@ Last updated: 2026-11-29
 - 2026-11-29: A login/admin/analytics change (PR #9) was merged and then reverted (PR #10); main is back to the PR #8 state. Logins remain outside the MVP until the founders log a decision.
 - 2026-11-29: Card pictures: 32 cards now have a picture (renamed to card IDs, shrunk to 216 KB total). Tiles now show the source and checked date, the "best guess" category note, and "(Cardmaxxer valuation)" without opening the maths. AGENTS.md added so Cursor and other AI tools follow CLAUDE.md.
 - 2026-11-28: Stage 4, my wallet. Tick your cards (saved only in the browser); results default to My cards with a switch to All cards. 43 automatic tests.
+- 2026-11-29: On-device sign-up and log-in, plus a wallet page that shows Your cards only. A points balance is typed on the card that earns it and then shows on that card. Saved only in the browser. Not on the live site until this branch is merged. The number does not change the ranking.
+- 2026-11-29: On a cashback card in the wallet, the line shows the cashback percent from the card data, with its source and last-checked date. If that percent is blank in the data, the card says the rate is unknown. Perks already on file for a card, such as Section 75 or travel insurance, show as labels on that card.
+- 2026-11-29: Home link in the top bar. Admin page at `/admin` for an admin account: usage counts from this browser, bar charts of wallet size (0, 1, 2, 3, 4, 5, and 6 or more cards) and saved points types. Whole-site analytics are still not connected. Counts are only accounts saved on this browser.
+- 2026-11-29: An admin can disable, archive, restore, edit, and add cards on this computer, including a picture upload and earning rules. A rate with no source link or no checked date stays unknown. The Google Sheet is unchanged. Not on the live site until this branch is merged.
+- 2026-11-29: Shop suggestions start at the second letter. A blank amount is treated as £100 and the page says so. Amounts must be from £0.01 to £100,000 with up to two decimal places. Results include the "not financial advice" notice. A guest's wallet tile asks them to sign in or create an account and brings them back to the same shop.
+- 2026-11-29: Search always shows three tiles (best overall, best free, best in your wallet), even when one card wins more than one. The full card list under the tiles is hidden. A signed-in person can change what one point is worth, from 0.01p to 10.00p, and that changes the ranking for them only. Guests see the same field locked, with a prompt to sign in. The points balance itself still does not change the ranking. Not on the live site until this branch is merged.
 
 ## Next 3 tasks
 
@@ -76,6 +82,10 @@ Last updated: 2026-11-29
 - 2026-11-29: Both founders' AI tools (Claude Code and Cursor) follow CLAUDE.md via AGENTS.md. One pull request at a time; every new branch starts from the latest main.
 - 2026-11-28: Analytics (PostHog) deferred until after Stage 4; needs an account and cookie consent banner.
 - 2026-11-28: Ranking rules for the MVP: (1) welcome offers and promotions don't count towards the ranking and show as labels; (2) points with no £ value in the Conversions tab count as "value unknown" and rank below cards with known values; (3) annual and monthly fees are shown but not included in per-purchase maths.
+- 2026-11-29: Founders asked for a sign-up gate before adding cards, a sign-up button at the top, and a wallet page with points balances. Built as an account that stays on this device. No database and no server. Email and password are not sent anywhere. The password is stored only as a scrambled hash in the browser. A real account that works on another phone is still in the Backlog ("Accounts and wallet sync") until a free store is chosen. Points the person types are saved with a Save button and shown on the card. They are not used in the ranking.
+- 2026-11-29: Admin page added. An admin can see usage counts from this browser, bar charts of wallet size and saved points types, and manage the card list on this computer. Counts of other people's visits are not invented. A wallet of exactly 5 cards is in the 5 bar, and 6 or more is its own bar, so nobody is counted twice. A points type is counted only when that account saved a balance above zero. Whole-site analytics stay on the PostHog task. On the live site, admin emails come from the Vercel setting `NEXT_PUBLIC_ADMIN_EMAILS`. Locally, a signed-in person can make that account an admin on this computer.
+- 2026-11-29: Disable takes a card out of search on this computer. Archive tucks it out of the normal admin list and out of search, and it can be restored. Added cards, edited rules, and uploaded pictures stay in this browser only. A typed rate is used only when it has a source link and a checked date. Otherwise it shows as unknown. None of this writes to the Google Sheet.
+- 2026-11-29: Compared with the CardMatch PRD. Founders chose: (1) real accounts that work on any phone, but the working on-device login stays until a free database is connected; (2) the Google Sheet stays the master, so admin edits stay on this computer; (3) always three tiles, even if a card repeats, and hide the full list; (4) welcome offers and promotions stay out of the ranking; (5) a saved points balance does not change the ranking, and only a signed-in person can change the pence value of one point.
 
 ## Learnings
 
@@ -87,7 +97,7 @@ Last updated: 2026-11-29
 - Amex acceptance per shop (accepts_amex column on Merchants; the site already supports it)
 
 - Offer stacking in the extension (cashback portals, card-linked offers)
-- Accounts and wallet sync
+- Real accounts on any phone (chosen 2026-11-29). Needs a free database and email service before the on-device login is switched off. Walk through setup and wait for "done".
 - Mobile / in-store use
 - Crowd-contributed data
 - Monetisation tests
