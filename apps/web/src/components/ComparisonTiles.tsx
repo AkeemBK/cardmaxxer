@@ -151,18 +151,48 @@ function CardTile({ tile, tiles }: { tile: Extract<ComparisonTile, { kind: "card
       <ReturnFigure r={r} />
 
       {r.unknowns.length > 0 && <p className="mt-2 text-xs text-amber-800">Part of this is unconfirmed.</p>}
+      {/* Warnings stay visible on the tile, not only inside "Show the maths". */}
+      {r.labels
+        .filter((l) => l.kind === "warning" || /best guess/i.test(l.text))
+        .map((l) => (
+          <p key={l.text} className="mt-2 text-xs text-amber-800">
+            {l.text}
+          </p>
+        ))}
 
       <ul className="mt-4 space-y-2 rounded-2xl bg-stone-50 px-3 py-3 text-sm">
         {r.parts.length === 0 && <li className="text-stone-500">No breakdown for this shop.</li>}
         {r.parts.map((p) => (
           <li key={p.kind} className="flex items-baseline justify-between gap-3">
-            <span className="text-stone-600">{p.label}</span>
+            <span className="text-stone-600">
+              {p.label}
+              {p.kind === "points" && r.maths.some((m) => m.includes("Cardmaxxer valuation")) ? " (Cardmaxxer valuation)" : ""}
+            </span>
             <span className={`shrink-0 tabular-nums ${p.amount !== null && p.amount < 0 ? "text-red-700" : "text-stone-900"}`}>
               {p.amount === null ? "unknown" : fmtPounds(p.amount)}
             </span>
           </li>
         ))}
       </ul>
+
+      {/* Every rate shows its source and last-checked date (CLAUDE.md rule 4). */}
+      <p className="mt-2 text-xs leading-relaxed text-stone-500">
+        {r.sources[0] ? (
+          <>
+            Source:{" "}
+            {r.sources[0].url ? (
+              <a href={r.sources[0].url} target="_blank" rel="noopener noreferrer" className="text-clay-ink underline">
+                {r.sources[0].title}
+              </a>
+            ) : (
+              <span>{r.sources[0].title} (link missing)</span>
+            )}{" "}
+            · checked {formatChecked(r.sources[0].last_checked)}
+          </>
+        ) : (
+          <span className="text-amber-800">Source: missing</span>
+        )}
+      </p>
 
       {showGainHere && <p className="mt-3 text-sm leading-relaxed text-stone-700">{gainCopy(tile.gainVsOverall, r, overallOf(tiles))}</p>}
 
