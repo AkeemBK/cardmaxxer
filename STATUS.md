@@ -1,6 +1,6 @@
 # STATUS.md: Cardmaxxer
 
-Last updated: 2026-11-28
+Last updated: 2026-11-29
 
 ## Snapshot
 
@@ -25,6 +25,9 @@ Last updated: 2026-11-28
 - 2026-11-28: Stage 2, data. Converter script, 3 public data files, private problems report.
 - 2026-11-28: Stage 3, shop search. Shared engine in `packages/engine` with automatic tests (41 now); search page on the home page.
 - 2026-11-28: Founder tweaks: Amex check off, points group side by side with £ results, 0 rewards instead of unknown, card picture space.
+- 2026-11-29: Cofounder (via Cursor): new home page design and three comparison tiles (best overall, best free, best from your wallet). Reviewed: tests pass, follows the rules. (PR #8)
+- 2026-11-29: A login/admin/analytics change (PR #9) was merged and then reverted (PR #10); main is back to the PR #8 state. Logins remain outside the MVP until the founders log a decision.
+- 2026-11-29: Card pictures: 32 cards now have a picture (renamed to card IDs, shrunk to 216 KB total). Tiles now show the source and checked date, the "best guess" category note, and "(Cardmaxxer valuation)" without opening the maths. AGENTS.md added so Cursor and other AI tools follow CLAUDE.md.
 - 2026-11-28: Stage 4, my wallet. Tick your cards (saved only in the browser); results default to My cards with a switch to All cards. 43 automatic tests.
 
 ## Next 3 tasks
@@ -41,6 +44,10 @@ Last updated: 2026-11-28
 - Conversions: Yonder's 0.1p a point is Premium-only, but the app currently applies it to the free Yonder cards too (they show 0.1%). Add a card_ids column to Conversions to fix.
 - Optional: add an image_url column to Cards for card pictures.
 - Review Claude's draft categories (Categories tab and Merchants.category_ids) and set category_status to "verified" as you go.
+
+## Open questions for the founders
+
+- Logins / accounts: wanted? They're outside the MVP (need a database, personal data, privacy policy). Decide on your call and log the decision.
 
 ## Blockers
 
@@ -66,6 +73,7 @@ Last updated: 2026-11-28
 - 2026-11-28: Claude may write to the Sheet only for: the Import_Problems tab (rewritten each import) and rows/values the founders explicitly ask for.
 - 2026-11-28: Categories: Claude filled Merchants.category_ids (165 shops tagged, rest "none") and added category_status = "assumed" on every row, plus a Categories tab (draft). Bonuses relying on an unchecked category show "Shop category is our best guess, not yet checked". Founders change category_status to "verified" once checked. Amazon/Virgin columns filled (TRUE for Amazon UK, Amazon Fresh, Virgin Atlantic, Virgin Holidays).
 - 2026-11-28: Card pictures live in apps/web/public/cards/, named by card_id (e.g. chase_uk_credit.png); picked up automatically on import.
+- 2026-11-29: Both founders' AI tools (Claude Code and Cursor) follow CLAUDE.md via AGENTS.md. One pull request at a time; every new branch starts from the latest main.
 - 2026-11-28: Analytics (PostHog) deferred until after Stage 4; needs an account and cookie consent banner.
 - 2026-11-28: Ranking rules for the MVP: (1) welcome offers and promotions don't count towards the ranking and show as labels; (2) points with no £ value in the Conversions tab count as "value unknown" and rank below cards with known values; (3) annual and monthly fees are shown but not included in per-purchase maths.
 
