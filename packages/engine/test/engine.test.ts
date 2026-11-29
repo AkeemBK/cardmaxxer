@@ -2,8 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { recommend, evaluateCard } from "../src/index.ts";
-import type { Card, Condition, Data, Merchant, Program, Purchase, Rule } from "../src/index.ts";
+import { recommend, evaluateCard, pickTiles } from "../src/index.ts";
+import type { Card, ComparisonTile, Condition, Data, Merchant, Program, Purchase, Rule } from "../src/index.ts";
 
 // ---------- tiny builders for fake test data ----------
 const src = { id: "S1", type: "official_issuer_page", url: "https://bank.example/card", title: "Card page", published: null, last_checked: "2026-11-01", status: "verified" };
@@ -358,6 +358,91 @@ test("wallet with no cards gives no results and a clear sentence", () => {
   assert.match(rec.why, /Add some cards/);
 });
 
+function cardTile(tiles: ComparisonTile[], badge: "overall" | "free" | "free_next" | "wallet") {
+  const tile = tiles.find((t) => t.kind === "card" && t.badges.includes(badge));
+  assert.ok(tile && tile.kind === "card");
+  return tile;
+}
+
+test("breakdown separates cashback and a category bonus, and a foreign fee comes off", () => {
+  const r = one(card({
+    rules: [
+      rule({ id: "base", rate: 0.01, type: "base" }),
+      rule({
+        id: "bonus", name: "Groceries", type: "category", rate: 0.02, stacking: "stack_additive",
+        conditions: [cond({ type: "category", operator: "=", category_id: "groceries" })],
+      }),
+    ],
+    fx: { rate_basis: "issuer_rate", markup_percent: 2.99, fixed_fee: 0 },
+  }), buy({ foreignCurrency: true }));
+  assert.equal(r.parts.find((p) => p.kind === "cashback")?.amount, 1);
+  assert.equal(r.parts.find((p) => p.kind === "bonus")?.amount, 2);
+  assert.equal(r.parts.find((p) => p.kind === "fee")?.amount, -2.99);
+  assert.equal(Math.round(r.netAmount! * 100) / 100, 0.01);
+});
+
+test("perks are not added into the pound return", () => {
+  const r = one(card({ benefits: [{ id: "B", type: "insurance", name: "Travel insurance", value: 275, unit: "GBP/year (advertised value)" }] }));
+  assert.equal(r.netAmount, 1);
+  assert.ok(r.parts.every((p) => p.amount !== 275));
+});
+
+test("tiles: a paid card can win overall while a free card wins the free tile", () => {
+  const paid = card({ id: "paid", name: "Paid", annual_fee: 95, rules: [rule({ rate: 0.03 })] });
+  const free = card({ id: "free", name: "Free", annual_fee: 0, monthly_fee: 0, rules: [rule({ rate: 0.01 })] });
+  const weak = card({ id: "weak", name: "Weak", annual_fee: 0, monthly_fee: 0, rules: [rule({ rate: 0.005 })] });
+  const tiles = pickTiles(recommend([free, paid, weak], buy(), data([free, paid, weak])).results, []);
+  assert.equal(cardTile(tiles, "overall").result.card.id, "paid");
+  assert.deepEqual(cardTile(tiles, "overall").badges, ["overall"]);
+  assert.equal(cardTile(tiles, "free").result.card.id, "free");
+  assert.equal(tiles[2].kind, "empty");
+  if (tiles[2].kind === "empty") assert.equal(tiles[2].reason, "no_wallet");
+});
+
+test("tiles: one card keeps every badge it won, and the free slot shows the runner-up", () => {
+  const best = card({ id: "best", name: "Best", annual_fee: 0, monthly_fee: 0, rules: [rule({ rate: 0.02 })] });
+  const next = card({ id: "next", name: "Next", annual_fee: 0, monthly_fee: 0, rules: [rule({ rate: 0.01 })] });
+  const paid = card({ id: "paid", name: "Paid", annual_fee: 50, rules: [rule({ rate: 0.005 })] });
+  const tiles = pickTiles(recommend([next, paid, best], buy(), data([next, paid, best])).results, ["best"]);
+  assert.equal(tiles[0].kind, "card");
+  if (tiles[0].kind === "card") {
+    assert.equal(tiles[0].result.card.id, "best");
+    assert.deepEqual(tiles[0].badges, ["overall", "free", "wallet"]);
+    assert.equal(tiles[0].gainVsOverall, 0);
+  }
+  assert.equal(cardTile(tiles, "free_next").result.card.id, "next");
+  assert.equal(tiles[2].kind, "empty");
+  if (tiles[2].kind === "empty") {
+    assert.equal(tiles[2].reason, "already_shown");
+    assert.equal(tiles[2].cardId, "best");
+    assert.equal(tiles[2].gainVsOverall, 0);
+  }
+  const ids = tiles.flatMap((t) => (t.kind === "card" ? [t.result.card.id] : []));
+  assert.equal(new Set(ids).size, ids.length);
+});
+
+test("tiles: a monthly fee keeps a card out of the free slot", () => {
+  const sub = card({ id: "sub", name: "Sub", annual_fee: 0, monthly_fee: 17.99, rules: [rule({ rate: 0.05 })] });
+  const free = card({ id: "free", name: "Free", annual_fee: 0, monthly_fee: 0, rules: [rule({ rate: 0.01 })] });
+  const tiles = pickTiles(recommend([sub, free], buy(), data([sub, free])).results, []);
+  assert.equal(cardTile(tiles, "overall").result.card.id, "sub");
+  assert.equal(cardTile(tiles, "free").result.card.id, "free");
+});
+
+test("tiles: an unknown monthly fee is not treated as free", () => {
+  const mystery = card({ id: "m", name: "Mystery", annual_fee: 0, monthly_fee: null, rules: [rule({ rate: 0.04 })] });
+  const free = card({ id: "free", name: "Free", annual_fee: 0, monthly_fee: 0, rules: [rule({ rate: 0.01 })] });
+  const tiles = pickTiles(recommend([mystery, free], buy(), data([mystery, free])).results, []);
+  assert.equal(cardTile(tiles, "free").result.card.id, "free");
+});
+
+test("tiles: wallet gain is the pound gap versus the best overall card", () => {
+  const best = card({ id: "best", name: "Best", annual_fee: 95, rules: [rule({ rate: 0.03 })] });
+  const mine = card({ id: "mine", name: "Mine", annual_fee: 0, monthly_fee: 0, rules: [rule({ rate: 0.01 })] });
+  const tiles = pickTiles(recommend([best, mine], buy(), data([best, mine])).results, ["mine"]);
+  assert.equal(cardTile(tiles, "wallet").gainVsOverall, 2);
+});
+
 // ---------- real data smoke test ----------
 test("real data: every card at every shop gives a sensible result", () => {
   const read = (f: string) => JSON.parse(fs.readFileSync(new URL(`../../../data/${f}`, import.meta.url), "utf8"));
@@ -372,6 +457,12 @@ test("real data: every card at every shop gives a sensible result", () => {
       for (const r of rec.results) {
         if (r.netPercent !== null) assert.ok(Number.isFinite(r.netPercent) && r.netPercent > -10 && r.netPercent < 20, `${r.card.id} at ${merchant.name}: ${r.netPercent}`);
         if (r.tier === "known") assert.equal(r.unknowns.length, 0);
+        if (r.netAmount !== null) {
+          assert.ok(r.parts.every((p) => p.amount !== null), `${r.card.id} at ${merchant.name}: £ return with a blank breakdown line`);
+          const sum = Math.round(r.parts.reduce((s, p) => s + (p.amount ?? 0), 0) * 100) / 100;
+          const drift = Math.abs(Math.round((sum - r.netAmount) * 100) / 100);
+          assert.ok(drift <= 0.02, `${r.card.id} at ${merchant.name}: breakdown ${sum} vs net ${r.netAmount}`);
+        }
       }
       // Rule: nothing with unknowns ranks above something fully known.
       const firstNotKnown = rec.results.findIndex((r) => r.tier !== "known");

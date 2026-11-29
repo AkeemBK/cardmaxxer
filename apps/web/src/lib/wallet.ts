@@ -14,11 +14,11 @@ function subscribe(onChange: () => void) {
   };
 }
 
-function read(): string | null {
+function read(): string {
   try {
-    return window.localStorage.getItem(KEY);
+    return window.localStorage.getItem(KEY) ?? "";
   } catch {
-    return null; // storage blocked (e.g. some private browsing modes)
+    return ""; // storage blocked (e.g. some private browsing modes)
   }
 }
 
@@ -34,8 +34,9 @@ function parse(raw: string | null): string[] {
 
 /** Returns the saved card IDs (only those that still exist in our data) and a function to change them. */
 export function useWallet(validIds: Set<string>) {
-  // null on the server and before the browser has loaded, so the page doesn't flicker.
+  // null on the server and during the first paint, so we can tell "not loaded yet" from "no cards saved".
   const raw = useSyncExternalStore(subscribe, read, () => null);
+  const ready = raw !== null;
   const ids = parse(raw).filter((id) => validIds.has(id));
 
   const save = useCallback((next: string[]) => {
@@ -52,5 +53,5 @@ export function useWallet(validIds: Set<string>) {
     [ids, save],
   );
 
-  return { ids, toggle, clear: () => save([]) };
+  return { ids, ready, toggle, clear: () => save([]) };
 }

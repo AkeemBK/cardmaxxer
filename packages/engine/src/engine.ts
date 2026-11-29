@@ -7,7 +7,7 @@
 //   intro offers), use the standard, lower figure and say so in a label.
 // - Benefits without a clear money value are labels, never part of the score.
 import type {
-  Card, CardResult, Condition, Data, Label, PointsEarned, Program, Purchase, Recommendation, Rule, ShownSource, Tier,
+  Card, CardResult, ComparisonTile, Condition, Data, Label, PointsEarned, Program, Purchase, Recommendation, ReturnLine, Rule, ShownSource, Tier, TileBadge,
 } from "./types.ts";
 
 type Verdict = "yes" | "no" | "unknown";
@@ -232,9 +232,11 @@ export function evaluateCard(card: Card, p: Purchase, data: Data): CardResult {
   let rewardPercent: number | null = null;
   let applied: Scored[] = [];
   let points: PointsEarned | null = null;
+  const rawParts: ReturnLine[] = [];
   if (confirmed.length === 0) {
     // Founder decision (2026-11-28): no confirmed earning rate counts as 0 rewards, not unknown.
     rewardPercent = 0;
+    rawParts.push({ kind: "cashback", label: "Cashback", amount: 0, detail: "No confirmed rewards" });
     if (maybe.length) {
       maths.push("Earn: 0 confirmed (a bonus may apply)");
       for (const m of maybe) {
@@ -263,6 +265,7 @@ export function evaluateCard(card: Card, p: Purchase, data: Data): CardResult {
       const { perPound, name } = best.value.points!;
       points = { amount: Math.round(perPound * p.amount * 100) / 100, perPound, name };
       maths.push(`Earn: ${best.value.text} = ${fmtNumber(points.amount)} ${name} on ${fmtPounds(p.amount)} (£ value unknown)`);
+      rawParts.push({ kind: "points", label: "Points value", amount: null, detail: `${fmtNumber(points.amount)} ${name} (£ value unknown)` });
       applied = [best];
       for (const l of best.outcome.labels) labels.push(l);
       for (const cap of best.rule.caps) {
@@ -271,6 +274,7 @@ export function evaluateCard(card: Card, p: Purchase, data: Data): CardResult {
     } else if (valueUnknown.length) {
       for (const s of valueUnknown) unknowns.push(s.value.unknownReason ?? "Value unknown");
       maths.push(`Earn: ${valueUnknown[0].value.text}`);
+      rawParts.push({ kind: "cashback", label: "Cashback", amount: null, detail: valueUnknown[0].value.unknownReason ?? "Value unknown" });
       applied = valueUnknown;
     } else {
       const additive = usable.filter((s) => s.rule.stacking === "stack_additive");
@@ -300,6 +304,7 @@ export function evaluateCard(card: Card, p: Purchase, data: Data): CardResult {
         }
         rewardPercent += pct;
         maths.push(`Earn: ${s.value.text}${pct !== s.value.percent ? ` (cap applied: ${fmtPercent(pct)})` : ""}`);
+        rawParts.push(partFromRule(s.rule, (p.amount * pct) / 100, s.value.text));
       }
       for (const l of applied.flatMap((s) => s.outcome.labels)) labels.push(l);
       // A bonus we can't confirm might beat what we can confirm.
@@ -339,10 +344,19 @@ export function evaluateCard(card: Card, p: Purchase, data: Data): CardResult {
   }
 
   const feeAmount = feePercent !== null ? Math.round(p.amount * feePercent) / 100 : null;
+  if (p.foreignCurrency) {
+    rawParts.push({
+      kind: "fee",
+      label: "Foreign fee",
+      amount: feeAmount === null ? null : -feeAmount,
+      detail: feeAmount === null ? "Foreign fee unknown" : feeAmount === 0 ? "No foreign fee" : null,
+    });
+  }
 
   // 4. Net result.
   const netPercent = !points && rewardPercent !== null && feePercent !== null ? rewardPercent - feePercent : null;
   const netAmount = netPercent !== null ? Math.round(p.amount * netPercent) / 100 : null;
+  const parts = reconcileParts(aggregateParts(rawParts), netAmount);
   if (netPercent !== null) maths.push(`Net: ${fmtPercent(netPercent)} = ${fmtPounds(netAmount!)} on ${fmtPounds(p.amount)}`);
   else if (points && feeAmount) maths.push(`You also pay ${fmtPounds(feeAmount)} in foreign fees`);
   else if (maths.length === 0) maths.push("Earn: unknown");
@@ -374,7 +388,7 @@ export function evaluateCard(card: Card, p: Purchase, data: Data): CardResult {
 
   return {
     card, tier, netPercent, netAmount, rewardPercent, feePercent, points, feeAmount,
-    maths, unknowns, labels: dedupeLabels(labels), sources, headline,
+    parts, maths, unknowns, labels: dedupeLabels(labels), sources, headline,
   };
 }
 
@@ -400,19 +414,147 @@ function pickSources(card: Card, appliedRules: Rule[]): ShownSource[] {
   return out.slice(0, 3);
 }
 
+// ---------- breakdown lines ----------
+function partFromRule(rule: Rule, amount: number, detail: string): ReturnLine {
+  const kind: ReturnLine["kind"] = rule.type === "category" || rule.type === "merchant" ? "bonus" : rule.rate_unit === "points_per_pound" ? "points" : "cashback";
+  const label = kind === "bonus" ? "Bonus" : kind === "points" ? "Points value" : "Cashback";
+  return { kind, label, amount, detail };
+}
+
+function aggregateParts(lines: ReturnLine[]): ReturnLine[] {
+  const order: ReturnLine["kind"][] = ["cashback", "points", "bonus", "fee"];
+  const labels: Record<ReturnLine["kind"], string> = {
+    cashback: "Cashback",
+    points: "Points value",
+    bonus: "Bonus",
+    fee: "Foreign fee",
+  };
+  const out: ReturnLine[] = [];
+  for (const kind of order) {
+    const group = lines.filter((l) => l.kind === kind);
+    if (group.length === 0) continue;
+    const unknown = group.some((l) => l.amount === null);
+    const amount = unknown ? null : Math.round(group.reduce((sum, l) => sum + (l.amount ?? 0), 0) * 100) / 100;
+    const detail = group.map((l) => l.detail).filter((d): d is string => Boolean(d)).join("; ") || null;
+    out.push({ kind, label: labels[kind], amount, detail });
+  }
+  return out;
+}
+
+/** Nudge a rounded line by a penny so the visible lines add up to the net. */
+function reconcileParts(parts: ReturnLine[], netAmount: number | null): ReturnLine[] {
+  if (netAmount === null || parts.some((p) => p.amount === null)) return parts;
+  const sum = Math.round(parts.reduce((s, p) => s + (p.amount ?? 0), 0) * 100) / 100;
+  const drift = Math.round((netAmount - sum) * 100) / 100;
+  if (drift === 0 || Math.abs(drift) > 0.02) return parts;
+  let index = -1;
+  for (let i = parts.length - 1; i >= 0; i--) {
+    if (parts[i].kind !== "fee") {
+      index = i;
+      break;
+    }
+  }
+  if (index < 0) return parts;
+  return parts.map((p, i) => (i === index ? { ...p, amount: Math.round(((p.amount ?? 0) + drift) * 100) / 100 } : p));
+}
+
 // ---------- all cards ----------
 const TIER_ORDER: Record<Tier, number> = { known: 0, partly_known: 1, points_only: 2, unknown: 3, not_accepted: 4 };
 
+function compareResults(a: CardResult, b: CardResult): number {
+  return (
+    TIER_ORDER[a.tier] - TIER_ORDER[b.tier] ||
+    (b.netPercent ?? -Infinity) - (a.netPercent ?? -Infinity) ||
+    (b.points?.perPound ?? -Infinity) - (a.points?.perPound ?? -Infinity) ||
+    (a.card.name ?? "").localeCompare(b.card.name ?? "")
+  );
+}
+
 export function recommend(cards: Card[], p: Purchase, data: Data): Recommendation {
   const results = cards.map((c) => evaluateCard(c, p, data));
-  results.sort(
-    (a, b) =>
-      TIER_ORDER[a.tier] - TIER_ORDER[b.tier] ||
-      (b.netPercent ?? -Infinity) - (a.netPercent ?? -Infinity) ||
-      (b.points?.perPound ?? -Infinity) - (a.points?.perPound ?? -Infinity) ||
-      (a.card.name ?? "").localeCompare(b.card.name ?? ""),
-  );
+  results.sort(compareResults);
   return { results, why: explain(results) };
+}
+
+/** A free card has a confirmed £0 annual fee and no monthly fee. Unknown fees do not count as free. */
+export function isFreeCard(card: Card): boolean {
+  if (card.annual_fee !== 0) return false;
+  if (card.monthly_fee === undefined) return true;
+  return card.monthly_fee === 0;
+}
+
+function hasPoundReturn(r: CardResult): boolean {
+  return r.netAmount !== null && r.tier !== "points_only" && r.tier !== "unknown" && r.tier !== "not_accepted";
+}
+
+/**
+ * Three tiles: best overall, best free card, best card in the wallet.
+ * The same card is shown once, with every badge it won. If that empties the free
+ * slot, the next-best free card fills it.
+ * gainVsOverall is how many pounds more the best overall card returns on this purchase.
+ */
+export function pickTiles(results: CardResult[], walletIds: readonly string[]): ComparisonTile[] {
+  const ranked = [...results].sort(compareResults);
+  const money = ranked.filter(hasPoundReturn);
+  const overall = money[0] ?? null;
+  const freeMoney = money.filter((r) => isFreeCard(r.card));
+  const bestFree = freeMoney[0] ?? null;
+  const owned = new Set(walletIds);
+  const bestWallet = ranked.find((r) => owned.has(r.card.id) && r.tier !== "not_accepted") ?? null;
+
+  const gain = (wallet: CardResult | null): number | null => {
+    if (!overall || !wallet || overall.netAmount === null || wallet.netAmount === null) return null;
+    if (overall.card.id === wallet.card.id) return 0;
+    if (wallet.netAmount > overall.netAmount) return null;
+    return Math.round((overall.netAmount - wallet.netAmount) * 100) / 100;
+  };
+
+  const shown = new Set<string>();
+  const tiles: ComparisonTile[] = [];
+
+  if (!overall) {
+    tiles.push({ kind: "empty", slot: "overall", reason: "none", cardId: null, gainVsOverall: null });
+  } else {
+    const badges: TileBadge[] = ["overall"];
+    if (bestFree?.card.id === overall.card.id) badges.push("free");
+    if (bestWallet?.card.id === overall.card.id) badges.push("wallet");
+    tiles.push({ kind: "card", result: overall, badges, gainVsOverall: badges.includes("wallet") ? gain(bestWallet) : null });
+    shown.add(overall.card.id);
+  }
+
+  const freeMerged = bestFree !== null && shown.has(bestFree.card.id);
+  const freeCandidate = freeMerged ? (freeMoney.find((r) => !shown.has(r.card.id)) ?? null) : bestFree;
+  if (!freeCandidate) {
+    tiles.push({
+      kind: "empty",
+      slot: "free",
+      reason: freeMerged ? "no_runner_up" : "none",
+      cardId: null,
+      gainVsOverall: null,
+    });
+  } else {
+    const badges: TileBadge[] = [freeMerged ? "free_next" : "free"];
+    if (bestWallet?.card.id === freeCandidate.card.id) badges.push("wallet");
+    tiles.push({
+      kind: "card",
+      result: freeCandidate,
+      badges,
+      gainVsOverall: badges.includes("wallet") ? gain(bestWallet) : null,
+    });
+    shown.add(freeCandidate.card.id);
+  }
+
+  if (walletIds.length === 0) {
+    tiles.push({ kind: "empty", slot: "wallet", reason: "no_wallet", cardId: null, gainVsOverall: null });
+  } else if (!bestWallet) {
+    tiles.push({ kind: "empty", slot: "wallet", reason: "none", cardId: null, gainVsOverall: null });
+  } else if (shown.has(bestWallet.card.id)) {
+    tiles.push({ kind: "empty", slot: "wallet", reason: "already_shown", cardId: bestWallet.card.id, gainVsOverall: gain(bestWallet) });
+  } else {
+    tiles.push({ kind: "card", result: bestWallet, badges: ["wallet"], gainVsOverall: gain(bestWallet) });
+  }
+
+  return tiles;
 }
 
 function explain(results: CardResult[]): string {
