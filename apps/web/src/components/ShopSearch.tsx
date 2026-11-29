@@ -1,27 +1,32 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { recommend, pickTiles } from "@engine";
-import type { Merchant } from "@engine";
+import { recommend, pickTiles, fmtPercent, fmtPounds } from "@engine";
+import type { CardResult, Label, Merchant, Tier } from "@engine";
 import type { SiteData } from "@/lib/data";
-import { useAccount } from "@/lib/account";
-import { mergeCards, useCardEdits } from "@/lib/card-edits";
-import { usePointValues } from "@/lib/point-values";
-import { usePoints } from "@/lib/points";
-import { recordUsage } from "@/lib/usage";
 import { useWallet } from "@/lib/wallet";
+import Wallet from "@/components/Wallet";
 import ComparisonTiles, { SearchPrompt, TileSkeleton } from "@/components/ComparisonTiles";
+import { CardArt, formatChecked } from "@/components/card-art";
 
-function SaveCards({ count, loggedIn, onOpen }: { count: number; loggedIn: boolean; onOpen: () => void }) {
-  const saved = loggedIn && count > 0;
+const TIER_TITLES: Record<Tier, { title: string; note: string }> = {
+  known: { title: "Every number known", note: "Ranked by what you get back." },
+  partly_known: { title: "Partly known", note: "Something about these is unconfirmed, so they rank below fully known cards." },
+  points_only: { title: "Earns points, £ value unknown", note: "We don't have a £ value for these points yet, so they can't be ranked against the list above. Sorted by points per £1." },
+  unknown: { title: "Can't calculate yet", note: "We're missing data for these cards at this shop." },
+  not_accepted: { title: "Not accepted here", note: "" },
+};
+
+function todayIso() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function SaveCards({ count, onOpen }: { count: number; onOpen: () => void }) {
+  const saved = count > 0;
   const title = saved ? "Your cards are saved" : "Add your cards once";
   const body = saved
     ? `${count === 1 ? "1 card is" : `${count} cards are`} saved on this device. We use them to pick the best card you own.`
-    : loggedIn
-      ? "Tick the cards you own. They stay on this device, so the next search already knows which cards to compare."
-      : "Sign up or log in first. Then tick the cards you own. They stay on this device.";
+    : "Tick the cards you own. They stay on this device, so the next search already knows which cards to compare.";
 
   return (
     <section className="mx-auto mt-6 max-w-2xl overflow-hidden rounded-3xl bg-white shadow-[0_8px_30px_rgba(21,36,51,0.06)] ring-1 ring-stone-200" aria-labelledby="save-cards-title">
@@ -45,66 +50,34 @@ function SaveCards({ count, loggedIn, onOpen }: { count: number; loggedIn: boole
   );
 }
 
-function parseAmount(text: string): { ok: true; amount: number; assumed: boolean } | { ok: false; message: string } {
-  const trimmed = text.trim();
-  if (!trimmed) return { ok: true, amount: 100, assumed: true };
-  if (!/^\d+(\.\d{1,2})?$/.test(trimmed)) {
-    return { ok: false, message: "Enter an amount from £0.01 to £100,000, with up to two decimal places." };
-  }
-  const amount = Number(trimmed);
-  if (!Number.isFinite(amount) || amount < 0.01 || amount > 100_000) {
-    return { ok: false, message: "Enter an amount from £0.01 to £100,000, with up to two decimal places." };
-  }
-  return { ok: true, amount, assumed: false };
-}
-
 export default function ShopSearch({ data }: { data: SiteData }) {
-  const params = useSearchParams();
-  const startingShop = data.merchants.find((item) => item.id === params.get("shop")) ?? null;
-  const [query, setQuery] = useState(startingShop?.name ?? "");
-  const [merchant, setMerchant] = useState<Merchant | null>(startingShop);
-  const [amountText, setAmountText] = useState(params.get("amount") ?? "100");
-  const [foreign, setForeign] = useState(params.get("fx") === "1");
-  const [today, setToday] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [merchant, setMerchant] = useState<Merchant | null>(null);
+  const [amountText, setAmountText] = useState("100");
+  const [foreign, setForeign] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [pendingId, setPendingId] = useState<string | null>(null);
-  const router = useRouter();
 
-  const account = useAccount();
-  const edits = useCardEdits();
-  const cards = useMemo(() => mergeCards(data.cards, edits.drafts), [data.cards, edits.drafts]);
-  const validIds = useMemo(() => new Set(cards.map((card) => card.id)), [cards]);
-  const wallet = useWallet(validIds, account.email);
-  const points = usePoints(account.email);
-  const pointValues = usePointValues(account.email);
-  const ready = account.ready && wallet.ready && edits.ready && points.ready && pointValues.ready;
-  const searchableCards = useMemo(
-    () => cards.filter((card) => !edits.disabled.includes(card.id) && !edits.archived.includes(card.id)),
-    [cards, edits.disabled, edits.archived],
-  );
+  const validIds = useMemo(() => new Set(data.cards.map((c) => c.id)), [data.cards]);
+  const wallet = useWallet(validIds);
 
   const suggestions = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (q.length < 2) return [];
+    if (!q) return [];
     const starts = data.merchants.filter((m) => m.name?.toLowerCase().startsWith(q));
     const contains = data.merchants.filter((m) => !m.name?.toLowerCase().startsWith(q) && m.name?.toLowerCase().includes(q));
     return [...starts, ...contains].slice(0, 8);
   }, [query, data.merchants]);
 
-  const parsedAmount = parseAmount(amountText);
-  const amount = parsedAmount.ok ? parsedAmount.amount : 0;
-  const amountOk = parsedAmount.ok;
-  const amountAssumed = parsedAmount.ok && parsedAmount.assumed;
+  const amount = Number(amountText);
+  const amountOk = Number.isFinite(amount) && amount > 0 && amount <= 1_000_000;
 
   const rec = useMemo(() => {
-    if (!merchant || !amountOk || !today) return null;
-    return recommend(searchableCards, { merchant, amount, foreignCurrency: foreign, today }, data, pointValues.values);
-  }, [merchant, amount, amountOk, foreign, data, searchableCards, today, pointValues.values]);
+    if (!merchant || !amountOk) return null;
+    return recommend(data.cards, { merchant, amount, foreignCurrency: foreign, today: todayIso() }, data);
+  }, [merchant, amount, amountOk, foreign, data]);
 
   const tiles = useMemo(() => (rec ? pickTiles(rec.results, wallet.ids) : null), [rec, wallet.ids]);
-
-  useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10));
-  }, []);
 
   useEffect(() => {
     if (!pendingId) return;
@@ -116,25 +89,22 @@ export default function ShopSearch({ data }: { data: SiteData }) {
   function choose(m: Merchant) {
     setMerchant(m);
     setPendingId(m.id);
-    recordUsage("search_performed");
-    if (amountOk) recordUsage("card_recommended");
   }
 
-  function returnPath() {
-    const params = new URLSearchParams();
-    if (merchant) params.set("shop", merchant.id);
-    const typed = amountText.trim();
-    if (typed) params.set("amount", typed);
-    if (foreign) params.set("fx", "1");
-    const queryString = params.toString();
-    return queryString ? `/?${queryString}` : "/";
+  function openWallet() {
+    setEditing(true);
+    window.requestAnimationFrame(() => {
+      document.getElementById("your-cards")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
-  function goToCards() {
-    router.push(account.email ? "/wallet" : `/login?next=${encodeURIComponent("/wallet")}`);
-  }
+  const byTier = useMemo(() => {
+    const out = {} as Record<Tier, CardResult[]>;
+    for (const t of Object.keys(TIER_TITLES) as Tier[]) out[t] = rec ? rec.results.filter((r) => r.tier === t) : [];
+    return out;
+  }, [rec]);
 
-  const loading = merchant !== null && (pendingId === merchant.id || !ready || !today);
+  const loading = merchant !== null && (pendingId === merchant.id || !wallet.ready);
 
   return (
     <div className="mx-auto w-full max-w-5xl">
@@ -174,7 +144,7 @@ export default function ShopSearch({ data }: { data: SiteData }) {
               }}
               className="w-full rounded-2xl border border-line bg-stone-50 px-4 py-3.5 text-base outline-none placeholder:text-stone-500 focus:border-stone-800 focus:bg-white focus:ring-4 focus:ring-stone-100"
             />
-            {query.trim().length >= 2 && (
+            {query.trim() && (
               <ul className="absolute z-10 mt-2 max-h-72 w-full overflow-auto rounded-2xl border border-line bg-white py-1 shadow-xl">
                 {suggestions.length === 0 && <li className="px-4 py-3 text-sm text-stone-500">No shops found. We cover {data.merchants.length} UK shops so far.</li>}
                 {suggestions.map((m) => (
@@ -205,8 +175,7 @@ export default function ShopSearch({ data }: { data: SiteData }) {
                 className="w-full bg-transparent px-1 py-3.5 text-base outline-none"
               />
             </div>
-            {!parsedAmount.ok && <p className="mt-1 text-xs text-amber-700">{parsedAmount.message}</p>}
-            {amountAssumed && <p className="mt-1 text-xs text-stone-600">Based on a £100 purchase.</p>}
+            {!amountOk && <p className="mt-1 text-xs text-amber-700">Enter an amount above £0.</p>}
           </div>
           <fieldset>
             <legend className="block text-sm font-medium text-stone-700">Paying in a foreign currency?</legend>
@@ -226,57 +195,146 @@ export default function ShopSearch({ data }: { data: SiteData }) {
           </fieldset>
         </div>
 
-        {ready && (
-          <p className="mt-5 text-sm leading-relaxed text-stone-600">
-            {account.email ? (
-              wallet.ids.length > 0 ? (
-                <>
-                  Using {wallet.ids.length === 1 ? "1 card" : `${wallet.ids.length} cards`} from your wallet.{" "}
-                  <Link href="/wallet" className="font-medium text-clay-ink underline decoration-clay/40 underline-offset-4">
-                    Edit your cards
-                  </Link>
-                </>
-              ) : (
-                <Link href="/wallet" className="font-medium text-clay-ink underline decoration-clay/40 underline-offset-4">
-                  Add your cards
-                </Link>
-              )
-            ) : (
-              <Link href="/login?next=/wallet" className="font-medium text-clay-ink underline decoration-clay/40 underline-offset-4">
-                Sign up or log in to add your cards
-              </Link>
-            )}
-          </p>
-        )}
+        <div className="mt-5">
+          {wallet.ready ? (
+            <Wallet cards={data.cards} ids={wallet.ids} toggle={wallet.toggle} editing={editing} onEditingChange={setEditing} />
+          ) : (
+            <div className="mt-2 h-16 animate-pulse rounded-2xl bg-stone-100 motion-reduce:animate-none" aria-hidden />
+          )}
+        </div>
       </div>
 
-      {ready && <SaveCards count={wallet.ids.length} loggedIn={Boolean(account.email)} onOpen={goToCards} />}
+      {wallet.ready && <SaveCards count={wallet.ids.length} onOpen={openWallet} />}
 
       <div className="mt-8">
         {!merchant && <SearchPrompt />}
-        {merchant && !parsedAmount.ok && <p className="text-sm text-amber-800">{parsedAmount.message}</p>}
+        {merchant && !amountOk && <p className="text-sm text-amber-800">Enter an amount above £0 to see the comparison.</p>}
         {merchant && amountOk && loading && <TileSkeleton />}
         {merchant && amountOk && !loading && rec && tiles && (
           <>
-            {amountAssumed && <p className="mb-3 text-sm font-medium text-stone-800">Based on a £100 purchase.</p>}
             <p className="mb-5 max-w-3xl text-base leading-relaxed text-stone-700">{rec.why}</p>
-            <ComparisonTiles
-              tiles={tiles}
-              programs={data.programs}
-              balances={points.balances}
-              loggedIn={Boolean(account.email)}
-              onAddCards={goToCards}
-              signInHref={`/login?mode=login&next=${encodeURIComponent(returnPath())}`}
-              createHref={`/login?mode=signup&next=${encodeURIComponent(returnPath())}`}
-              onSavePointValue={(programId, pence) => pointValues.setValue(programId, pence)}
-              onResetPointValue={(programId) => pointValues.setValue(programId, null)}
-            />
-            <p className="mx-auto mt-6 max-w-2xl text-center text-sm leading-relaxed text-stone-600">
-              For information only. Not financial advice. Check the card issuer&apos;s terms before relying on a reward rate.
-            </p>
+            <ComparisonTiles tiles={tiles} onAddCards={openWallet} />
+            <details className="mx-auto mt-10 max-w-2xl rounded-2xl bg-white px-4 py-3 ring-1 ring-stone-200">
+              <summary className="cursor-pointer text-sm font-medium text-stone-800">See every card ({rec.results.length})</summary>
+              <div className="mt-4">
+                {group("known", false)}
+                {group("partly_known", false)}
+                {!byTier.known.length && !byTier.partly_known.length && <p className="mt-4 text-sm text-stone-500">No card has a £ value we can confirm here.</p>}
+                {group("points_only", false)}
+                {group("unknown", true)}
+                {group("not_accepted", true)}
+              </div>
+            </details>
           </>
         )}
       </div>
     </div>
   );
+
+  function group(tier: Tier, collapsible: boolean) {
+    const results = byTier[tier];
+    if (!results.length || !rec) return null;
+    const body = (
+      <ol className="mt-3 space-y-3">
+        {results.map((r) => (
+          <ResultCard key={r.card.id} r={r} rank={tier === "known" ? rec.results.indexOf(r) + 1 : null} />
+        ))}
+      </ol>
+    );
+    const heading = (
+      <>
+        {TIER_TITLES[tier].title} <span className="font-normal text-stone-500">({results.length})</span>
+      </>
+    );
+    if (collapsible) {
+      return (
+        <details className="mt-6">
+          <summary className="cursor-pointer text-base font-semibold">{heading}</summary>
+          {TIER_TITLES[tier].note && <p className="mt-1 text-sm text-stone-500">{TIER_TITLES[tier].note}</p>}
+          {body}
+        </details>
+      );
+    }
+    return (
+      <div className="mt-6 first:mt-0">
+        <h2 className="text-base font-semibold">{heading}</h2>
+        <p className="mt-1 text-sm text-stone-500">{TIER_TITLES[tier].note}</p>
+        {body}
+      </div>
+    );
+  }
+}
+
+function ResultCard({ r, rank }: { r: CardResult; rank: number | null }) {
+  return (
+    <li className="rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+      <div className="flex items-start justify-between gap-3">
+        <CardArt card={r.card} size="sm" />
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold leading-snug">
+            {rank !== null && <span className="mr-1.5 text-stone-500">{rank}.</span>}
+            {r.card.name}
+          </p>
+          <p className="text-sm text-stone-500">
+            {r.card.issuer ?? "Issuer unknown"}
+            {r.card.network !== r.card.issuer && <> · {r.card.network ?? "network unknown"}</>}
+          </p>
+        </div>
+        <div className="max-w-[38%] shrink-0 text-right">
+          {r.points ? (
+            <>
+              <p className="text-xl font-semibold text-stone-900 tabular-nums">{r.points.amount.toLocaleString("en-GB")}</p>
+              <p className="text-xs leading-snug text-stone-600">{r.points.name}</p>
+              {r.feeAmount ? <p className="text-sm text-red-700">{fmtPounds(-r.feeAmount)} fees</p> : null}
+            </>
+          ) : (
+            <>
+              <p className={`text-xl font-semibold tabular-nums ${r.netPercent === null ? "text-stone-500" : r.netPercent < 0 ? "text-red-700" : "text-stone-900"}`}>
+                {r.netPercent === null ? "unknown" : fmtPercent(r.netPercent)}
+              </p>
+              {r.netAmount !== null && <p className="text-sm text-stone-600 tabular-nums">{fmtPounds(r.netAmount)}</p>}
+            </>
+          )}
+        </div>
+      </div>
+      <ul className="mt-3 space-y-0.5 text-sm text-stone-700">
+        {r.maths.map((m) => (
+          <li key={m}>{m}</li>
+        ))}
+      </ul>
+      {r.labels.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {r.labels.map((l) => (
+            <Chip key={l.text} label={l} />
+          ))}
+        </div>
+      )}
+      <div className="mt-3 space-y-0.5 text-xs text-stone-500">
+        {r.sources.length === 0 && <p className="text-amber-800">Source: missing</p>}
+        {r.sources.map((s) => (
+          <p key={`${s.url}-${s.title}`}>
+            Source:{" "}
+            {s.url ? (
+              <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-clay-ink underline">
+                {s.title}
+              </a>
+            ) : (
+              <span>{s.title} (link missing)</span>
+            )}{" "}
+            · checked {formatChecked(s.last_checked)}
+          </p>
+        ))}
+      </div>
+    </li>
+  );
+}
+
+function Chip({ label }: { label: Label }) {
+  const style =
+    label.kind === "benefit"
+      ? "bg-emerald-50 text-emerald-800 ring-emerald-200"
+      : label.kind === "warning"
+        ? "bg-amber-50 text-amber-900 ring-amber-200"
+        : "bg-stone-50 text-stone-700 ring-stone-200";
+  return <span className={`rounded-full px-2.5 py-1 text-xs ring-1 ${style}`}>{label.text}</span>;
 }

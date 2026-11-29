@@ -35,14 +35,6 @@ For this to work, the person running the session needs Google Sheets connected t
 3. On GitHub, open the pull request (a request to merge the change into `main`) and check the Vercel preview link it shows.
 4. If the preview looks right, click **Merge pull request**. The live site updates in about a minute.
 
-## Admin
-
-The admin page is at `/admin`. It shows usage counts from this browser, bar charts of how many accounts have 0 to 5 cards or 6 or more, and which points balances those accounts have saved (Avios, Marriott Bonvoy, Membership Rewards, and the other points types in the card data). An admin can also disable or archive a card, edit its name, picture, and earning rules, or add a card. A picture can be uploaded or pasted as a link. A rate is shown only when it has a source link and a checked date. All of this stays on this computer. It does not change the Google Sheet, and it does not see other people's visits.
-
-On the live site, an account is an admin only when its email is listed in Vercel. In the project settings, add an environment variable named `NEXT_PUBLIC_ADMIN_EMAILS` and set it to the admin emails, separated by commas. Then redeploy.
-
-On a computer running the site locally, open `/admin` while signed in and click **Make this account an admin on this computer**. That button is absent on the live site.
-
 ## Running it on a computer (optional, for developers)
 
 Needs Node.js 20 or newer.

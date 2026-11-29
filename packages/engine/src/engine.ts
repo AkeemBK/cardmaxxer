@@ -7,7 +7,7 @@
 //   intro offers), use the standard, lower figure and say so in a label.
 // - Benefits without a clear money value are labels, never part of the score.
 import type {
-  Card, CardResult, ComparisonTile, Condition, Data, Label, PointValueUsed, PointsEarned, Program, Purchase, Recommendation, ReturnLine, Rule, ShownSource, Tier,
+  Card, CardResult, ComparisonTile, Condition, Data, Label, PointsEarned, Program, Purchase, Recommendation, ReturnLine, Rule, ShownSource, Tier, TileBadge,
 } from "./types.ts";
 
 type Verdict = "yes" | "no" | "unknown";
@@ -153,23 +153,9 @@ export function evaluateRule(rule: Rule, p: Purchase, data: Pick<Data, "membersh
 }
 
 // ---------- valuing a rule ----------
-type RuleValue = {
-  percent: number | null;
-  text: string;
-  unknownReason?: string;
-  points?: { perPound: number; name: string };
-  pointValue?: PointValueUsed;
-};
+type RuleValue = { percent: number | null; text: string; unknownReason?: string; points?: { perPound: number; name: string } };
 
-function ownPence(programId: string, overrides?: Record<string, number>) {
-  const n = overrides?.[programId];
-  if (typeof n !== "number" || !Number.isFinite(n)) return null;
-  const rounded = Math.round(n * 100) / 100;
-  if (rounded < 0.01 || rounded > 10) return null;
-  return rounded;
-}
-
-export function valueRule(rule: Rule, card: Card, programs: Program[], overrides?: Record<string, number>): RuleValue {
+export function valueRule(rule: Rule, card: Card, programs: Program[]): RuleValue {
   const program = programs.find((x) => x.id === rule.program_id);
   if (rule.rate === null) return { percent: null, text: "rate unknown", unknownReason: `${rule.name ?? rule.id}: rate unknown` };
 
@@ -185,19 +171,15 @@ export function valueRule(rule: Rule, card: Card, programs: Program[], overrides
     if (!program) {
       return { percent: null, text: `${earn}`, unknownReason: `We don't have "${rule.program_id}" in our points list, so its value is unknown`, points: { perPound: rule.rate, name } };
     }
-    const yours = ownPence(program.id, overrides);
     const conv = program.conversions.find(
       (c) => c.to_program_id === "cashback_gbp" && c.pence_per_unit !== null && (c.card_ids === null || c.card_ids.includes(card.id)),
     );
-    const pence = yours ?? conv?.pence_per_unit ?? null;
-    if (pence === null) {
+    if (!conv || conv.pence_per_unit === null) {
       return { percent: null, text: `${earn}`, unknownReason: `We don't have a £ value for ${name}`, points: { perPound: rule.rate, name } };
     }
-    const source = yours === null ? "default" : "yours";
-    const pct = rule.rate * pence;
-    const how = source === "yours" ? " (your value)" : conv?.type === "cardmaxxer_valuation" ? " (Cardmaxxer valuation)" : conv?.type ? `, as ${conv.type.replace(/_/g, " ")}` : "";
-    const pointValue: PointValueUsed = { programId: program.id, name, pence, source };
-    return { percent: pct, text: `${earn} × ${fmtNumber(pence)}p each${how} = ${fmtPercent(pct)}`, points: { perPound: rule.rate, name }, pointValue };
+    const pct = rule.rate * conv.pence_per_unit;
+    const how = conv.type === "cardmaxxer_valuation" ? " (Cardmaxxer valuation)" : conv.type ? `, as ${conv.type.replace(/_/g, " ")}` : "";
+    return { percent: pct, text: `${earn} × ${fmtNumber(conv.pence_per_unit)}p each${how} = ${fmtPercent(pct)}` };
   }
 
   return { percent: null, text: "not a per-£ rate", unknownReason: `${rule.name ?? rule.id}: not a per-£ rate` };
@@ -211,7 +193,7 @@ function isLive(rule: Rule, today: string): boolean {
 }
 
 // ---------- one card ----------
-export function evaluateCard(card: Card, p: Purchase, data: Data, overrides?: Record<string, number>): CardResult {
+export function evaluateCard(card: Card, p: Purchase, data: Data): CardResult {
   const shop = p.merchant.name ?? "this shop";
   const labels: Label[] = [];
   const unknowns: string[] = [];
@@ -237,7 +219,7 @@ export function evaluateCard(card: Card, p: Purchase, data: Data, overrides?: Re
   }
 
   type Scored = { rule: Rule; value: RuleValue; outcome: RuleOutcome };
-  const scored: Scored[] = everyday.map((rule) => ({ rule, value: valueRule(rule, card, data.programs, overrides), outcome: evaluateRule(rule, p, data) }));
+  const scored: Scored[] = everyday.map((rule) => ({ rule, value: valueRule(rule, card, data.programs), outcome: evaluateRule(rule, p, data) }));
   const confirmed = scored.filter((s) => s.outcome.verdict === "yes");
   const maybe = scored.filter((s) => s.outcome.verdict === "unknown");
 
@@ -404,11 +386,9 @@ export function evaluateCard(card: Card, p: Purchase, data: Data, overrides?: Re
   let headline = points ? `${fmtNumber(points.amount)} ${points.name}` : netPercent !== null ? `${fmtPercent(netPercent)} back` : "an unknown amount back";
   if (p.foreignCurrency && feePercent !== null) headline += feePercent === 0 ? " with no foreign fee" : ` after a ${fmtPercent(feePercent)} foreign fee`;
 
-  const pointValue = applied.map((s) => s.value.pointValue).find((value) => value !== undefined) ?? null;
-
   return {
     card, tier, netPercent, netAmount, rewardPercent, feePercent, points, feeAmount,
-    parts, maths, unknowns, labels: dedupeLabels(labels), sources, headline, pointValue,
+    parts, maths, unknowns, labels: dedupeLabels(labels), sources, headline,
   };
 }
 
@@ -490,8 +470,8 @@ function compareResults(a: CardResult, b: CardResult): number {
   );
 }
 
-export function recommend(cards: Card[], p: Purchase, data: Data, overrides?: Record<string, number>): Recommendation {
-  const results = cards.map((c) => evaluateCard(c, p, data, overrides));
+export function recommend(cards: Card[], p: Purchase, data: Data): Recommendation {
+  const results = cards.map((c) => evaluateCard(c, p, data));
   results.sort(compareResults);
   return { results, why: explain(results) };
 }
@@ -509,14 +489,16 @@ function hasPoundReturn(r: CardResult): boolean {
 
 /**
  * Three tiles: best overall, best free card, best card in the wallet.
- * The same card is shown again when it wins more than one tile.
+ * The same card is shown once, with every badge it won. If that empties the free
+ * slot, the next-best free card fills it.
  * gainVsOverall is how many pounds more the best overall card returns on this purchase.
  */
 export function pickTiles(results: CardResult[], walletIds: readonly string[]): ComparisonTile[] {
   const ranked = [...results].sort(compareResults);
   const money = ranked.filter(hasPoundReturn);
   const overall = money[0] ?? null;
-  const bestFree = money.find((r) => isFreeCard(r.card)) ?? null;
+  const freeMoney = money.filter((r) => isFreeCard(r.card));
+  const bestFree = freeMoney[0] ?? null;
   const owned = new Set(walletIds);
   const bestWallet = ranked.find((r) => owned.has(r.card.id) && r.tier !== "not_accepted") ?? null;
 
@@ -527,47 +509,49 @@ export function pickTiles(results: CardResult[], walletIds: readonly string[]): 
     return Math.round((overall.netAmount - wallet.netAmount) * 100) / 100;
   };
 
+  const shown = new Set<string>();
   const tiles: ComparisonTile[] = [];
 
   if (!overall) {
     tiles.push({ kind: "empty", slot: "overall", reason: "none", cardId: null, gainVsOverall: null });
   } else {
-    tiles.push({
-      kind: "card",
-      slot: "overall",
-      result: overall,
-      badges: ["overall"],
-      gainVsOverall: null,
-      inWallet: owned.has(overall.card.id),
-    });
+    const badges: TileBadge[] = ["overall"];
+    if (bestFree?.card.id === overall.card.id) badges.push("free");
+    if (bestWallet?.card.id === overall.card.id) badges.push("wallet");
+    tiles.push({ kind: "card", result: overall, badges, gainVsOverall: badges.includes("wallet") ? gain(bestWallet) : null });
+    shown.add(overall.card.id);
   }
 
-  if (!bestFree) {
-    tiles.push({ kind: "empty", slot: "free", reason: "none", cardId: null, gainVsOverall: null });
+  const freeMerged = bestFree !== null && shown.has(bestFree.card.id);
+  const freeCandidate = freeMerged ? (freeMoney.find((r) => !shown.has(r.card.id)) ?? null) : bestFree;
+  if (!freeCandidate) {
+    tiles.push({
+      kind: "empty",
+      slot: "free",
+      reason: freeMerged ? "no_runner_up" : "none",
+      cardId: null,
+      gainVsOverall: null,
+    });
   } else {
+    const badges: TileBadge[] = [freeMerged ? "free_next" : "free"];
+    if (bestWallet?.card.id === freeCandidate.card.id) badges.push("wallet");
     tiles.push({
       kind: "card",
-      slot: "free",
-      result: bestFree,
-      badges: ["free"],
-      gainVsOverall: null,
-      inWallet: owned.has(bestFree.card.id),
+      result: freeCandidate,
+      badges,
+      gainVsOverall: badges.includes("wallet") ? gain(bestWallet) : null,
     });
+    shown.add(freeCandidate.card.id);
   }
 
   if (walletIds.length === 0) {
     tiles.push({ kind: "empty", slot: "wallet", reason: "no_wallet", cardId: null, gainVsOverall: null });
   } else if (!bestWallet) {
     tiles.push({ kind: "empty", slot: "wallet", reason: "none", cardId: null, gainVsOverall: null });
+  } else if (shown.has(bestWallet.card.id)) {
+    tiles.push({ kind: "empty", slot: "wallet", reason: "already_shown", cardId: bestWallet.card.id, gainVsOverall: gain(bestWallet) });
   } else {
-    tiles.push({
-      kind: "card",
-      slot: "wallet",
-      result: bestWallet,
-      badges: ["wallet"],
-      gainVsOverall: gain(bestWallet),
-      inWallet: true,
-    });
+    tiles.push({ kind: "card", result: bestWallet, badges: ["wallet"], gainVsOverall: gain(bestWallet) });
   }
 
   return tiles;
