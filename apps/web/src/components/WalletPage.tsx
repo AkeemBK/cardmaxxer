@@ -6,7 +6,7 @@ import type { Card, Program } from "@engine";
 import { useAccount } from "@/lib/account";
 import { mergeCards, useCardEdits } from "@/lib/card-edits";
 import { usePoints } from "@/lib/points";
-import { recordUsage } from "@/lib/usage";
+import { capturePointsSaved, captureWalletAdd } from "@/lib/analytics";
 import { useWallet } from "@/lib/wallet";
 import Wallet from "@/components/Wallet";
 
@@ -54,11 +54,11 @@ export default function WalletPage({ cards, programs }: { cards: Card[]; program
       toggle={(id) => {
         const adding = !wallet.ids.includes(id);
         wallet.toggle(id);
-        if (adding) recordUsage("wallet_card_added");
+        if (adding) captureWalletAdd();
       }}
       onSaveBalance={(programId, next) => {
         points.setBalance(programId, next);
-        recordUsage("points_saved");
+        capturePointsSaved();
       }}
       editing={editing}
       onEditingChange={setEditing}

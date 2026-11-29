@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { recommend, pickTiles } from "@engine";
@@ -10,7 +10,7 @@ import { useAccount } from "@/lib/account";
 import { mergeCards, useCardEdits } from "@/lib/card-edits";
 import { usePointValues } from "@/lib/point-values";
 import { usePoints } from "@/lib/points";
-import { recordUsage } from "@/lib/usage";
+import { captureRecommendation, captureSearch } from "@/lib/analytics";
 import { useWallet } from "@/lib/wallet";
 import ComparisonTiles, { SearchPrompt, TileSkeleton } from "@/components/ComparisonTiles";
 
@@ -45,6 +45,14 @@ function SaveCards({ count, loggedIn, onOpen }: { count: number; loggedIn: boole
   );
 }
 
+function subscribeToday() {
+  return () => {};
+}
+
+function todayOnClient() {
+  return new Date().toISOString().slice(0, 10);
+}
+
 function parseAmount(text: string): { ok: true; amount: number; assumed: boolean } | { ok: false; message: string } {
   const trimmed = text.trim();
   if (!trimmed) return { ok: true, amount: 100, assumed: true };
@@ -65,7 +73,7 @@ export default function ShopSearch({ data }: { data: SiteData }) {
   const [merchant, setMerchant] = useState<Merchant | null>(startingShop);
   const [amountText, setAmountText] = useState(params.get("amount") ?? "100");
   const [foreign, setForeign] = useState(params.get("fx") === "1");
-  const [today, setToday] = useState<string | null>(null);
+  const today = useSyncExternalStore(subscribeToday, todayOnClient, () => null);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const router = useRouter();
 
@@ -103,10 +111,6 @@ export default function ShopSearch({ data }: { data: SiteData }) {
   const tiles = useMemo(() => (rec ? pickTiles(rec.results, wallet.ids) : null), [rec, wallet.ids]);
 
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10));
-  }, []);
-
-  useEffect(() => {
     if (!pendingId) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const t = window.setTimeout(() => setPendingId(null), reduce ? 0 : 380);
@@ -116,8 +120,7 @@ export default function ShopSearch({ data }: { data: SiteData }) {
   function choose(m: Merchant) {
     setMerchant(m);
     setPendingId(m.id);
-    recordUsage("search_performed");
-    if (amountOk) recordUsage("card_recommended");
+    captureSearch({ merchantId: m.id, merchantName: m.name ?? "Unknown", foreignCurrency: foreign });
   }
 
   function returnPath() {
@@ -135,6 +138,22 @@ export default function ShopSearch({ data }: { data: SiteData }) {
   }
 
   const loading = merchant !== null && (pendingId === merchant.id || !ready || !today);
+  const reportedCard = useRef("");
+
+  useEffect(() => {
+    if (!merchant || !amountOk || loading || !tiles) return;
+    const overall = tiles.find((tile) => tile.slot === "overall" && tile.kind === "card");
+    if (!overall || overall.kind !== "card") return;
+    const card = overall.result.card;
+    const key = `${merchant.id}|${foreign ? 1 : 0}|${amount}|${card.id}`;
+    if (reportedCard.current === key) return;
+    reportedCard.current = key;
+    captureRecommendation({
+      merchantName: merchant.name ?? "Unknown",
+      cardId: card.id,
+      cardName: card.name ?? "Unknown",
+    });
+  }, [merchant, amountOk, loading, tiles, foreign, amount]);
 
   return (
     <div className="mx-auto w-full max-w-5xl">

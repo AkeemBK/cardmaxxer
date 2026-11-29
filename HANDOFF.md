@@ -15,6 +15,7 @@ Cardmaxxer is a UK site that says which card is best for a specific shop and amo
 - The Contact page is parked. It is not on the live site. Do not build it unless a founder asks. Unfinished contact edits are in git stash "Parked contact page, not part of the live site".
 - 32 of 68 cards have pictures. 36 do not. The list was given to the founders on 29 Nov.
 - Official next tasks are still the Google Sheet problems, then PostHog, then show the site to 5 people.
+- Site analytics are built on this computer and are not on the live site yet. The admin page shows them once PostHog is connected. Until then the figures stay unknown. Do not add other admin tools.
 
 ## Decisions already made
 
@@ -45,4 +46,5 @@ PR #9 added login, wallet, and admin. About a minute later the GitHub account Ak
 
 - Do not restore the contact stash unless asked.
 - Do not pretend the admin charts count other people's visits. They are this browser only.
+- Do not add more admin tools. Site analytics are the one addition, and they stay unknown until PostHog is connected.
 - Do not commit a real email address.

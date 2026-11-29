@@ -13,7 +13,7 @@ Last updated: 2026-11-29
 ## Current state
 
 - Rebuilding from scratch. The old prototype (cardmaxxer.vercel.app) belongs to the former tech partner; we don't control its code, hosting or domain.
-- **Live site:** https://cardmaxxer-chi.vercel.app. Shop search with three tiles, on-device sign-up and log-in, a wallet page, points balances, a signed-in point value, and an admin page. Hosted on Akeem's personal Vercel account, free Hobby plan. The Contact page is not live.
+- **Live site:** https://cardmaxxer-chi.vercel.app. Shop search with three tiles, on-device sign-up and log-in, a wallet page, points balances, a signed-in point value, and an admin page. Site analytics are built and waiting for a PostHog account. Until that account is connected, the figures stay unknown. No other admin tools will be added. Hosted on Akeem's personal Vercel account, free Hobby plan. The Contact page is not live.
 - **Repo:** github.com/AkeemBK/cardmaxxer, public. Cofounder invited as a collaborator.
 - Website code is in `apps/web` (Next.js). Vercel Root Directory is set to `apps/web`.
 - Card data: converted from the private Google Sheet into `data/cards.json` (68 cards), `data/merchants.json` (462 shops), `data/programs.json` (16 programmes). Problems report lists 91 blocking issues for the founders to fix in the Sheet.
@@ -41,7 +41,7 @@ Last updated: 2026-11-29
 ## Next 3 tasks
 
 1. Founders: work through the problems report (start with "Blocks correct recommendations"), especially the category_ids column on Merchants, then ask Claude to re-import.
-2. Analytics: set up PostHog (EU, free tier) with a cookie consent banner, and add the events listed in CLAUDE.md (including wallet_card_added).
+2. Founders: create the PostHog account in the EU and add the Vercel settings in README "Site analytics". Then redeploy. Until then, the live admin page will not show this section because the code is only on this computer.
 3. Show the site to 5 people and note what confuses them (Learnings section).
 
 ## Founder data to-do (from the problems report)
@@ -88,6 +88,8 @@ Last updated: 2026-11-29
 - 2026-11-29: Admin page added. An admin can see usage counts from this browser, bar charts of wallet size and saved points types, and manage the card list on this computer. Counts of other people's visits are not invented. A wallet of exactly 5 cards is in the 5 bar, and 6 or more is its own bar, so nobody is counted twice. A points type is counted only when that account saved a balance above zero. Whole-site analytics stay on the PostHog task. On the live site, admin emails come from the Vercel setting `NEXT_PUBLIC_ADMIN_EMAILS`. Locally, a signed-in person can make that account an admin on this computer.
 - 2026-11-29: Disable takes a card out of search on this computer. Archive tucks it out of the normal admin list and out of search, and it can be restored. Added cards, edited rules, and uploaded pictures stay in this browser only. A typed rate is used only when it has a source link and a checked date. Otherwise it shows as unknown. None of this writes to the Google Sheet.
 - 2026-11-29: Compared with the CardMatch PRD. Founders chose: (1) real accounts that work on any phone, but the working on-device login stays until a free database is connected; (2) the Google Sheet stays the master, so admin edits stay on this computer; (3) always three tiles, even if a card repeats, and hide the full list; (4) welcome offers and promotions stay out of the ranking; (5) a saved points balance does not change the ranking, and only a signed-in person can change the pence value of one point.
+- 2026-11-29: Do not build out the admin page. The page already on the live site stays as it is. No new admin screens, no extra card tools, and no work to turn it into a whole-site analytics dashboard. Whole-site numbers stay on the PostHog task.
+- 2026-11-29: Site analytics on the admin page are the one exception. Counting uses PostHog in the EU, only after the visitor clicks Allow counting. The live site records a visit, the previous website, the shop searched, and the card that came out top. Country and UK area come from the internet connection, which can be wrong. Names, email addresses, and card numbers are not sent. A private password of at least 12 characters, stored in Vercel, hides the numbers. The code is on this computer and is not on the live site yet.
 
 ## Learnings
 

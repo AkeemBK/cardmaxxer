@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ConsentBanner from "@/components/ConsentBanner";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,6 +13,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en-GB" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-paper text-stone-900">
         {children}
+        <ConsentBanner />
       </body>
     </html>
   );
