@@ -183,6 +183,8 @@ export type CardResult = {
   sources: ShownSource[];
   /** Short phrase used in the "why it's top" sentence. */
   headline: string;
+  /** The pence-per-point figure used for this card, when it earns points. */
+  pointValue: PointValueUsed | null;
 };
 
 export type Recommendation = {
@@ -200,20 +202,34 @@ export type ReturnLine = {
   detail: string | null;
 };
 
-export type TileBadge = "overall" | "free" | "free_next" | "wallet";
+export type TileBadge = "overall" | "free" | "wallet";
+
+export type PointValueUsed = {
+  programId: string;
+  name: string;
+  /** Pence per point used in the maths. */
+  pence: number;
+  source: "default" | "yours";
+};
 
 /**
- * The three comparison tiles. A card is never repeated.
- * If one card wins more than one tile, it keeps every badge and the free slot
- * shows the next-best free card.
+ * The three comparison tiles, in order: best overall, best free card, best card in the wallet.
+ * The same card can appear in more than one tile.
  */
 export type ComparisonTile =
-  | { kind: "card"; result: CardResult; badges: TileBadge[]; gainVsOverall: number | null }
+  | {
+      kind: "card";
+      slot: "overall" | "free" | "wallet";
+      result: CardResult;
+      badges: TileBadge[];
+      gainVsOverall: number | null;
+      /** True when this card is already in the signed-in person's wallet. */
+      inWallet: boolean;
+    }
   | {
       kind: "empty";
       slot: "overall" | "free" | "wallet";
-      reason: "none" | "no_wallet" | "already_shown" | "no_runner_up";
-      /** Set when the wallet card is already on another tile. */
+      reason: "none" | "no_wallet";
       cardId: string | null;
       gainVsOverall: number | null;
     };

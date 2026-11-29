@@ -16,7 +16,8 @@ export function formatChecked(iso: string | null) {
 }
 
 function srcOf(url: string) {
-  return /^https?:\/\//.test(url) ? url : `/cards/${url}`;
+  if (/^https?:\/\//.test(url) || url.startsWith("data:image/")) return url;
+  return `/cards/${url}`;
 }
 
 function networkLabel(network: string | null) {
