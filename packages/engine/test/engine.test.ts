@@ -358,7 +358,7 @@ test("wallet with no cards gives no results and a clear sentence", () => {
   assert.match(rec.why, /Add some cards/);
 });
 
-function cardTile(tiles: ComparisonTile[], badge: "overall" | "free" | "wallet") {
+function cardTile(tiles: ComparisonTile[], badge: "overall" | "free" | "free_next" | "wallet") {
   const tile = tiles.find((t) => t.kind === "card" && t.badges.includes(badge));
   assert.ok(tile && tile.kind === "card");
   return tile;
@@ -387,15 +387,6 @@ test("perks are not added into the pound return", () => {
   assert.ok(r.parts.every((p) => p.amount !== 275));
 });
 
-test("a signed-in value replaces the default pence per point", () => {
-  const c = card({ rules: [rule({ program_id: "pts", rate: 2, rate_unit: "points_per_pound" })] });
-  const r = evaluateCard(c, buy(), data([c]), { pts: 1 });
-  assert.equal(r.netPercent, 2);
-  assert.equal(r.pointValue?.source, "yours");
-  assert.equal(r.pointValue?.pence, 1);
-  assert.ok(r.maths.some((m) => m.includes("your value")));
-});
-
 test("tiles: a paid card can win overall while a free card wins the free tile", () => {
   const paid = card({ id: "paid", name: "Paid", annual_fee: 95, rules: [rule({ rate: 0.03 })] });
   const free = card({ id: "free", name: "Free", annual_fee: 0, monthly_fee: 0, rules: [rule({ rate: 0.01 })] });
@@ -408,26 +399,26 @@ test("tiles: a paid card can win overall while a free card wins the free tile", 
   if (tiles[2].kind === "empty") assert.equal(tiles[2].reason, "no_wallet");
 });
 
-test("tiles: the same card is shown again when it wins more than one tile", () => {
+test("tiles: one card keeps every badge it won, and the free slot shows the runner-up", () => {
   const best = card({ id: "best", name: "Best", annual_fee: 0, monthly_fee: 0, rules: [rule({ rate: 0.02 })] });
   const next = card({ id: "next", name: "Next", annual_fee: 0, monthly_fee: 0, rules: [rule({ rate: 0.01 })] });
   const paid = card({ id: "paid", name: "Paid", annual_fee: 50, rules: [rule({ rate: 0.005 })] });
   const tiles = pickTiles(recommend([next, paid, best], buy(), data([next, paid, best])).results, ["best"]);
-  assert.equal(tiles.length, 3);
   assert.equal(tiles[0].kind, "card");
-  assert.equal(tiles[1].kind, "card");
-  assert.equal(tiles[2].kind, "card");
-  if (tiles[0].kind === "card" && tiles[1].kind === "card" && tiles[2].kind === "card") {
-    assert.equal(tiles[0].slot, "overall");
+  if (tiles[0].kind === "card") {
     assert.equal(tiles[0].result.card.id, "best");
-    assert.equal(tiles[0].inWallet, true);
-    assert.equal(tiles[1].slot, "free");
-    assert.equal(tiles[1].result.card.id, "best");
-    assert.equal(tiles[1].inWallet, true);
-    assert.equal(tiles[2].slot, "wallet");
-    assert.equal(tiles[2].result.card.id, "best");
+    assert.deepEqual(tiles[0].badges, ["overall", "free", "wallet"]);
+    assert.equal(tiles[0].gainVsOverall, 0);
+  }
+  assert.equal(cardTile(tiles, "free_next").result.card.id, "next");
+  assert.equal(tiles[2].kind, "empty");
+  if (tiles[2].kind === "empty") {
+    assert.equal(tiles[2].reason, "already_shown");
+    assert.equal(tiles[2].cardId, "best");
     assert.equal(tiles[2].gainVsOverall, 0);
   }
+  const ids = tiles.flatMap((t) => (t.kind === "card" ? [t.result.card.id] : []));
+  assert.equal(new Set(ids).size, ids.length);
 });
 
 test("tiles: a monthly fee keeps a card out of the free slot", () => {

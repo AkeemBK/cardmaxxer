@@ -1,12 +1,30 @@
 import { loadData } from "@/lib/data";
-import { Suspense } from "react";
 import ShopSearch from "@/components/ShopSearch";
-import SiteHeader from "@/components/SiteHeader";
+
+function Logo() {
+  return (
+    <svg aria-hidden viewBox="0 0 40 40" className="size-10 shrink-0 text-clay">
+      <rect width="40" height="40" rx="12" fill="currentColor" />
+      <g clipPath="url(#cardmaxxer-mark)">
+        <rect width="22" height="14" x="-11" y="-7" rx="2.2" fill="#fff" fillOpacity="0.45" transform="translate(17 23) rotate(-16)" />
+        <g transform="translate(23.5 20.5) rotate(10)">
+          <rect width="22" height="14" x="-11" y="-7" rx="2.2" fill="#fff" />
+          <rect width="4.6" height="3.2" x="-8.4" y="-4.2" rx="0.7" fill="currentColor" />
+        </g>
+      </g>
+      <defs>
+        <clipPath id="cardmaxxer-mark">
+          <rect width="40" height="40" rx="12" />
+        </clipPath>
+      </defs>
+    </svg>
+  );
+}
 
 const steps = [
   {
     title: "Add your cards once",
-    body: "Sign up or log in, then tick the cards you own. They stay on this device.",
+    body: "Tick the cards you own. They stay on this device, so you do not pick them again.",
   },
   {
     title: "Enter the shop",
@@ -29,7 +47,7 @@ const promises = [
   },
   {
     title: "No card numbers",
-    body: "Your sign-up and your cards stay on this device. We never ask for a card number or a bank login.",
+    body: "Your list of cards stays on this device. We never ask for a card number.",
   },
 ];
 
@@ -74,12 +92,17 @@ export default function Home() {
         Skip to the shop search
       </a>
 
-      <section className="relative overflow-hidden bg-clay text-white">
+      <section className="relative overflow-hidden bg-clay px-4 text-white">
         <div className="pointer-events-none absolute -top-32 -left-24 size-80 rounded-full bg-white/10" aria-hidden />
         <div className="pointer-events-none absolute -right-16 -bottom-24 size-80 rounded-full bg-[#0c3ec4]" aria-hidden />
         <HeroFan />
-        <SiteHeader tone="on-clay" />
-        <div className="relative mx-auto max-w-2xl px-4 pt-2 pb-24 sm:pb-28">
+        <div className="relative mx-auto max-w-2xl pt-8 pb-24 sm:pt-12 sm:pb-28">
+          <header className="flex items-center gap-3">
+            <span className="rounded-2xl bg-white p-1 shadow-[0_8px_24px_rgba(12,22,34,0.18)]">
+              <Logo />
+            </span>
+            <p className="text-lg font-semibold tracking-tight">Cardmaxxer</p>
+          </header>
           <Divider light />
           <p className="mt-6 text-sm font-medium">For any UK shop</p>
           <h1 className="mt-4 max-w-xl text-5xl font-semibold tracking-tight sm:text-6xl sm:leading-none">
@@ -99,9 +122,7 @@ export default function Home() {
       </section>
 
       <div id="shop-search" className="scroll-mt-6 px-4">
-        <Suspense fallback={<div className="mx-auto h-80 max-w-5xl animate-pulse rounded-3xl bg-white motion-reduce:animate-none" aria-hidden />}>
-          <ShopSearch data={data} />
-        </Suspense>
+        <ShopSearch data={data} />
       </div>
 
       <section className="mt-16 border-t-4 border-clay bg-white" aria-labelledby="how-heading">
@@ -145,8 +166,8 @@ export default function Home() {
         <div className="mx-auto max-w-5xl px-4 py-8 text-xs leading-relaxed text-stone-500">
           <p>We show the maths and the source. No bank login, no card numbers, ever.</p>
           <p className="mt-1">
-            For information only. Not financial advice. Check the card issuer&apos;s terms before relying on a reward rate.
-            Where something depends on you (like yearly spend or intro offers), we use the standard, lower figure.
+            Rates come from issuers&apos; public pages; check the source before you rely on them. Where something depends on
+            you (like yearly spend or intro offers), we use the standard, lower figure. This isn&apos;t financial advice.
           </p>
           <p className="mt-1">Data updated {data.generatedOn}.</p>
         </div>
