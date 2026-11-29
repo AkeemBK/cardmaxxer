@@ -67,6 +67,11 @@ export type Card = {
   card_type: string | null; // credit | debit | charge
   reward_program_id: string | null;
   annual_fee: number | null;
+  /**
+   * Monthly fee in £ for a required linked account (for example a paid membership).
+   * null = unknown. Leave it out when the card has no monthly fee on record.
+   */
+  monthly_fee?: number | null;
   fx: {
     rate_basis: string | null;
     markup_percent: number | null; // 2.99 means 2.99%
@@ -165,6 +170,11 @@ export type CardResult = {
   points: PointsEarned | null;
   /** Foreign fee in £ for this purchase (0 when paying in pounds). null = unknown. */
   feeAmount: number | null;
+  /**
+   * Short breakdown for this purchase: cashback, points value, category or shop bonus, foreign fee.
+   * Yearly fees and perks (insurance, protection) are not included. A null amount means unknown.
+   */
+  parts: ReturnLine[];
   /** One line per step of the maths, in plain English. */
   maths: string[];
   /** Short reasons why something is unknown. Empty = fully known. */
@@ -180,3 +190,30 @@ export type Recommendation = {
   /** One plain sentence on why the top card is top (or why we can't say). */
   why: string;
 };
+
+/** One line of the short breakdown on a result tile. */
+export type ReturnLine = {
+  kind: "cashback" | "points" | "bonus" | "fee";
+  label: string;
+  /** Pounds for this purchase. Negative for a fee. null = unknown. */
+  amount: number | null;
+  detail: string | null;
+};
+
+export type TileBadge = "overall" | "free" | "free_next" | "wallet";
+
+/**
+ * The three comparison tiles. A card is never repeated.
+ * If one card wins more than one tile, it keeps every badge and the free slot
+ * shows the next-best free card.
+ */
+export type ComparisonTile =
+  | { kind: "card"; result: CardResult; badges: TileBadge[]; gainVsOverall: number | null }
+  | {
+      kind: "empty";
+      slot: "overall" | "free" | "wallet";
+      reason: "none" | "no_wallet" | "already_shown" | "no_runner_up";
+      /** Set when the wallet card is already on another tile. */
+      cardId: string | null;
+      gainVsOverall: number | null;
+    };

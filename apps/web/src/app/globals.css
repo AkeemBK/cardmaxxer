@@ -1,5 +1,45 @@
 @import "tailwindcss";
 
+/* Calm blue-grey page, deep ink, and a bright blue accent. */
+@theme {
+  --color-paper: #e7eef6;
+  --color-white: #ffffff;
+  --color-line: #6d8498;
+  --color-clay: #155eef;
+  --color-clay-deep: #1d4ed8;
+  --color-clay-ink: #1d4ed8;
+
+  --color-stone-50: #f5f8fb;
+  --color-stone-100: #e7eef6;
+  --color-stone-200: #d4e0ec;
+  --color-stone-300: #b6c8d8;
+  --color-stone-400: #8aa3b8;
+  --color-stone-500: #4a6278;
+  --color-stone-600: #3b5166;
+  --color-stone-700: #2e4154;
+  --color-stone-800: #243444;
+  --color-stone-900: #152433;
+  --color-stone-950: #0c1622;
+
+  --color-amber-50: #fbf3e6;
+  --color-amber-200: #e8c99a;
+  --color-amber-700: #8a4b12;
+  --color-amber-800: #7a3f0e;
+  --color-amber-900: #5c3208;
+
+  --color-emerald-50: #f3f7f2;
+  --color-emerald-200: #c5d9c4;
+  --color-emerald-800: #1f5c38;
+
+  --color-red-700: #9b2c2c;
+}
+
 body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--color-paper);
+  color: var(--color-stone-900);
+}
+
+::selection {
+  background: #d6e4f7;
 }
