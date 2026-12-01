@@ -73,15 +73,6 @@ export default function AdminPage({ cards, programs }: { cards: Card[]; programs
         <p className="mt-4 text-base leading-relaxed text-stone-600">
           Signed in as {account.email}. This account is not an admin, so the usage numbers and the card list stay closed.
         </p>
-        {process.env.NODE_ENV === "development" && (
-          <button
-            type="button"
-            onClick={admin.grant}
-            className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-clay px-5 text-sm font-medium text-white hover:bg-clay-deep"
-          >
-            Make this account an admin on this computer
-          </button>
-        )}
       </section>
     );
   }
