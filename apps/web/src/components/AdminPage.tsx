@@ -6,6 +6,7 @@ import type { Card, Program } from "@engine";
 import { useAccount } from "@/lib/account";
 import { useAdmin } from "@/lib/admin";
 import AdminCards from "@/components/AdminCards";
+import AdminEmails from "@/components/AdminEmails";
 import SiteAnalytics from "@/components/SiteAnalytics";
 import { mergeCards, useCardEdits } from "@/lib/card-edits";
 import { useWalletCharts, type ChartRow } from "@/lib/wallet-stats";
@@ -90,6 +91,8 @@ export default function AdminPage({ cards, programs }: { cards: Card[]; programs
       <h1 className="text-3xl font-semibold tracking-tight">Admin</h1>
       <div className="mt-4 h-1 w-12 rounded-full bg-clay" aria-hidden />
       <p className="mt-4 text-base leading-relaxed text-stone-600">Signed in as {account.email}.</p>
+
+      <AdminEmails signedInEmail={account.email} />
 
       <SiteAnalytics />
 

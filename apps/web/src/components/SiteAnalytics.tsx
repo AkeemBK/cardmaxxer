@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { AnalyticsStatus, CountReport, SiteStats } from "@/lib/site-analytics-types";
-
-const PASSWORD_KEY = "cardmaxxer.site-analytics-password";
+import { ADMIN_PRIVATE_PASSWORD_KEY } from "@/lib/admin-private-session";
 
 function subscribePassword() {
   return () => {};
@@ -11,7 +10,7 @@ function subscribePassword() {
 
 function readSavedPassword() {
   try {
-    return window.sessionStorage.getItem(PASSWORD_KEY) ?? "";
+    return window.sessionStorage.getItem(ADMIN_PRIVATE_PASSWORD_KEY) ?? "";
   } catch {
     return "";
   }
@@ -160,12 +159,12 @@ export default function SiteAnalytics() {
       const body = (await response.json()) as { status?: AnalyticsStatus; error?: string; stats?: SiteStats };
       if (body.status) setStatus(body.status);
       if (!response.ok || !body.stats) {
-        if (remember) window.sessionStorage.removeItem(PASSWORD_KEY);
+        if (remember) window.sessionStorage.removeItem(ADMIN_PRIVATE_PASSWORD_KEY);
         setStats(null);
         setError(body.error || "The numbers could not be loaded.");
         return;
       }
-      if (remember) window.sessionStorage.setItem(PASSWORD_KEY, nextPassword);
+      if (remember) window.sessionStorage.setItem(ADMIN_PRIVATE_PASSWORD_KEY, nextPassword);
       setStats(body.stats);
     } catch {
       setError("The numbers could not be loaded. Try again.");
@@ -188,7 +187,7 @@ export default function SiteAnalytics() {
         if (cancel) return;
         if (body.status) setStatus(body.status);
         if (!response.ok || !body.stats) {
-          window.sessionStorage.removeItem(PASSWORD_KEY);
+          window.sessionStorage.removeItem(ADMIN_PRIVATE_PASSWORD_KEY);
           setStats(null);
           setError(body.error || "The numbers could not be loaded.");
           return;

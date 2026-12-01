@@ -1,6 +1,6 @@
 # STATUS.md: Cardmaxxer
 
-Last updated: 2026-11-29
+Last updated: 2026-12-01
 
 ## Snapshot
 
@@ -90,6 +90,8 @@ Last updated: 2026-11-29
 - 2026-11-29: Compared with the CardMatch PRD. Founders chose: (1) real accounts that work on any phone, but the working on-device login stays until a free database is connected; (2) the Google Sheet stays the master, so admin edits stay on this computer; (3) always three tiles, even if a card repeats, and hide the full list; (4) welcome offers and promotions stay out of the ranking; (5) a saved points balance does not change the ranking, and only a signed-in person can change the pence value of one point.
 - 2026-11-29: Do not build out the admin page. The page already on the live site stays as it is. No new admin screens, no extra card tools, and no work to turn it into a whole-site analytics dashboard. Whole-site numbers stay on the PostHog task.
 - 2026-11-29: Site analytics on the admin page are the one exception. Counting uses PostHog in the EU, only after the visitor clicks Allow counting. The live site records a visit, the previous website, the shop searched, and the card that came out top. Country and UK area come from the internet connection, which can be wrong. Names, email addresses, and card numbers are not sent. A private password of at least 12 characters, stored in Vercel, hides the numbers. The code is on this computer and is not on the live site yet.
+- 2026-12-01: The admin email list is private. The server answers yes or no for one signed-in email. The list is not packed into the public site. The old public setting `NEXT_PUBLIC_ADMIN_EMAILS` is no longer used.
+- 2026-12-01: Admins section on the admin page. Signed-in admins add or remove emails using `ADMIN_ANALYTICS_PASSWORD`. On this computer the list is saved in git-ignored `data/admin-emails.json`. Starting emails stay in `ADMIN_EMAILS`.
 
 ## Learnings
 

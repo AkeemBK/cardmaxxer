@@ -1,7 +1,9 @@
 // Reads whole-site counts from PostHog. The secret key stays on the server.
 
-import { timingSafeEqual } from "crypto";
+import { adminPrivatePasswordReady, passwordMatches } from "@/lib/admin-analytics-password";
 import type { AnalyticsStatus, CountReport, CountRow, SiteStats } from "@/lib/site-analytics-types";
+
+export { passwordMatches };
 
 export type { AnalyticsStatus, SiteStats };
 
@@ -10,22 +12,9 @@ const WINDOW = "timestamp >= now() - INTERVAL 30 DAY";
 export function analyticsStatus(): AnalyticsStatus {
   const key = process.env.POSTHOG_PERSONAL_API_KEY?.trim() ?? "";
   const project = process.env.POSTHOG_PROJECT_ID?.trim() ?? "";
-  const password = process.env.ADMIN_ANALYTICS_PASSWORD ?? "";
   if (!key || !/^\d+$/.test(project)) return "not_connected";
-  if (password.trim().length < 12) return "password_missing";
+  if (!adminPrivatePasswordReady()) return "password_missing";
   return "ready";
-}
-
-export function passwordMatches(given: string) {
-  const expected = process.env.ADMIN_ANALYTICS_PASSWORD ?? "";
-  if (expected.trim().length < 12) return false;
-  const left = Buffer.from(given);
-  const right = Buffer.from(expected);
-  if (left.length !== right.length) {
-    timingSafeEqual(right, right);
-    return false;
-  }
-  return timingSafeEqual(left, right);
 }
 
 type QueryRows = { ok: true; rows: unknown[][] } | { ok: false; reason: "key" | "unavailable" };

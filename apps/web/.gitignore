@@ -33,8 +33,14 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# private admin list for this computer
+/data/admin-emails.json
+
 # vercel
 .vercel
+
+# private admin list on this computer
+/data/admin-emails.json
 
 # typescript
 *.tsbuildinfo

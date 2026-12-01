@@ -39,7 +39,7 @@ For this to work, the person running the session needs Google Sheets connected t
 
 The admin page is at `/admin`. Site analytics cover the live site. Separate bar charts show how many accounts on this computer have 0 to 5 cards or 6 or more, and which points balances those accounts have saved (Avios, Marriott Bonvoy, Membership Rewards, and the other points types in the card data). An admin can also disable or archive a card, edit its name, picture, and earning rules, or add a card. A picture can be uploaded or pasted as a link. A rate is shown only when it has a source link and a checked date. All of this stays on this computer. It does not change the Google Sheet, and it does not see other people's visits.
 
-On the live site, an account is an admin only when its email is listed in Vercel. In the project settings, add an environment variable named `NEXT_PUBLIC_ADMIN_EMAILS` and set it to the admin emails, separated by commas. Then redeploy.
+On the admin page, the **Admins** section adds or removes an email. It asks for the private password `ADMIN_ANALYTICS_PASSWORD` (at least 12 characters). Keep that password in Vercel, or in `apps/web/.env.local` on a computer. Never put it in GitHub. Changes on a computer save in the private file `apps/web/data/admin-emails.json`, which Git ignores. `ADMIN_EMAILS` is the starting list, comma-separated. Its name must not start with `NEXT_PUBLIC_`.
 
 On a computer running the site locally, open `/admin` while signed in and click **Make this account an admin on this computer**. That button is absent on the live site.
 

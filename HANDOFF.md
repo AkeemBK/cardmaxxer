@@ -40,7 +40,7 @@ PR #9 added login, wallet, and admin. About a minute later the GitHub account Ak
 2. Click Sign up or log in. Create an account on the live site. An account made on localhost does not carry over.
 3. Open Your wallet and tick the cards you own.
 4. Search for Tesco. Three tiles should appear, with no "See every card" list.
-5. https://cardmaxxer-chi.vercel.app/admin stays closed until that live account is an admin. On the live site that list is the Vercel setting `NEXT_PUBLIC_ADMIN_EMAILS`. Locally, a signed-in person can click "Make this account an admin on this computer".
+5. https://cardmaxxer-chi.vercel.app/admin stays closed until that live account is an admin. On the live site that list is the private Vercel setting `ADMIN_EMAILS`. Do not use `NEXT_PUBLIC_ADMIN_EMAILS`. Locally, a signed-in person can click "Make this account an admin on this computer".
 
 ## Do not
 

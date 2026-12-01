@@ -1,9 +1,9 @@
 "use client";
 
-// Who may open the admin page. Emails from the environment, plus any account made an admin on this computer.
-// This is not a lock on a server. Another computer will not know about it.
+// Who may open the admin page. The email list stays on the server.
+// An account can also be made an admin on this computer. Another computer will not know about that.
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 const KEY = "cardmaxxer.admins.v1";
 const EVENT = "cardmaxxer-admin-change";
@@ -35,20 +35,6 @@ function parse(raw: string | null): string[] {
   }
 }
 
-/** Emails set in NEXT_PUBLIC_ADMIN_EMAILS, comma-separated. Empty when none are set. */
-export function adminEmailsFromEnv(): string[] {
-  return (process.env.NEXT_PUBLIC_ADMIN_EMAILS ?? "")
-    .split(",")
-    .map((item) => item.trim().toLowerCase())
-    .filter(Boolean);
-}
-
-export function isAdminEmail(email: string | null, localAdmins: string[]) {
-  if (!email) return false;
-  const normalised = email.trim().toLowerCase();
-  return adminEmailsFromEnv().includes(normalised) || localAdmins.includes(normalised);
-}
-
 export function grantAdmin(email: string) {
   const normalised = email.trim().toLowerCase();
   const list = parse(read());
@@ -61,12 +47,39 @@ export function grantAdmin(email: string) {
   window.dispatchEvent(new Event(EVENT));
 }
 
+type Check = { email: string; admin: boolean };
+
 export function useAdmin(email: string | null) {
   const raw = useSyncExternalStore(subscribe, read, () => null);
   const localAdmins = parse(raw);
+  const normalised = email?.trim().toLowerCase() ?? "";
+  const local = normalised !== "" && localAdmins.includes(normalised);
+  const [checked, setChecked] = useState<Check | null>(null);
+
+  useEffect(() => {
+    if (!normalised || local) return;
+    let cancel = false;
+    void fetch("/api/admin-access", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: normalised }),
+    })
+      .then(async (response) => {
+        const body = (await response.json()) as { admin?: unknown };
+        if (!cancel) setChecked({ email: normalised, admin: response.ok && body.admin === true });
+      })
+      .catch(() => {
+        if (!cancel) setChecked({ email: normalised, admin: false });
+      });
+    return () => {
+      cancel = true;
+    };
+  }, [normalised, local]);
+
+  const serverKnown = checked?.email === normalised;
   return {
-    ready: raw !== null,
-    admin: isAdminEmail(email, localAdmins),
+    ready: raw !== null && (normalised === "" || local || serverKnown),
+    admin: local || (checked?.email === normalised && checked.admin),
     grant: () => {
       if (email) grantAdmin(email);
     },
