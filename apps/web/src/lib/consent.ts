@@ -28,6 +28,15 @@ export function readConsent(): Consent {
   }
 }
 
+export function forgetConsent() {
+  try {
+    window.localStorage.removeItem(KEY);
+  } catch {
+    // Storage blocked: the banner cannot be shown again.
+  }
+  window.dispatchEvent(new Event(EVENT));
+}
+
 export function setConsent(value: "yes" | "no") {
   try {
     window.localStorage.setItem(KEY, value);

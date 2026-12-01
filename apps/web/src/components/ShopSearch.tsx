@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { recommend, pickTiles } from "@engine";
-import type { Merchant } from "@engine";
+import { fmtPounds, recommend, pickTiles } from "@engine";
+import type { ComparisonTile, Merchant } from "@engine";
 import type { SiteData } from "@/lib/data";
 import { useAccount } from "@/lib/account";
 import { mergeCards, useCardEdits } from "@/lib/card-edits";
@@ -12,7 +12,8 @@ import { usePointValues } from "@/lib/point-values";
 import { usePoints } from "@/lib/points";
 import { captureRecommendation, captureSearch } from "@/lib/analytics";
 import { useWallet } from "@/lib/wallet";
-import ComparisonTiles, { SearchPrompt, TileSkeleton } from "@/components/ComparisonTiles";
+import ComparisonTiles, { TileSkeleton } from "@/components/ComparisonTiles";
+import HomeIntro, { HomePoints } from "@/components/HomeIntro";
 
 function SaveCards({ count, loggedIn, onOpen }: { count: number; loggedIn: boolean; onOpen: () => void }) {
   const saved = loggedIn && count > 0;
@@ -24,23 +25,20 @@ function SaveCards({ count, loggedIn, onOpen }: { count: number; loggedIn: boole
       : "Sign up or log in first. Then tick the cards you own. They stay on this device.";
 
   return (
-    <section className="mx-auto mt-6 max-w-2xl overflow-hidden rounded-3xl bg-white shadow-[0_8px_30px_rgba(21,36,51,0.06)] ring-1 ring-stone-200" aria-labelledby="save-cards-title">
-      <div className="flex flex-col gap-5 border-l-4 border-clay px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-6">
-        <div className="max-w-md">
-          <h2 id="save-cards-title" className="text-xl font-semibold tracking-tight text-stone-900">
-            {title}
-          </h2>
-          <div className="mt-3 h-1 w-12 rounded-full bg-clay" aria-hidden />
-          <p className="mt-3 text-base leading-relaxed text-stone-600">{body}</p>
-        </div>
-        <button
-          type="button"
-          onClick={onOpen}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-clay px-5 text-sm font-medium text-white hover:bg-clay-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
-        >
-          {saved ? "Edit your cards" : "Add your cards"}
-        </button>
+    <section className="flex flex-col gap-4 border-t border-stone-200 pt-6 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="save-cards-title">
+      <div className="max-w-xl">
+        <h2 id="save-cards-title" className="text-base font-semibold text-stone-900">
+          {title}
+        </h2>
+        <p className="mt-1 text-sm leading-relaxed text-stone-600">{body}</p>
       </div>
+      <button
+        type="button"
+        onClick={onOpen}
+        className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-clay px-5 text-sm font-medium text-white hover:bg-clay-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
+      >
+        {saved ? "Edit your cards" : "Add your cards"}
+      </button>
     </section>
   );
 }
@@ -66,13 +64,36 @@ function parseAmount(text: string): { ok: true; amount: number; assumed: boolean
   return { ok: true, amount, assumed: false };
 }
 
+function resultNotes(tiles: ComparisonTile[]): string[] {
+  const overall = tiles.find((tile) => tile.kind === "card" && tile.slot === "overall");
+  if (!overall || overall.kind !== "card") return [];
+  const notes: string[] = [];
+  const fee = overall.result.card.annual_fee;
+  const monthly = overall.result.card.monthly_fee;
+  if (typeof fee === "number" && fee > 0) {
+    notes.push(`Yearly fee ${fmtPounds(fee)}. That fee is not taken off the amount you get back on this purchase.`);
+  }
+  if (typeof monthly === "number" && monthly > 0) {
+    notes.push(`Monthly fee ${fmtPounds(monthly)}. That fee is not taken off the amount you get back on this purchase.`);
+  }
+  for (const label of overall.result.labels) {
+    if (/best guess/i.test(label.text)) notes.push("The shop category is our best guess, and has not been checked yet.");
+    if (/needs review|conflicting|expired/i.test(label.text)) notes.push("We have not finished checking one source for this card.");
+  }
+  return [...new Set(notes)];
+}
+
 export default function ShopSearch({ data }: { data: SiteData }) {
   const params = useSearchParams();
   const startingShop = data.merchants.find((item) => item.id === params.get("shop")) ?? null;
   const [query, setQuery] = useState(startingShop?.name ?? "");
   const [merchant, setMerchant] = useState<Merchant | null>(startingShop);
-  const [amountText, setAmountText] = useState(params.get("amount") ?? "100");
+  const amountParam = params.get("amount");
+  const [amountText, setAmountText] = useState(amountParam === null ? "100" : amountParam);
   const [foreign, setForeign] = useState(params.get("fx") === "1");
+  const [listOpen, setListOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const shopBox = useRef<HTMLDivElement>(null);
   const today = useSyncExternalStore(subscribeToday, todayOnClient, () => null);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const router = useRouter();
@@ -109,6 +130,32 @@ export default function ShopSearch({ data }: { data: SiteData }) {
   }, [merchant, amount, amountOk, foreign, data, searchableCards, today, pointValues.values]);
 
   const tiles = useMemo(() => (rec ? pickTiles(rec.results, wallet.ids) : null), [rec, wallet.ids]);
+
+  useEffect(() => {
+    setActive(0);
+  }, [query]);
+
+  useEffect(() => {
+    if (!listOpen) return;
+    function onPointer(event: MouseEvent) {
+      if (!shopBox.current?.contains(event.target as Node)) setListOpen(false);
+    }
+    document.addEventListener("mousedown", onPointer);
+    return () => document.removeEventListener("mousedown", onPointer);
+  }, [listOpen]);
+
+  useEffect(() => {
+    const next = new URLSearchParams();
+    if (merchant) {
+      next.set("shop", merchant.id);
+      next.set("amount", amountText.trim());
+      if (foreign) next.set("fx", "1");
+    }
+    const queryString = next.toString();
+    const href = queryString ? `/?${queryString}` : "/";
+    const current = `${window.location.pathname}${window.location.search}`;
+    if (current !== href) router.replace(href, { scroll: false });
+  }, [merchant, amountText, foreign, router]);
 
   useEffect(() => {
     if (!pendingId) return;
@@ -156,49 +203,86 @@ export default function ShopSearch({ data }: { data: SiteData }) {
   }, [merchant, amountOk, loading, tiles, foreign, amount]);
 
   return (
-    <div className="mx-auto w-full max-w-5xl">
-      <div className="relative z-10 mx-auto -mt-16 max-w-2xl rounded-3xl bg-white p-5 shadow-[0_16px_40px_rgba(21,36,51,0.16)] ring-1 ring-stone-200 sm:p-6">
+    <>
+      <div className="grid w-full items-start gap-8 px-5 pt-8 pb-8 sm:px-8 sm:pt-10 lg:grid-cols-2 lg:gap-14 lg:pt-12 lg:pb-10">
+        <HomeIntro />
+        <div id="shop-search" className="scroll-mt-24 lg:pt-1">
         <label htmlFor="shop" className="block text-sm font-medium text-stone-700">
-          Select a retailer
+          Shop
         </label>
         {merchant ? (
-          <div className="mt-2 flex items-center justify-between rounded-2xl bg-clay px-4 py-3.5 text-white">
-            <span>
+          <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-1.5">
+            <span className="text-stone-950">
               <span className="font-medium">{merchant.name}</span>
-              {merchant.group && <span className="text-white"> · {merchant.group}</span>}
+              {merchant.group && <span className="text-stone-500"> · {merchant.group}</span>}
             </span>
             <button
               type="button"
-              className="text-sm font-medium text-white underline decoration-white/70 underline-offset-4"
+              className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-clay-ink underline decoration-clay/40 underline-offset-4"
               onClick={() => {
                 setMerchant(null);
                 setQuery("");
                 setPendingId(null);
+                setListOpen(false);
               }}
             >
               Change
             </button>
           </div>
         ) : (
-          <div className="relative mt-2">
+          <div className="mt-2" ref={shopBox}>
             <input
               id="shop"
               type="search"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={listOpen && query.trim().length >= 2}
+              aria-controls="shop-list"
+              aria-activedescendant={listOpen && suggestions[active] ? `shop-opt-${suggestions[active].id}` : undefined}
               autoComplete="off"
-              placeholder="Type a shop, e.g. Tesco"
+              placeholder="Start typing a shop"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && suggestions[0]) choose(suggestions[0]);
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setListOpen(true);
               }}
-              className="w-full rounded-2xl border border-line bg-stone-50 px-4 py-3.5 text-base outline-none placeholder:text-stone-500 focus:border-stone-800 focus:bg-white focus:ring-4 focus:ring-stone-100"
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  setListOpen(false);
+                  return;
+                }
+                if (!listOpen || suggestions.length === 0) return;
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setActive((index) => Math.min(suggestions.length - 1, index + 1));
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setActive((index) => Math.max(0, index - 1));
+                } else if (e.key === "Enter" && suggestions[active]) {
+                  e.preventDefault();
+                  choose(suggestions[active]);
+                  setListOpen(false);
+                }
+              }}
+              className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-base outline-none placeholder:text-stone-500 focus:border-clay focus:ring-2 focus:ring-clay/20"
             />
-            {query.trim().length >= 2 && (
-              <ul className="absolute z-10 mt-2 max-h-72 w-full overflow-auto rounded-2xl border border-line bg-white py-1 shadow-xl">
+            {listOpen && query.trim().length >= 2 && (
+              <ul id="shop-list" role="listbox" className="shop-menu mt-2 max-h-72 w-full overflow-auto rounded-2xl border border-line bg-white py-1 shadow-xl">
                 {suggestions.length === 0 && <li className="px-4 py-3 text-sm text-stone-500">No shops found. We cover {data.merchants.length} UK shops so far.</li>}
-                {suggestions.map((m) => (
-                  <li key={m.id}>
-                    <button type="button" onClick={() => choose(m)} className="w-full px-4 py-3 text-left hover:bg-stone-50 focus:bg-stone-100 focus:outline-none">
+                {suggestions.map((m, index) => (
+                  <li key={m.id} role="presentation">
+                    <button
+                      id={`shop-opt-${m.id}`}
+                      type="button"
+                      role="option"
+                      aria-selected={index === active}
+                      onMouseEnter={() => setActive(index)}
+                      onClick={() => {
+                        choose(m);
+                        setListOpen(false);
+                      }}
+                      className={`w-full px-4 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-clay ${index === active ? "bg-stone-100" : "hover:bg-stone-50"}`}
+                    >
                       <span className="font-medium text-stone-900">{m.name}</span>
                       {m.group && <span className="text-sm text-stone-500"> · {m.group}</span>}
                     </button>
@@ -209,93 +293,91 @@ export default function ShopSearch({ data }: { data: SiteData }) {
           </div>
         )}
 
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label htmlFor="amount" className="block text-sm font-medium text-stone-700">
-              Amount
-            </label>
-            <div className="mt-2 flex items-center rounded-2xl border border-line bg-stone-50 px-4 focus-within:border-stone-800 focus-within:bg-white focus-within:ring-4 focus-within:ring-stone-100">
-              <span className="text-stone-600">£</span>
-              <input
-                id="amount"
-                inputMode="decimal"
-                value={amountText}
-                onChange={(e) => setAmountText(e.target.value.replace(/[^0-9.]/g, ""))}
-                className="w-full bg-transparent px-1 py-3.5 text-base outline-none"
-              />
-            </div>
-            {!parsedAmount.ok && <p className="mt-1 text-xs text-amber-700">{parsedAmount.message}</p>}
-            {amountAssumed && <p className="mt-1 text-xs text-stone-600">Based on a £100 purchase.</p>}
+        <div className="mt-4">
+          <label htmlFor="amount" className="block text-sm font-medium text-stone-700">
+            Amount
+          </label>
+          <div className="mt-2 flex items-center rounded-xl border border-stone-200 bg-white px-4 focus-within:border-clay focus-within:ring-2 focus-within:ring-clay/20">
+            <span className="text-stone-600">£</span>
+            <input
+              id="amount"
+              inputMode="decimal"
+              value={amountText}
+              onChange={(e) => setAmountText(e.target.value.replace(/[^0-9.]/g, ""))}
+              className="w-full bg-transparent px-1 py-3 text-base outline-none"
+            />
           </div>
-          <fieldset>
-            <legend className="block text-sm font-medium text-stone-700">Paying in a foreign currency?</legend>
-            <div className="mt-2 grid grid-cols-2 gap-1 rounded-2xl bg-stone-100 p-1">
-              {[false, true].map((v) => (
-                <button
-                  key={String(v)}
-                  type="button"
-                  aria-pressed={foreign === v}
-                  onClick={() => setForeign(v)}
-                  className={`rounded-xl py-3 text-sm font-medium ${foreign === v ? "bg-clay text-white shadow-sm" : "text-stone-600"}`}
-                >
-                  {v ? "Yes" : "No"}
-                </button>
-              ))}
-            </div>
-          </fieldset>
+          {!parsedAmount.ok && <p className="mt-2 text-sm font-medium text-amber-800">{parsedAmount.message}</p>}
+          {amountAssumed && <p className="mt-2 text-sm font-medium text-stone-800">No amount typed, so this uses £100.</p>}
         </div>
+        <label className="mt-4 flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-xl border border-stone-200 px-4 has-[:checked]:border-clay has-[:checked]:bg-clay/5">
+          <span className="text-sm font-medium text-stone-900">Paying in a foreign currency</span>
+          <span className="relative inline-flex h-7 w-12 shrink-0">
+            <input
+              type="checkbox"
+              checked={foreign}
+              onChange={(event) => setForeign(event.target.checked)}
+              className="peer sr-only"
+            />
+            <span className="pointer-events-none absolute inset-0 rounded-full bg-stone-300 transition-colors duration-160 ease-out peer-checked:bg-clay peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-clay motion-reduce:transition-none" />
+            <span className="pointer-events-none absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow-sm transition-transform duration-160 ease-out peer-checked:translate-x-5 motion-reduce:transition-none" />
+          </span>
+        </label>
 
-        {ready && (
+        {ready && account.email && wallet.ids.length > 0 && (
           <p className="mt-5 text-sm leading-relaxed text-stone-600">
-            {account.email ? (
-              wallet.ids.length > 0 ? (
-                <>
-                  Using {wallet.ids.length === 1 ? "1 card" : `${wallet.ids.length} cards`} from your wallet.{" "}
-                  <Link href="/wallet" className="font-medium text-clay-ink underline decoration-clay/40 underline-offset-4">
-                    Edit your cards
-                  </Link>
-                </>
-              ) : (
-                <Link href="/wallet" className="font-medium text-clay-ink underline decoration-clay/40 underline-offset-4">
-                  Add your cards
-                </Link>
-              )
-            ) : (
-              <Link href="/login?next=/wallet" className="font-medium text-clay-ink underline decoration-clay/40 underline-offset-4">
-                Sign up or log in to add your cards
-              </Link>
-            )}
+            Using {wallet.ids.length === 1 ? "1 card" : `${wallet.ids.length} cards`} from your wallet.{" "}
+            <Link href="/wallet" className="font-medium text-clay-ink underline decoration-clay/40 underline-offset-4">
+              Edit your cards
+            </Link>
           </p>
         )}
+        </div>
       </div>
 
-      {ready && <SaveCards count={wallet.ids.length} loggedIn={Boolean(account.email)} onOpen={goToCards} />}
-
-      <div className="mt-8">
-        {!merchant && <SearchPrompt />}
-        {merchant && !parsedAmount.ok && <p className="text-sm text-amber-800">{parsedAmount.message}</p>}
-        {merchant && amountOk && loading && <TileSkeleton />}
-        {merchant && amountOk && !loading && rec && tiles && (
-          <>
-            {amountAssumed && <p className="mb-3 text-sm font-medium text-stone-800">Based on a £100 purchase.</p>}
-            <p className="mb-5 max-w-3xl text-base leading-relaxed text-stone-700">{rec.why}</p>
-            <ComparisonTiles
-              tiles={tiles}
-              programs={data.programs}
-              balances={points.balances}
-              loggedIn={Boolean(account.email)}
-              onAddCards={goToCards}
-              signInHref={`/login?mode=login&next=${encodeURIComponent(returnPath())}`}
-              createHref={`/login?mode=signup&next=${encodeURIComponent(returnPath())}`}
-              onSavePointValue={(programId, pence) => pointValues.setValue(programId, pence)}
-              onResetPointValue={(programId) => pointValues.setValue(programId, null)}
-            />
-            <p className="mx-auto mt-6 max-w-2xl text-center text-sm leading-relaxed text-stone-600">
-              For information only. Not financial advice. Check the card issuer&apos;s terms before relying on a reward rate.
-            </p>
-          </>
-        )}
+      <div className="px-5 pb-6 sm:px-8">
+        <HomePoints />
       </div>
-    </div>
+
+      {ready && !merchant && (
+        <div className="px-5 pb-8 sm:px-8">
+          <SaveCards count={wallet.ids.length} loggedIn={Boolean(account.email)} onOpen={goToCards} />
+        </div>
+      )}
+
+      {merchant && (
+        <section className="bg-paper" aria-label="Cards for this shop">
+          <div className="w-full px-5 py-10 sm:px-8 sm:py-12">
+            {merchant && !parsedAmount.ok && <p className="text-sm font-medium text-amber-800">{parsedAmount.message}</p>}
+            {merchant && amountOk && loading && <TileSkeleton />}
+            {merchant && amountOk && !loading && rec && tiles && (
+              <div key={merchant.id}>
+                {amountAssumed && <p className="mb-3 text-base font-medium text-stone-800">No amount typed, so this uses £100.</p>}
+                <p className="mb-5 max-w-prose text-pretty text-lg leading-relaxed text-stone-900">{rec.why}</p>
+                {resultNotes(tiles).map((note) => (
+                  <p key={note} className="mb-4 max-w-prose rounded-2xl bg-amber-50 px-4 py-3 text-base font-medium leading-relaxed text-amber-900 ring-1 ring-amber-200">
+                    {note}
+                  </p>
+                ))}
+                <ComparisonTiles
+                  tiles={tiles}
+                  programs={data.programs}
+                  balances={points.balances}
+                  loggedIn={Boolean(account.email)}
+                  onAddCards={goToCards}
+                  signInHref={`/login?mode=login&next=${encodeURIComponent(returnPath())}`}
+                  createHref={`/login?mode=signup&next=${encodeURIComponent(returnPath())}`}
+                  onSavePointValue={(programId, pence) => pointValues.setValue(programId, pence)}
+                  onResetPointValue={(programId) => pointValues.setValue(programId, null)}
+                />
+                <p className="mt-8 max-w-prose text-pretty text-sm leading-relaxed text-stone-600">
+                  For information only. Not financial advice. Check the card issuer&apos;s terms before relying on a reward rate.
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+    </>
   );
 }

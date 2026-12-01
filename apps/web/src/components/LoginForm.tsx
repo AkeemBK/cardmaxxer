@@ -1,21 +1,33 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { logIn, safeNext, signUp } from "@/lib/account";
+import { logIn, safeNext, signUp, useAccount } from "@/lib/account";
 
 const fieldClass =
   "mt-2 w-full rounded-2xl border border-line bg-stone-50 px-4 py-3.5 text-base outline-none placeholder:text-stone-500 focus:border-stone-800 focus:bg-white focus:ring-4 focus:ring-stone-100";
 
+function errorField(message: string, email: string): "email" | "password" | "confirm" | "form" {
+  if (/valid email|already signed up/i.test(message)) return "email";
+  if (/at least 8 characters/i.test(message)) return "password";
+  if (/do not match/i.test(message)) return "confirm";
+  if (/email and password/i.test(message)) return email.trim() ? "password" : "email";
+  if (/does not match an account|could not check the password/i.test(message)) return "password";
+  return "form";
+}
+
 export default function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
+  const account = useAccount();
   const [mode, setMode] = useState<"signup" | "login">(params.get("mode") === "login" ? "login" : "signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const where = error ? errorField(error, email) : null;
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -31,9 +43,33 @@ export default function LoginForm() {
     router.push(safeNext(params.get("next")));
   }
 
+  if (!account.ready) {
+    return (
+      <div className="h-80 animate-pulse rounded-3xl bg-white motion-reduce:animate-none" role="status" aria-live="polite">
+        <p className="sr-only">Loading your account</p>
+      </div>
+    );
+  }
+
+  if (account.email) {
+    return (
+      <section className="rounded-2xl bg-white p-5 shadow-[0_16px_40px_rgba(21,36,51,0.16)] sm:p-6" aria-labelledby="login-title">
+        <h1 id="login-title" className="font-serif text-3xl font-semibold leading-tight text-stone-900">
+          You&apos;re signed in
+        </h1>
+        <p className="mt-4 text-base leading-relaxed text-stone-600">
+          This account is already on this phone or computer. Your cards are in your wallet.
+        </p>
+        <Link href="/wallet" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-clay px-5 text-sm font-medium text-white hover:bg-clay-deep">
+          Go to your cards
+        </Link>
+      </section>
+    );
+  }
+
   return (
-    <section className="rounded-3xl bg-white p-5 shadow-[0_16px_40px_rgba(21,36,51,0.16)] ring-1 ring-stone-200 sm:p-6" aria-labelledby="login-title">
-      <h1 id="login-title" className="text-3xl font-semibold tracking-tight text-stone-900">
+    <section className="rounded-2xl bg-white p-5 shadow-[0_16px_40px_rgba(21,36,51,0.16)] sm:p-6" aria-labelledby="login-title">
+      <h1 id="login-title" className="font-serif text-3xl font-semibold leading-tight text-stone-900">
         Sign up or log in
       </h1>
       <div className="mt-4 h-1 w-12 rounded-full bg-clay" aria-hidden />
@@ -56,7 +92,7 @@ export default function LoginForm() {
               setMode(value);
               setError("");
             }}
-            className={`rounded-xl py-3 text-sm font-medium ${mode === value ? "bg-clay text-white shadow-sm" : "text-stone-600"}`}
+            className={`min-h-11 rounded-xl py-3 text-sm font-medium ${mode === value ? "bg-clay text-white shadow-sm" : "bg-white text-stone-800 ring-1 ring-stone-300"}`}
           >
             {label}
           </button>
@@ -73,9 +109,16 @@ export default function LoginForm() {
           autoComplete="email"
           inputMode="email"
           value={email}
+          aria-invalid={where === "email"}
+          aria-describedby={where === "email" ? "email-error" : undefined}
           onChange={(event) => setEmail(event.target.value)}
           className={fieldClass}
         />
+        {where === "email" && (
+          <p id="email-error" role="alert" className="mt-2 text-sm text-amber-800">
+            {error}
+          </p>
+        )}
 
         <label htmlFor="password" className="mt-4 block text-sm font-medium text-stone-700">
           Password
@@ -85,10 +128,17 @@ export default function LoginForm() {
           type="password"
           autoComplete={mode === "signup" ? "new-password" : "current-password"}
           value={password}
+          aria-invalid={where === "password"}
+          aria-describedby={where === "password" ? "password-error" : undefined}
           onChange={(event) => setPassword(event.target.value)}
           className={fieldClass}
         />
-        {mode === "signup" && <p className="mt-1 text-xs text-stone-500">At least 8 characters.</p>}
+        {mode === "signup" && <p className="mt-1 text-sm text-stone-600">At least 8 characters.</p>}
+        {where === "password" && (
+          <p id="password-error" role="alert" className="mt-2 text-sm text-amber-800">
+            {error}
+          </p>
+        )}
 
         {mode === "signup" && (
           <>
@@ -101,12 +151,19 @@ export default function LoginForm() {
               autoComplete="new-password"
               value={confirm}
               onChange={(event) => setConfirm(event.target.value)}
+              aria-invalid={where === "confirm"}
+              aria-describedby={where === "confirm" ? "confirm-error" : undefined}
               className={fieldClass}
             />
+            {where === "confirm" && (
+              <p id="confirm-error" role="alert" className="mt-2 text-sm text-amber-800">
+                {error}
+              </p>
+            )}
           </>
         )}
 
-        {error && (
+        {where === "form" && (
           <p role="alert" className="mt-4 text-sm text-amber-800">
             {error}
           </p>
@@ -122,7 +179,7 @@ export default function LoginForm() {
       </form>
 
       <p className="mt-5 text-sm leading-relaxed text-stone-600">
-        This account stays on this device. We do not send your email or password anywhere. It works on this phone or computer only.
+        This account stays on this phone or computer. We do not send your email or password anywhere. It will not follow you to another device.
       </p>
     </section>
   );

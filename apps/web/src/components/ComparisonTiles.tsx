@@ -9,11 +9,11 @@ import { PointsHeld } from "@/components/PointsHeld";
 
 const BADGE_LABEL: Record<TileBadge, string> = {
   overall: "Best overall",
-  free: "Best free",
+  free: "Best with no fee",
   wallet: "Best card from your wallet",
 };
 
-const SHELL = "flex h-full w-full flex-col rounded-3xl bg-white p-5";
+const SHELL = "flex h-full w-full flex-col rounded-2xl bg-white p-5";
 
 export function SearchPrompt() {
   return (
@@ -97,7 +97,7 @@ export default function ComparisonTiles({
         className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 md:mx-0 md:grid md:grid-cols-3 md:items-stretch md:gap-4 md:overflow-visible md:px-0 md:pb-0"
       >
         {tiles.map((tile) => (
-          <div key={tile.slot} className="flex w-[82%] shrink-0 snap-start md:h-full md:w-auto">
+          <div key={tile.slot} className="tile-in flex w-[82%] shrink-0 snap-start md:h-full md:w-auto">
             {tile.kind === "card" ? (
               <CardTile
                 tile={tile}
@@ -125,12 +125,14 @@ export default function ComparisonTiles({
             aria-label={tileLabel(tile)}
             aria-current={page === i}
             onClick={() => go(i)}
-            className={`h-2 rounded-full ${page === i ? "w-6 bg-stone-800" : "w-2 bg-stone-300"}`}
-          />
+            className="inline-flex size-11 items-center justify-center"
+          >
+            <span className={`block h-2 rounded-full ${page === i ? "w-6 bg-stone-800" : "w-2 bg-stone-300"}`} />
+          </button>
         ))}
       </div>
       <p className="mt-2 text-center text-xs text-stone-500 md:hidden">Swipe to see the other cards</p>
-      <p className="mx-auto mt-5 max-w-2xl text-center text-xs leading-relaxed text-stone-500">
+      <p className="mx-auto mt-5 max-w-2xl text-center text-sm leading-relaxed text-stone-600">
         The pounds are what you get back on this purchase: cashback, the value of points, and any bonus, minus foreign fees. A yearly or monthly card fee is shown on the card and is not taken off. Perks such as insurance are listed in the maths, not turned into pounds.
       </p>
     </section>
@@ -140,7 +142,7 @@ export default function ComparisonTiles({
 function tileLabel(tile: ComparisonTile): string {
   if (tile.kind === "card") return tile.badges.map((b) => BADGE_LABEL[b]).join(", ");
   if (tile.slot === "overall") return "Best overall";
-  if (tile.slot === "free") return "Best free";
+  if (tile.slot === "free") return "Best with no fee";
   return "Best card from your wallet";
 }
 
@@ -167,16 +169,25 @@ function CardTile({
   const r = tile.result;
   const winner = tile.badges.includes("overall");
   const showGainHere = tile.slot === "wallet";
+  const sameAsOverall =
+    tile.slot !== "overall" &&
+    tiles.some((other) => other.kind === "card" && other.slot === "overall" && other.result.card.id === r.card.id);
+  const warnings = r.labels.filter((label) => label.kind === "warning" || /best guess/i.test(label.text));
 
   return (
-    <article className={`${SHELL} ${winner ? "shadow-[0_16px_40px_rgba(21,36,51,0.08)] ring-1 ring-stone-900/15" : "shadow-[0_1px_2px_rgba(21,36,51,0.04)] ring-1 ring-stone-200"}`}>
+    <article className={`${SHELL} ${winner ? "ring-2 ring-clay" : "ring-1 ring-stone-200"}`}>
       <div className="flex flex-wrap gap-1.5">
         {tile.badges.map((b) => (
-          <span key={b} className="inline-flex rounded-full bg-stone-100 px-2.5 py-1 text-[11px] font-medium tracking-wide text-stone-700">
+          <span
+            key={b}
+            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${b === "overall" ? "bg-clay text-white" : "bg-stone-100 text-stone-700"}`}
+          >
             {BADGE_LABEL[b]}
           </span>
         ))}
       </div>
+      {tile.slot === "free" && <p className="mt-2 text-sm text-stone-600">No yearly or monthly fee.</p>}
+      {sameAsOverall && <p className="mt-2 text-sm font-medium text-stone-800">This is the same card as Best overall.</p>}
 
       <div className="mt-4">
         <CardArt card={r.card} size="lg" />
@@ -187,12 +198,12 @@ function CardTile({
         {shortIssuer(r.card.issuer)}
         {r.card.network && r.card.network !== r.card.issuer ? ` · ${r.card.network}` : ""}
       </p>
-      <p className="mt-1 text-xs leading-relaxed text-stone-500">{feeLine(r.card)}</p>
+      <p className={`mt-2 text-sm leading-relaxed ${hasFee(r.card) ? "font-medium text-stone-900" : "text-stone-600"}`}>{feeLine(r.card)}</p>
       <PointsHeld card={r.card} programs={programs} balances={balances} />
       {tile.inWallet && tile.slot !== "wallet" && <p className="mt-2 text-sm font-medium text-stone-800">In your wallet</p>}
       {tile.slot === "wallet" && r.netAmount === 0 && <p className="mt-2 text-sm text-stone-700">None of your cards earn rewards here.</p>}
 
-      <ReturnFigure r={r} />
+      <ReturnFigure r={r} lead={winner} />
       <PointValueControl
         value={r.pointValue}
         loggedIn={loggedIn}
@@ -201,15 +212,12 @@ function CardTile({
         onReset={onResetPointValue}
       />
 
-      {r.unknowns.length > 0 && <p className="mt-2 text-xs text-amber-800">Part of this is unconfirmed.</p>}
-      {/* Warnings stay visible on the tile, not only inside "Show the maths". */}
-      {r.labels
-        .filter((l) => l.kind === "warning" || /best guess/i.test(l.text))
-        .map((l) => (
-          <p key={l.text} className="mt-2 text-xs text-amber-800">
-            {l.text}
-          </p>
-        ))}
+      {r.unknowns.length > 0 && <p className="mt-3 text-sm font-medium text-amber-900">Part of this is unconfirmed.</p>}
+      {warnings.map((label) => (
+        <p key={label.text} className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm font-medium leading-relaxed text-amber-900 ring-1 ring-amber-200">
+          {plainWarning(label.text)}
+        </p>
+      ))}
 
       <ul className="mt-4 space-y-2 rounded-2xl bg-stone-50 px-3 py-3 text-sm">
         {r.parts.length === 0 && <li className="text-stone-500">No breakdown for this shop.</li>}
@@ -238,7 +246,7 @@ function CardTile({
             ) : (
               <span>{r.sources[0].title} (link missing)</span>
             )}{" "}
-            · checked {formatChecked(r.sources[0].last_checked)}
+            <span className="whitespace-nowrap">· checked {formatChecked(r.sources[0].last_checked)}</span>
           </>
         ) : (
           <span className="text-amber-800">Source: missing</span>
@@ -251,12 +259,12 @@ function CardTile({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="mt-auto self-start pt-4 text-sm font-medium text-stone-900 underline decoration-stone-300 underline-offset-4"
+        className="mt-auto inline-flex min-h-11 items-center self-start text-sm font-medium text-stone-900 underline decoration-stone-300 underline-offset-4"
       >
         {open ? "Hide the maths" : "Show the maths"}
       </button>
 
-      {open && <FullMaths r={r} />}
+      {open && <FullMaths r={r} shownWarnings={warnings.map((label) => label.text)} />}
     </article>
   );
 }
@@ -276,6 +284,7 @@ function PointValueControl({
 }) {
   const [text, setText] = useState(value ? value.pence.toFixed(2) : "");
   const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     setText(value ? value.pence.toFixed(2) : "");
@@ -296,7 +305,7 @@ function PointValueControl({
           Your value, in pence
           <input disabled value={current.pence.toFixed(2)} className="mt-1 w-full rounded-xl border border-stone-200 bg-stone-100 px-3 py-2 text-sm text-stone-500" />
         </label>
-        <p className="mt-2 text-sm text-stone-600">Sign in to set your own value. It changes the ranking for you only.</p>
+        <p className="mt-2 text-sm leading-relaxed text-stone-600">Sign in to set your own value. It changes the ranking for you only.</p>
         <Link href={signInHref} className="mt-2 inline-flex text-sm font-medium text-clay-ink underline decoration-clay/40 underline-offset-4">
           Sign in
         </Link>
@@ -313,6 +322,7 @@ function PointValueControl({
     }
     setError("");
     onSave(current.programId, Math.round(n * 100) / 100);
+    setSaved(true);
   }
 
   return (
@@ -327,6 +337,7 @@ function PointValueControl({
         1 {current.name} = {shown}
         {current.source === "yours" && <span className="ml-2 font-medium">Your value</span>}
       </p>
+      <p className="mt-1 text-sm leading-relaxed text-stone-600">This changes the ranking for you only.</p>
       <label className="mt-2 block text-xs font-medium text-stone-600">
         Your value, in pence
         <input
@@ -334,14 +345,20 @@ function PointValueControl({
           value={text}
           onChange={(event) => {
             setError("");
+            setSaved(false);
             setText(event.target.value);
           }}
           className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm outline-none focus:border-stone-800"
         />
       </label>
-      {error && <p className="mt-2 text-xs text-red-700">{error}</p>}
-      <div className="mt-2 flex flex-wrap gap-3">
-        <button type="submit" className="text-sm font-medium text-clay-ink underline decoration-clay/40 underline-offset-4">
+      {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
+      {saved && !error && (
+        <p role="status" className="mt-2 text-sm font-medium text-stone-800">
+          Saved. This ranking now uses your value.
+        </p>
+      )}
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <button type="submit" className="inline-flex min-h-11 items-center rounded-xl bg-clay px-4 text-sm font-medium text-white hover:bg-clay-deep">
           Save
         </button>
         {current.source === "yours" && (
@@ -354,34 +371,37 @@ function PointValueControl({
   );
 }
 
-function ReturnFigure({ r }: { r: CardResult }) {
+function ReturnFigure({ r, lead }: { r: CardResult; lead: boolean }) {
+  const figure = lead ? "font-serif text-5xl leading-none" : "font-serif text-4xl leading-none";
   if (r.netAmount !== null && r.netPercent !== null) {
     const loss = r.netAmount < 0;
     return (
-      <div className="mt-4">
-        <p className={`text-4xl font-semibold tracking-tight tabular-nums ${loss ? "text-red-700" : "text-stone-900"}`}>{fmtPounds(r.netAmount)}</p>
-        <p className="mt-1 text-sm text-stone-500">{fmtPercent(r.netPercent)} of this purchase</p>
+      <div className="mt-5">
+        <p className={`${figure} font-semibold tabular-nums ${loss ? "text-red-700" : "text-stone-900"}`}>{fmtPounds(r.netAmount)}</p>
+        <p className="mt-2 text-sm text-stone-600">{fmtPercent(r.netPercent)} of this purchase</p>
       </div>
     );
   }
   if (r.points) {
     return (
-      <div className="mt-4">
-        <p className="text-4xl font-semibold tracking-tight tabular-nums text-stone-900">{r.points.amount.toLocaleString("en-GB")}</p>
-        <p className="mt-1 text-sm text-stone-500">{r.points.name}</p>
+      <div className="mt-5">
+        <p className={`${figure} font-semibold tabular-nums text-stone-900`}>{r.points.amount.toLocaleString("en-GB")}</p>
+        <p className="mt-2 text-sm text-stone-600">{r.points.name}</p>
         <p className="mt-1 text-xs text-amber-800">Pound value unknown, so this is not ranked against cards with a £ return.</p>
       </div>
     );
   }
   return (
     <div className="mt-4">
-      <p className="text-4xl font-semibold text-stone-500">Unknown</p>
+      <p className={`${figure} font-semibold text-stone-500`}>Unknown</p>
       <p className="mt-1 text-sm text-stone-500">We can&apos;t price this card for this shop.</p>
     </div>
   );
 }
 
-function FullMaths({ r }: { r: CardResult }) {
+function FullMaths({ r, shownWarnings }: { r: CardResult; shownWarnings: string[] }) {
+  const extraLabels = r.labels.filter((label) => !shownWarnings.includes(label.text));
+  const extraSources = r.sources.slice(1);
   return (
     <div className="mt-3 border-t border-stone-100 pt-3">
       <ul className="space-y-1 text-sm leading-relaxed text-stone-700">
@@ -396,16 +416,16 @@ function FullMaths({ r }: { r: CardResult }) {
           ))}
         </ul>
       )}
-      {r.labels.length > 0 && (
+      {extraLabels.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {r.labels.map((l) => (
+          {extraLabels.map((l) => (
             <Chip key={l.text} label={l} />
           ))}
         </div>
       )}
+      {extraSources.length > 0 && (
       <div className="mt-3 space-y-1 text-xs leading-relaxed text-stone-500">
-        {r.sources.length === 0 && <p className="text-amber-800">Source: missing</p>}
-        {r.sources.map((s) => (
+        {extraSources.map((s) => (
           <p key={`${s.url}-${s.title}`}>
             Source:{" "}
             {s.url ? (
@@ -415,10 +435,11 @@ function FullMaths({ r }: { r: CardResult }) {
             ) : (
               <span>{s.title} (link missing)</span>
             )}{" "}
-            · checked {formatChecked(s.last_checked)}
+            <span className="whitespace-nowrap">· checked {formatChecked(s.last_checked)}</span>
           </p>
         ))}
       </div>
+      )}
     </div>
   );
 }
@@ -436,7 +457,7 @@ function EmptyTile({
   signInHref: string;
   createHref: string;
 }) {
-  const title = tile.slot === "overall" ? "Best overall" : tile.slot === "free" ? "Best free" : "Best card from your wallet";
+  const title = tile.slot === "overall" ? "Best overall" : tile.slot === "free" ? "Best with no fee" : "Best card from your wallet";
   let body = "Nothing to show for this shop yet.";
   if (tile.slot === "overall" && tile.reason === "none") body = "No card has a confirmed pound return for this shop.";
   if (tile.slot === "free" && tile.reason === "none") body = "No free card has a confirmed pound return. Free means no annual fee and no monthly fee.";
@@ -444,7 +465,7 @@ function EmptyTile({
 
   if (tile.reason === "no_wallet" && !loggedIn) {
     return (
-      <article className={`${SHELL} min-h-72 shadow-[0_1px_2px_rgba(21,36,51,0.04)] ring-1 ring-stone-200`}>
+      <article className={`${SHELL} min-h-72 ring-1 ring-stone-200`}>
         <Badge>{title}</Badge>
         <p className="mt-6 text-sm leading-relaxed text-stone-600">Log into your account to see this option.</p>
         <div className="mt-auto flex flex-wrap gap-2 pt-6">
@@ -461,7 +482,7 @@ function EmptyTile({
 
   if (tile.reason === "no_wallet") {
     return (
-      <article className={`${SHELL} min-h-72 shadow-[0_1px_2px_rgba(21,36,51,0.04)] ring-1 ring-stone-200`}>
+      <article className={`${SHELL} min-h-72 ring-1 ring-stone-200`}>
         <Badge>{title}</Badge>
         <p className="mt-6 text-sm leading-relaxed text-stone-600">Your wallet is empty. Add the cards you own and we will pick the best one for this shop.</p>
         <button type="button" onClick={onAddCards} className="mt-auto self-start rounded-xl bg-clay px-4 py-2.5 text-sm font-medium text-white hover:bg-clay-deep">
@@ -472,7 +493,7 @@ function EmptyTile({
   }
 
   return (
-    <article className={`${SHELL} min-h-72 shadow-[0_1px_2px_rgba(21,36,51,0.04)] ring-1 ring-stone-200`}>
+    <article className={`${SHELL} min-h-72 ring-1 ring-stone-200`}>
       <Badge>{title}</Badge>
       <p className="mt-6 text-sm leading-relaxed text-stone-600">{body}</p>
     </article>
@@ -495,6 +516,18 @@ function gainCopy(gain: number | null, wallet: CardResult | null, overall: CardR
   if (gain === null) return "We can't show a pound difference yet, because a number is missing.";
   if (gain === 0) return "£0.00 to gain by switching. This is already the best return.";
   return `You'd gain ${fmtPounds(gain)} on this purchase with the best overall card.`;
+}
+
+function plainWarning(text: string): string {
+  if (/needs review/i.test(text)) return "We have not finished checking one source for this card.";
+  if (/conflicting/i.test(text)) return "Two sources for this card disagree.";
+  if (/expired/i.test(text)) return "A source for this card is out of date.";
+  if (/best guess/i.test(text)) return "The shop category is our best guess, and has not been checked yet.";
+  return text;
+}
+
+function hasFee(card: Card): boolean {
+  return (typeof card.annual_fee === "number" && card.annual_fee > 0) || (typeof card.monthly_fee === "number" && card.monthly_fee > 0);
 }
 
 function feeLine(card: Card): string {

@@ -3,7 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { analyticsReadyOnThisSite, capturePageview, startAnalytics, stopAnalytics } from "@/lib/analytics";
-import { setConsent, useConsent } from "@/lib/consent";
+import { forgetConsent, setConsent, useConsent } from "@/lib/consent";
 
 function subscribe() {
   return () => {};
@@ -28,7 +28,7 @@ export default function ConsentBanner() {
   if (!onBrowser || !analyticsReadyOnThisSite() || consent !== "unknown") return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 p-4">
+    <div className="consent-in fixed inset-x-0 bottom-0 z-40 p-4">
       <section
         aria-labelledby="count-title"
         className="mx-auto flex max-w-3xl flex-col gap-4 rounded-3xl bg-white p-5 shadow-[0_16px_40px_rgba(21,36,51,0.16)] ring-1 ring-stone-200 sm:flex-row sm:items-end sm:justify-between"
@@ -68,4 +68,19 @@ export default function ConsentBanner() {
 export function declineCounting() {
   setConsent("no");
   stopAnalytics();
+}
+
+export function ChangeCounting() {
+  const consent = useConsent();
+  const onBrowser = useSyncExternalStore(subscribe, () => true, () => false);
+  if (!onBrowser || !analyticsReadyOnThisSite() || consent === "unknown") return null;
+  return (
+    <button
+      type="button"
+      onClick={() => forgetConsent()}
+      className="mt-6 inline-flex min-h-11 items-center text-sm font-medium text-stone-700 underline decoration-stone-300 underline-offset-4"
+    >
+      Change visit counting
+    </button>
+  );
 }

@@ -169,6 +169,86 @@ function ownPence(programId: string, overrides?: Record<string, number>) {
   return rounded;
 }
 
+/** The pence-per-point figure a search would use for this card. One lookup, so a wallet balance cannot disagree. */
+function pointRate(program: Program, cardId: string, overrides?: Record<string, number>) {
+  const yours = ownPence(program.id, overrides);
+  const conv = program.conversions.find(
+    (c) => c.to_program_id === "cashback_gbp" && c.pence_per_unit !== null && (c.card_ids === null || c.card_ids.includes(cardId)),
+  );
+  const pence = yours ?? conv?.pence_per_unit ?? null;
+  if (pence === null) return { pence: null, source: null as "default" | "yours" | null, how: "" };
+  const source = yours === null ? "default" as const : "yours" as const;
+  const how = source === "yours" ? " (your value)" : conv?.type === "cardmaxxer_valuation" ? " (Cardmaxxer valuation)" : conv?.type ? `, as ${conv.type.replace(/_/g, " ")}` : "";
+  return { pence, source, how };
+}
+
+/** What a saved points balance is worth. null when the card does not earn points. A missing rate stays unknown. */
+export type BalanceWorth = {
+  name: string;
+  pence: number | null;
+  pounds: number | null;
+  source: "default" | "yours" | null;
+  /** The same phrase a search prints, such as " (Cardmaxxer valuation)". */
+  how: string;
+};
+
+export function balanceWorth(card: Card, programs: Program[], balance: number, overrides?: Record<string, number>): BalanceWorth | null {
+  const program = programs.find((item) => item.id === card.reward_program_id);
+  if (!program || program.type !== "points") return null;
+  if (!Number.isFinite(balance) || balance < 0) return null;
+  const name = program.currency ?? program.name ?? "points";
+  const rate = pointRate(program, card.id, overrides);
+  if (rate.pence === null || rate.source === null) return { name, pence: null, pounds: null, source: null, how: "" };
+  return { name, pence: rate.pence, pounds: Math.round(balance * rate.pence) / 100, source: rate.source, how: rate.how };
+}
+
+export type WalletPointsLine = {
+  programId: string;
+  name: string;
+  balance: number;
+  pounds: number | null;
+  /** unknown: no £ rate. varies: the cards in the wallet do not share one rate. */
+  reason: "unknown" | "varies" | null;
+};
+
+export type WalletPointsTotal = {
+  /** Sum of the balances that have one known £ value. null when none do. */
+  pounds: number | null;
+  lines: WalletPointsLine[];
+};
+
+/** Pound value of the points balances on these cards. A shared balance is counted once. A missing or conflicting rate is left out. */
+export function walletPointsValue(cards: Card[], programs: Program[], balances: Record<string, number>, overrides?: Record<string, number>): WalletPointsTotal {
+  const groups = new Map<string, Card[]>();
+  for (const card of cards) {
+    const program = programs.find((item) => item.id === card.reward_program_id);
+    if (!program || program.type !== "points") continue;
+    const list = groups.get(program.id);
+    if (list) list.push(card);
+    else groups.set(program.id, [card]);
+  }
+  const lines: WalletPointsLine[] = [];
+  for (const [programId, group] of groups) {
+    const balance = balances[programId];
+    if (typeof balance !== "number" || !Number.isFinite(balance) || balance < 0) continue;
+    const program = programs.find((item) => item.id === programId);
+    const name = program?.currency ?? program?.name ?? "points";
+    const figures = group.map((card) => balanceWorth(card, programs, balance, overrides)?.pounds ?? null);
+    const known = [...new Set(figures.filter((figure): figure is number => figure !== null))];
+    if (known.length === 1 && figures.every((figure) => figure === known[0])) {
+      lines.push({ programId, name, balance, pounds: known[0], reason: null });
+    } else if (known.length === 0) {
+      lines.push({ programId, name, balance, pounds: null, reason: "unknown" });
+    } else {
+      lines.push({ programId, name, balance, pounds: null, reason: "varies" });
+    }
+  }
+  lines.sort((a, b) => a.name.localeCompare(b.name, "en-GB"));
+  const valued = lines.filter((line) => line.pounds !== null);
+  const pounds = valued.length === 0 ? null : Math.round(valued.reduce((sum, line) => sum + (line.pounds ?? 0), 0) * 100) / 100;
+  return { pounds, lines };
+}
+
 export function valueRule(rule: Rule, card: Card, programs: Program[], overrides?: Record<string, number>): RuleValue {
   const program = programs.find((x) => x.id === rule.program_id);
   if (rule.rate === null) return { percent: null, text: "rate unknown", unknownReason: `${rule.name ?? rule.id}: rate unknown` };
@@ -185,19 +265,13 @@ export function valueRule(rule: Rule, card: Card, programs: Program[], overrides
     if (!program) {
       return { percent: null, text: `${earn}`, unknownReason: `We don't have "${rule.program_id}" in our points list, so its value is unknown`, points: { perPound: rule.rate, name } };
     }
-    const yours = ownPence(program.id, overrides);
-    const conv = program.conversions.find(
-      (c) => c.to_program_id === "cashback_gbp" && c.pence_per_unit !== null && (c.card_ids === null || c.card_ids.includes(card.id)),
-    );
-    const pence = yours ?? conv?.pence_per_unit ?? null;
-    if (pence === null) {
+    const rate = pointRate(program, card.id, overrides);
+    if (rate.pence === null || rate.source === null) {
       return { percent: null, text: `${earn}`, unknownReason: `We don't have a £ value for ${name}`, points: { perPound: rule.rate, name } };
     }
-    const source = yours === null ? "default" : "yours";
-    const pct = rule.rate * pence;
-    const how = source === "yours" ? " (your value)" : conv?.type === "cardmaxxer_valuation" ? " (Cardmaxxer valuation)" : conv?.type ? `, as ${conv.type.replace(/_/g, " ")}` : "";
-    const pointValue: PointValueUsed = { programId: program.id, name, pence, source };
-    return { percent: pct, text: `${earn} × ${fmtNumber(pence)}p each${how} = ${fmtPercent(pct)}`, points: { perPound: rule.rate, name }, pointValue };
+    const pct = rule.rate * rate.pence;
+    const pointValue: PointValueUsed = { programId: program.id, name, pence: rate.pence, source: rate.source };
+    return { percent: pct, text: `${earn} × ${fmtNumber(rate.pence)}p each${rate.how} = ${fmtPercent(pct)}`, points: { perPound: rule.rate, name }, pointValue };
   }
 
   return { percent: null, text: "not a per-£ rate", unknownReason: `${rule.name ?? rule.id}: not a per-£ rate` };
