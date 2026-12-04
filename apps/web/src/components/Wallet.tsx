@@ -141,6 +141,7 @@ function PointsFigure({
   balance,
   cardId,
   programId,
+  sharedWith,
   editingValue,
   editingBalance,
   onEditValue,
@@ -153,6 +154,7 @@ function PointsFigure({
   balance: number;
   cardId: string;
   programId: string;
+  sharedWith: string[];
   editingValue: boolean;
   editingBalance: boolean;
   onEditValue: () => void;
@@ -190,6 +192,9 @@ function PointsFigure({
           )}
         </div>
       </div>
+      {sharedWith.length > 0 && (
+        <p className="mt-3 text-sm leading-relaxed text-stone-600">The same number is used by {joinNames(sharedWith)}.</p>
+      )}
       {editingValue ? (
         <PointValueField
           cardId={cardId}
@@ -635,6 +640,7 @@ export default function Wallet({
                           balance={saved}
                           cardId={card.id}
                           programId={program.id}
+                          sharedWith={sharedWith}
                           editingValue={valueCardId === card.id}
                           editingBalance={balanceCardId === card.id}
                           onEditValue={() => {
@@ -714,7 +720,7 @@ export default function Wallet({
                           cardId={card.id}
                           program={program}
                           value={balances[program.id]}
-                          sharedWith={sharedWith}
+                          sharedWith={showingBalance ? [] : sharedWith}
                           hidden={hiddenIds.includes(card.id)}
                           editing={balanceCardId === card.id}
                           hideButton={showingBalance}
