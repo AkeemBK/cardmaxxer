@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import type { BalanceWorth, Card, Program, Rule, Source, WalletPointsTotal } from "@engine";
+import type { BalanceWorth, Card, Merchant, Program, Rule, Source, WalletPointsTotal } from "@engine";
 import { balanceWorth, fmtPercent, fmtPounds, walletPointsValue } from "@engine";
+import CardPromos from "@/components/CardPromos";
 import { CardArt, formatChecked } from "@/components/card-art";
+import type { PersonalPromo, PromoInput, PromoIssue } from "@/lib/access-rules";
 
 type Props = {
   cards: Card[];
@@ -16,6 +18,11 @@ type Props = {
   onSaveBalance: (programId: string, value: number | null) => void;
   onSavePointValue: (programId: string, pence: number) => void;
   onResetPointValue: (programId: string) => void;
+  merchants: Merchant[];
+  promos: PersonalPromo[];
+  today: string | null;
+  onSavePromo: (input: PromoInput, editingId?: string | null) => PromoIssue | null;
+  onRemovePromo: (id: string) => PromoIssue | null;
   editing: boolean;
   onEditingChange: (open: boolean) => void;
 };
@@ -469,6 +476,11 @@ export default function Wallet({
   onSaveBalance,
   onSavePointValue,
   onResetPointValue,
+  merchants,
+  promos,
+  today,
+  onSavePromo,
+  onRemovePromo,
   editing,
   onEditingChange,
 }: Props) {
@@ -537,7 +549,7 @@ export default function Wallet({
         )}
       </div>
       <p className="mt-3 max-w-xl text-pretty text-base leading-relaxed text-stone-600">
-        A saved balance stays on this device. The pounds use the same point value as a search, and they do not change which card wins.
+        A saved balance stays on this device. The pounds use the same point value as a search, and they do not change which card wins. A personalised offer is a reminder only, saved on this device.
       </p>
 
       {removed && (
@@ -689,6 +701,14 @@ export default function Wallet({
                         </ul>
                       )}
                       {hidden && !pointsCard && <p className="mt-3 text-sm text-stone-600">Out of search on this computer.</p>}
+                      <CardPromos
+                        cardId={card.id}
+                        merchants={merchants}
+                        promos={promos.filter((promo) => promo.cardId === card.id)}
+                        today={today}
+                        onSave={onSavePromo}
+                        onRemove={onRemovePromo}
+                      />
                       {pointsCard && program && (
                         <BalanceField
                           cardId={card.id}

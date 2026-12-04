@@ -6,7 +6,7 @@ import { loadData } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Your wallet · Cardmaxxer",
-  description: "The cards you own, and the points balances you enter. Saved on this device.",
+  description: "The cards you own, the points balances you enter, and personalised offers you add. Saved on this device.",
 };
 
 export default function Page() {
@@ -17,7 +17,7 @@ export default function Page() {
       <div className="mx-auto w-full max-w-3xl px-3 pt-2 pb-6 sm:px-4 sm:pt-4">
         <div className="sheet-in overflow-hidden rounded-2xl bg-white text-stone-900 shadow-[0_16px_40px_rgba(0,0,0,0.28)]">
           <div className="px-5 py-8 sm:px-8">
-            <WalletPage cards={data.cards} programs={data.programs} />
+            <WalletPage cards={data.cards} programs={data.programs} merchants={data.merchants} />
           </div>
         </div>
       </div>

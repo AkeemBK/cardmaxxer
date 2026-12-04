@@ -2,21 +2,27 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import type { Card, Program } from "@engine";
+import type { Card, Merchant, Program } from "@engine";
 import { useAccount } from "@/lib/account";
 import { mergeCards, useCardEdits } from "@/lib/card-edits";
 import { usePointValues } from "@/lib/point-values";
 import { usePoints } from "@/lib/points";
+import { usePromos } from "@/lib/promos";
 import { capturePointsSaved, captureWalletAdd } from "@/lib/analytics";
 import { useWallet } from "@/lib/wallet";
 import Wallet from "@/components/Wallet";
 
-export default function WalletPage({ cards, programs }: { cards: Card[]; programs: Program[] }) {
+export default function WalletPage({ cards, programs, merchants }: { cards: Card[]; programs: Program[]; merchants: Merchant[] }) {
   const account = useAccount();
   const edits = useCardEdits();
   const cardsOnDevice = useMemo(() => mergeCards(cards, edits.drafts), [cards, edits.drafts]);
   const validIds = useMemo(() => new Set(cardsOnDevice.map((card) => card.id)), [cardsOnDevice]);
+  const catalogue = useMemo(
+    () => ({ merchantIds: new Set(merchants.map((merchant) => merchant.id)), cardIds: validIds }),
+    [merchants, validIds],
+  );
   const wallet = useWallet(validIds, account.email);
+  const promos = usePromos(account.email, catalogue);
   const points = usePoints(account.email);
   const pointValues = usePointValues(account.email);
   const outOfSearch = useMemo(
@@ -24,7 +30,7 @@ export default function WalletPage({ cards, programs }: { cards: Card[]; program
     [edits.disabled, edits.archived],
   );
   const [editing, setEditing] = useState(false);
-  const ready = account.ready && wallet.ready && points.ready && edits.ready && pointValues.ready;
+  const ready = account.ready && wallet.ready && points.ready && edits.ready && pointValues.ready && promos.ready;
 
   if (!ready) {
     return (
@@ -68,6 +74,11 @@ export default function WalletPage({ cards, programs }: { cards: Card[]; program
       }}
       onSavePointValue={(programId, pence) => pointValues.setValue(programId, pence)}
       onResetPointValue={(programId) => pointValues.setValue(programId, null)}
+      merchants={merchants}
+      promos={promos.promos}
+      today={promos.today}
+      onSavePromo={promos.save}
+      onRemovePromo={promos.remove}
       editing={editing}
       onEditingChange={setEditing}
     />

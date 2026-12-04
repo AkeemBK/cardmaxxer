@@ -1,6 +1,8 @@
 # STATUS.md: Cardmaxxer
 
-Last updated: 2026-12-01
+Last updated: 2026-12-04
+
+**Standing reminder:** Sign up to Supabase when you are ready. Wallets, points, and personalised offers stay on each device until then. Say when the account exists. Do not connect Supabase before that. Mention this reminder when the work touches accounts, the wallet, or offers.
 
 ## Snapshot
 
@@ -14,12 +16,15 @@ Last updated: 2026-12-01
 
 - Rebuilding from scratch. The old prototype (cardmaxxer.vercel.app) belongs to the former tech partner; we don't control its code, hosting or domain.
 - **Live site:** https://cardmaxxer-chi.vercel.app. Shop search with three tiles, on-device sign-up and log-in, a wallet page, points balances, a signed-in point value, and an admin page. Site analytics are built and waiting for a PostHog account. Until that account is connected, the figures stay unknown. No other admin tools will be added. Hosted on Akeem's personal Vercel account, free Hobby plan. The Contact page is not live.
+- **This computer:** branch `Cursor/expanded-personalised-offers`. Personalised offers (previously shop promos) and the Supabase access rules are written and checked, and are not committed. They are not on the live site. Supabase is not connected. Handoff for the next chat is `HANDOFF.md`.
 - **Repo:** github.com/AkeemBK/cardmaxxer, public. Cofounder invited as a collaborator.
 - Website code is in `apps/web` (Next.js). Vercel Root Directory is set to `apps/web`.
 - Card data: converted from the private Google Sheet into `data/cards.json` (68 cards), `data/merchants.json` (462 shops), `data/programs.json` (16 programmes). Problems report lists 91 blocking issues for the founders to fix in the Sheet.
 
 ## Shipped
 
+- 2026-12-04: In the wallet, each card's section is labelled Personalised offers. On a search, the offer's pound value (the typed percent of the purchase) is shown on that card when it is one of the three results, and it is not included in the ranked amount. An offer on a card that is not one of the three is listed under the row, with the same pound value. The answer sentence uses the full width. A yearly fee or an unchecked source is one grey line under the answer. On a card, the fee and the saved points are short facts. A return that is only one bonus is not listed a second time. Not committed. Not on the live site.
+- 2026-12-03: On each card in the wallet, a signed-in person can add a shop promo: the shop, the cashback percent, and an end date if they know it. The shop is required. The day after the end date, the promo is removed. It stays on this device. A search for that shop shows a reminder, including that they may need to turn it on by signing in to their bank. The reminder does not change which card wins. Who may read or change a wallet, points, a point value, or a promo is written in `apps/web/src/lib/access-rules.ts`. A future store must call that file. Supabase row policies are not the lock.
 - 2026-12-01: On the wallet, a saved points balance is the main figure, with the pound value beside it and the rate used (for example 1 point = 1p, Cardmaxxer valuation). The top of the wallet adds those pound values together, in a pale band. The big figure has the words "What your points are worth" under it, and each points type sits in its own white panel. A balance shared by more than one card is counted once. A missing rate, or a rate that differs by card, is left out of the total. A signed-in person can change that rate, from 0.01p to 10.00p. The same rate is used in search, for them only, and it is labelled as their value. Resetting it goes back to the standard rate. A missing rate stays unknown until they set one. The balance itself still does not change which card wins. Cards you own are grouped by bank.
 - 2026-12-01: Design pass on the home page, the search result, the wallet, and sign-in. The home page is a dark page with one white sheet: the title sits beside the search, and the answer sits in a pale band inside that sheet. The shop box starts empty. Foreign currency is a switch, off unless you turn it on. How it works and What we promise are both numbered. Buttons press in slightly, the shop list and the three cards ease in, and a finger tap does not leave a button looking stuck. A yearly fee and an unchecked source sit in plain view next to the pound figure. The chosen shop stays in the page address. The headline and the pound figure use a serif, and the rest of the page uses a plain sans. Which card wins is unchanged.
 - 2026-11-28: Stage 0, setup check. No installs needed; founders work via Claude Code in the cloud.
@@ -43,7 +48,7 @@ Last updated: 2026-12-01
 ## Next 3 tasks
 
 1. Founders: work through the problems report (start with "Blocks correct recommendations"), especially the category_ids column on Merchants, then ask Claude to re-import.
-2. Founders: create the PostHog account in the EU and add the Vercel settings in README "Site analytics". Then redeploy. Until then, the live admin page will not show this section because the code is only on this computer.
+2. Founders: create the PostHog account in the EU and add the Vercel settings in README "Site analytics". Then redeploy. The analytics code is on branch `cursor/enhanced-admin-site` (pull request #12), not on the live site. Until PostHog is connected, the figures stay unknown.
 3. Show the site to 5 people and note what confuses them (Learnings section).
 
 ## Founder data to-do (from the problems report)
@@ -94,6 +99,9 @@ Last updated: 2026-12-01
 - 2026-11-29: Site analytics on the admin page are the one exception. Counting uses PostHog in the EU, only after the visitor clicks Allow counting. The live site records a visit, the previous website, the shop searched, and the card that came out top. Country and UK area come from the internet connection, which can be wrong. Names, email addresses, and card numbers are not sent. A private password of at least 12 characters, stored in Vercel, hides the numbers. The code is on this computer and is not on the live site yet.
 - 2026-12-01: The admin email list is private. The server answers yes or no for one signed-in email. The list is not packed into the public site. The old public setting `NEXT_PUBLIC_ADMIN_EMAILS` is no longer used.
 - 2026-12-01: Admins section on the admin page. Signed-in admins add or remove emails using `ADMIN_ANALYTICS_PASSWORD`. On this computer the list is saved in git-ignored `data/admin-emails.json`. Starting emails stay in `ADMIN_EMAILS`.
+- 2026-12-01: The button "Make this account an admin on this computer" is removed. A normal account cannot promote itself, even when the site is running on a computer. Admin access is only the private server list.
+- 2026-12-03: The wallet pound total, the page design, the private admin list, and site analytics are on branch `cursor/enhanced-admin-site` and pull request #12. They are not on the live site. Pull request #12 is titled "Cursor/Private admin list" and has no description. GitHub's command-line tool is not installed on this computer, so the title was not changed from here.
+- 2026-12-03: Shop promos stay on the device. Supabase is the planned cloud store and is not connected. When it is connected, it is ordinary Postgres plus sign-in. Who may read or change a person's data stays in `apps/web/src/lib/access-rules.ts`, not in Supabase row policies. Wallets will point at our own users table. No Supabase Storage and no Realtime. Passwords stay the host's normal bcrypt sign-in. Do not connect Supabase until the founders say the account exists.
 
 ## Learnings
 

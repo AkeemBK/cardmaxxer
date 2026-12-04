@@ -11,6 +11,7 @@ import { mergeCards, useCardEdits } from "@/lib/card-edits";
 import { usePointValues } from "@/lib/point-values";
 import { usePoints } from "@/lib/points";
 import { captureRecommendation, captureSearch } from "@/lib/analytics";
+import { usePromos } from "@/lib/promos";
 import { useWallet } from "@/lib/wallet";
 import ComparisonTiles, { TileSkeleton } from "@/components/ComparisonTiles";
 import HomeIntro, { HomePoints } from "@/components/HomeIntro";
@@ -64,21 +65,29 @@ function parseAmount(text: string): { ok: true; amount: number; assumed: boolean
   return { ok: true, amount, assumed: false };
 }
 
+function money(amount: number) {
+  return Number.isInteger(amount) ? `£${amount.toLocaleString("en-GB")}` : fmtPounds(amount);
+}
+
 function resultNotes(tiles: ComparisonTile[]): string[] {
-  const overall = tiles.find((tile) => tile.kind === "card" && tile.slot === "overall");
-  if (!overall || overall.kind !== "card") return [];
   const notes: string[] = [];
-  const fee = overall.result.card.annual_fee;
-  const monthly = overall.result.card.monthly_fee;
-  if (typeof fee === "number" && fee > 0) {
-    notes.push(`Yearly fee ${fmtPounds(fee)}. That fee is not taken off the amount you get back on this purchase.`);
+  const overall = tiles.find((tile) => tile.kind === "card" && tile.slot === "overall");
+  if (overall && overall.kind === "card") {
+    const fee = overall.result.card.annual_fee;
+    const monthly = overall.result.card.monthly_fee;
+    if (typeof fee === "number" && fee > 0) {
+      notes.push(`Yearly fee ${money(fee)}. That is not taken off this purchase.`);
+    }
+    if (typeof monthly === "number" && monthly > 0) {
+      notes.push(`Monthly fee ${money(monthly)}. That is not taken off this purchase.`);
+    }
   }
-  if (typeof monthly === "number" && monthly > 0) {
-    notes.push(`Monthly fee ${fmtPounds(monthly)}. That fee is not taken off the amount you get back on this purchase.`);
-  }
-  for (const label of overall.result.labels) {
-    if (/best guess/i.test(label.text)) notes.push("The shop category is our best guess, and has not been checked yet.");
-    if (/needs review|conflicting|expired/i.test(label.text)) notes.push("We have not finished checking one source for this card.");
+  for (const tile of tiles) {
+    if (tile.kind !== "card") continue;
+    for (const label of tile.result.labels) {
+      if (/best guess/i.test(label.text)) notes.push("The shop category is our best guess, and has not been checked yet.");
+      if (/needs review|conflicting|expired/i.test(label.text)) notes.push("We have not finished checking one source for this card.");
+    }
   }
   return [...new Set(notes)];
 }
@@ -102,10 +111,15 @@ export default function ShopSearch({ data }: { data: SiteData }) {
   const edits = useCardEdits();
   const cards = useMemo(() => mergeCards(data.cards, edits.drafts), [data.cards, edits.drafts]);
   const validIds = useMemo(() => new Set(cards.map((card) => card.id)), [cards]);
+  const catalogue = useMemo(
+    () => ({ merchantIds: new Set(data.merchants.map((merchant) => merchant.id)), cardIds: validIds }),
+    [data.merchants, validIds],
+  );
   const wallet = useWallet(validIds, account.email);
+  const promos = usePromos(account.email, catalogue);
   const points = usePoints(account.email);
   const pointValues = usePointValues(account.email);
-  const ready = account.ready && wallet.ready && edits.ready && points.ready && pointValues.ready;
+  const ready = account.ready && wallet.ready && edits.ready && points.ready && pointValues.ready && promos.ready;
   const searchableCards = useMemo(
     () => cards.filter((card) => !edits.disabled.includes(card.id) && !edits.archived.includes(card.id)),
     [cards, edits.disabled, edits.archived],
@@ -126,8 +140,15 @@ export default function ShopSearch({ data }: { data: SiteData }) {
 
   const rec = useMemo(() => {
     if (!merchant || !amountOk || !today) return null;
+    // Personalised offers are a reminder on the card. They are not an input to recommend().
     return recommend(searchableCards, { merchant, amount, foreignCurrency: foreign, today }, data, pointValues.values);
   }, [merchant, amount, amountOk, foreign, data, searchableCards, today, pointValues.values]);
+
+  const shopPromos = useMemo(() => {
+    if (!merchant) return [];
+    return promos.promos.filter((promo) => promo.merchantId === merchant.id && wallet.ids.includes(promo.cardId));
+  }, [merchant, promos.promos, wallet.ids]);
+  const cardNames = useMemo(() => new Map(cards.map((card) => [card.id, card.name ?? "Unnamed card"])), [cards]);
 
   const tiles = useMemo(() => (rec ? pickTiles(rec.results, wallet.ids) : null), [rec, wallet.ids]);
 
@@ -353,12 +374,12 @@ export default function ShopSearch({ data }: { data: SiteData }) {
             {merchant && amountOk && !loading && rec && tiles && (
               <div key={merchant.id}>
                 {amountAssumed && <p className="mb-3 text-base font-medium text-stone-800">No amount typed, so this uses £100.</p>}
-                <p className="mb-5 max-w-prose text-pretty text-lg leading-relaxed text-stone-900">{rec.why}</p>
-                {resultNotes(tiles).map((note) => (
-                  <p key={note} className="mb-4 max-w-prose rounded-2xl bg-amber-50 px-4 py-3 text-base font-medium leading-relaxed text-amber-900 ring-1 ring-amber-200">
-                    {note}
-                  </p>
-                ))}
+                <div className="mb-6">
+                  <p className="text-lg leading-snug text-stone-900">{rec.why}</p>
+                  {resultNotes(tiles).length > 0 && (
+                    <p className="mt-2 text-sm leading-snug text-stone-600">{resultNotes(tiles).join(" ")}</p>
+                  )}
+                </div>
                 <ComparisonTiles
                   tiles={tiles}
                   programs={data.programs}
@@ -369,6 +390,10 @@ export default function ShopSearch({ data }: { data: SiteData }) {
                   createHref={`/login?mode=signup&next=${encodeURIComponent(returnPath())}`}
                   onSavePointValue={(programId, pence) => pointValues.setValue(programId, pence)}
                   onResetPointValue={(programId) => pointValues.setValue(programId, null)}
+                  offers={shopPromos}
+                  today={promos.today}
+                  amount={amount}
+                  cardNames={cardNames}
                 />
                 <p className="mt-8 max-w-prose text-pretty text-sm leading-relaxed text-stone-600">
                   For information only. Not financial advice. Check the card issuer&apos;s terms before relying on a reward rate.
