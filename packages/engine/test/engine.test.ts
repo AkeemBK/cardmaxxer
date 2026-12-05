@@ -174,6 +174,19 @@ test("foreign fee cancels cashback: 1% − 2.99% = −1.99%", () => {
   assert.equal(r.tier, "known");
 });
 
+test("foreign-fee score shows as a label only when paying in a foreign currency", () => {
+  const good = card({ fx: { rate_basis: null, markup_percent: 0, fixed_fee: 0, score: "good" } });
+  const poor = card({ fx: { rate_basis: null, markup_percent: 2.99, fixed_fee: 0, score: "poor" } });
+  assert.ok(hasLabel(one(good, buy({ foreignCurrency: true })), /Good for spending abroad/));
+  assert.ok(hasLabel(one(poor, buy({ foreignCurrency: true })), /Poor for spending abroad: 2.99% fee/));
+  assert.ok(!hasLabel(one(poor), /spending abroad/));
+});
+
+test("reward requirements (e.g. a linked savings account) show as a label", () => {
+  const r = one(card({ reward_requirements: ["Chase Saver Account(s)"] }));
+  assert.ok(hasLabel(r, /Rewards need a Chase Saver Account \(see the issuer's conditions\)/));
+});
+
 test("no foreign fee is counted when paying in pounds", () => {
   assert.equal(one(card({ fx: { rate_basis: null, markup_percent: 2.99, fixed_fee: 0 } })).netPercent, 1);
 });

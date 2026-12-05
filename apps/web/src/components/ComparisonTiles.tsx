@@ -204,7 +204,7 @@ function CardTile({
       {r.unknowns.length > 0 && <p className="mt-2 text-xs text-amber-800">Part of this is unconfirmed.</p>}
       {/* Warnings stay visible on the tile, not only inside "Show the maths". */}
       {r.labels
-        .filter((l) => l.kind === "warning" || /best guess/i.test(l.text))
+        .filter((l) => l.kind === "warning" || /best guess|for spending abroad|Rewards need/i.test(l.text))
         .map((l) => (
           <p key={l.text} className="mt-2 text-xs text-amber-800">
             {l.text}

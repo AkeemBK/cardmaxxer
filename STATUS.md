@@ -1,6 +1,6 @@
 # STATUS.md: Cardmaxxer
 
-Last updated: 2026-11-29
+Last updated: 2026-12-05
 
 ## Snapshot
 
@@ -25,6 +25,10 @@ Last updated: 2026-11-29
 - 2026-11-28: Stage 2, data. Converter script, 3 public data files, private problems report.
 - 2026-11-28: Stage 3, shop search. Shared engine in `packages/engine` with automatic tests (41 now); search page on the home page.
 - 2026-11-28: Founder tweaks: Amex check off, points group side by side with £ results, 0 rewards instead of unknown, card picture space.
+- 2026-12-05: Foreign fees added from official summary boxes/fee documents (Amazon Barclaycard, Barclaycard Avios, Avios Plus and Forward 2.99%; Forward annual fee 0; Tesco All Round 2.75% needs_review, Virgin Atlantic Reward/Reward+ 2.99%, NatWest Reward credit 2.75%, NatWest Select debit 2.75%; NatWest Reward/Silver/Platinum/Premier Select debit fixed fee 0), each with a Sources row. Chase: issuer name unified, £20 shared cap added to the credit card, "Rewards need a Chase Saver Account" label. Sources.card_id can list several cards (comma-separated); Yonder, Amex FX and Monzo plan pages attached. Network: environment now allows the bank sites used for research.
+- 2026-12-05: Foreign-fee score: Cards column P (fx_score) is a formula giving good / medium / poor / unknown (good = 0% and no weekend markup; medium = under 2.5% or a weekend markup; poor = 2.5% or more). The site shows "Good/Medium/Poor for spending abroad" on each card when paying in a foreign currency.
+- 2026-12-05: Monzo Extra, Perks and Max added as cards (same debit card, linked to their monthly plans, with plan benefits). Monzo Aura marked credit. Yonder's 0.1p value now applies to Premium cards only (Conversions.card_ids). User-supplied evidence (e.g. screenshots) in Sources is private and never shown on the site.
+- 2026-12-05: Data clean-up with Claude: Amex cashback rates fixed (0.5%/1%, 0.75%/1.25%), expired welcome offers switched off, a stray Sources row removed, "base rate 0" added for 13 cards that earn nothing on ordinary spend (from the Sheet's own notes), card_type column added (51 from the card name, 16 assumed and marked "check", Monzo Aura blank). Blocking data problems down from 47 to 18 (4 rows on the Import_Problems tab).
 - 2026-11-29: Cofounder (via Cursor): new home page design and three comparison tiles (best overall, best free, best from your wallet). Reviewed: tests pass, follows the rules. (PR #8)
 - 2026-11-29: A login/admin/analytics change (PR #9) was merged and then reverted (PR #10); main is back to the PR #8 state. Logins remain outside the MVP until the founders log a decision.
 - 2026-11-29: Card pictures: 32 cards now have a picture (renamed to card IDs, shrunk to 216 KB total). Tiles now show the source and checked date, the "best guess" category note, and "(Cardmaxxer valuation)" without opening the maths. AGENTS.md added so Cursor and other AI tools follow CLAUDE.md.
@@ -53,6 +57,8 @@ Last updated: 2026-11-29
 
 ## Open questions for the founders
 
+- Founder to look up 6 foreign fees not available online to Claude (John Lewis Partnership, M&S Rewards, M&S Purchase Plus, Virgin Money All Round, Lloyds Everyday Spending, Lloyds Visa Debit): the only remaining "blocks" item.
+
 - Logins / accounts: wanted? They're outside the MVP (need a database, personal data, privacy policy). Decide on your call and log the decision.
 
 ## Blockers
@@ -79,6 +85,7 @@ Last updated: 2026-11-29
 - 2026-11-28: Claude may write to the Sheet only for: the Import_Problems tab (rewritten each import) and rows/values the founders explicitly ask for.
 - 2026-11-28: Categories: Claude filled Merchants.category_ids (165 shops tagged, rest "none") and added category_status = "assumed" on every row, plus a Categories tab (draft). Bonuses relying on an unchecked category show "Shop category is our best guess, not yet checked". Founders change category_status to "verified" once checked. Amazon/Virgin columns filled (TRUE for Amazon UK, Amazon Fresh, Virgin Atlantic, Virgin Holidays).
 - 2026-11-28: Card pictures live in apps/web/public/cards/, named by card_id (e.g. chase_uk_credit.png); picked up automatically on import.
+- 2026-12-05: Claude may edit the Google Sheet directly (any tab), but only after describing exactly what it will change AND getting the founder's explicit OK. Never write first. After writing, it reads the change back to check it. Assumed values are marked as such (e.g. category_status, card_type_status) for founders to verify. Replaces the 2026-11-28 "Import_Problems tab only" rule.
 - 2026-11-29: Both founders' AI tools (Claude Code and Cursor) follow CLAUDE.md via AGENTS.md. One pull request at a time; every new branch starts from the latest main.
 - 2026-11-28: Analytics (PostHog) deferred until after Stage 4; needs an account and cookie consent banner.
 - 2026-11-28: Ranking rules for the MVP: (1) welcome offers and promotions don't count towards the ranking and show as labels; (2) points with no £ value in the Conversions tab count as "value unknown" and rank below cards with known values; (3) annual and monthly fees are shown but not included in per-purchase maths.
