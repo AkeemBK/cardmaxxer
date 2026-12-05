@@ -76,9 +76,13 @@ export type Card = {
     rate_basis: string | null;
     markup_percent: number | null; // 2.99 means 2.99%
     fixed_fee: number | null; // £ per foreign transaction
+    /** "good" | "medium" | "poor" for spending abroad, from the Sheet. null = unknown. */
+    score?: string | null;
   };
   terms_url: string | null;
   rewards_url: string | null;
+  /** Accounts the rewards depend on, e.g. "Chase Saver Account(s)". Shown as a label. */
+  reward_requirements?: string[];
   /** Optional picture of the card: a web link, or a file name in apps/web/public/cards/. */
   image_url?: string | null;
   last_verified: string | null;

@@ -199,6 +199,18 @@ function CardTile({
   const warnings = r.labels.filter((label) => label.kind === "warning");
   const cardOffers = today ? offers.filter((offer) => offer.cardId === r.card.id) : [];
   const alreadySaid = r.labels.filter((label) => /best guess/i.test(label.text)).map((label) => label.text);
+  const tileNotes = r.labels.filter(
+    (label) => label.kind !== "warning" && /for spending abroad|Rewards need|capped|applies to the first/i.test(label.text),
+  );
+  const perks = r.labels.filter(
+    (label) => label.kind === "benefit" && !/for spending abroad|capped|applies to the first/i.test(label.text),
+  );
+  const shownOnTile = [
+    ...warnings.map((label) => label.text),
+    ...tileNotes.map((label) => label.text),
+    ...perks.map((label) => label.text),
+    ...alreadySaid,
+  ];
 
   return (
     <article className={`${SHELL} md:grid md:grid-rows-subgrid md:row-span-6 ${winner ? "ring-2 ring-clay" : "ring-1 ring-stone-200"}`}>
@@ -255,6 +267,21 @@ function CardTile({
           {plainWarning(label.text)}
         </p>
       ))}
+      {tileNotes.map((label) => (
+        <p
+          key={label.text}
+          className={`mt-3 text-sm font-medium leading-relaxed ${label.kind === "benefit" ? "text-emerald-800" : "text-amber-900"}`}
+        >
+          {label.text}
+        </p>
+      ))}
+      {perks.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {perks.map((label) => (
+            <Chip key={label.text} label={label} />
+          ))}
+        </div>
+      )}
 
       {!sameAsHeadline(r) && (
       <ul className="mt-4 space-y-2 rounded-2xl bg-stone-50 px-3 py-3 text-sm">
@@ -306,7 +333,7 @@ function CardTile({
         {open ? "Hide the maths" : "Show the maths"}
       </button>
 
-      {open && <FullMaths r={r} shownWarnings={[...warnings.map((label) => label.text), ...alreadySaid]} />}
+      {open && <FullMaths r={r} shownWarnings={shownOnTile} />}
       </div>
     </article>
   );

@@ -411,8 +411,18 @@ export function evaluateCard(card: Card, p: Purchase, data: Data, overrides?: Re
     if (cap.amount !== null) labels.push({ kind: "info", text: `Card limit: ${fmtNumber(cap.amount)} ${cap.unit ?? ""}`.trim() });
   }
 
+  for (const req of card.reward_requirements ?? []) {
+    labels.push({ kind: "info", text: `Rewards need a ${req.replace(/\(s\)$/, "")} (see the issuer's conditions)` });
+  }
+
   // 3. Foreign currency fees.
   let feePercent: number | null = 0;
+  if (p.foreignCurrency && card.fx.score) {
+    const fee = card.fx.markup_percent;
+    if (card.fx.score === "good") labels.push({ kind: "benefit", text: "Good for spending abroad" });
+    else if (card.fx.score === "medium") labels.push({ kind: "info", text: `Medium for spending abroad${fee ? `: ${fmtPercent(fee)} fee` : ": extra fee at weekends"}` });
+    else if (card.fx.score === "poor") labels.push({ kind: "warning", text: `Poor for spending abroad${fee !== null ? `: ${fmtPercent(fee)} fee` : ""}` });
+  }
   if (p.foreignCurrency) {
     const { markup_percent: m, fixed_fee: f } = card.fx;
     if (m === null) {
