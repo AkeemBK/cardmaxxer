@@ -168,7 +168,9 @@ for (const s of R("Sources")) {
   // Founder decision 2026-12-05: user-supplied evidence (e.g. screenshots) is private research,
   // kept in the Sheet but never shown on the site and never flagged for a missing link.
   if (text(s.source_type) === "user_supplied") continue;
-  mustExist(cardIds, s.card_id, tab, row, "card_id", "card in the Cards tab");
+  // card_id can list several cards, comma-separated, for a page that covers them all (e.g. Amex foreign fees).
+  const srcCardIds = blank(s.card_id) ? [] : String(s.card_id).split(",").map((x) => x.trim()).filter(Boolean);
+  for (const id of srcCardIds) mustExist(cardIds, id, tab, row, "card_id", "card in the Cards tab");
   if (!blank(s.rule_id) && !ruleIds.has(s.rule_id)) {
     issue("fix", tab, row, "rule_id", `"${String(s.rule_id).slice(0, 60)}" doesn't match any rule in Reward_Rules.`, "Put a rule_id from Reward_Rules here, or leave blank for a card-level source.");
   }
@@ -192,9 +194,11 @@ for (const s of R("Sources")) {
   if (ruleKey) {
     if (!sourcesByRule.has(ruleKey)) sourcesByRule.set(ruleKey, []);
     sourcesByRule.get(ruleKey).push(src);
-  } else if (cardIds.has(s.card_id)) {
-    if (!sourcesByCard.has(s.card_id)) sourcesByCard.set(s.card_id, []);
-    sourcesByCard.get(s.card_id).push(src);
+  } else {
+    for (const id of srcCardIds.filter((x) => cardIds.has(x))) {
+      if (!sourcesByCard.has(id)) sourcesByCard.set(id, []);
+      sourcesByCard.get(id).push(src);
+    }
   }
 }
 
@@ -562,6 +566,8 @@ const cards = R("Cards").map((c) => {
     caps: capsByCard.get(c.card_id) ?? [],
     benefits: benefitsByCard.get(c.card_id) ?? [],
     accounts: accountsByCard.get(c.card_id) ?? [],
+    // Accounts the card's rewards depend on (Card_Relationships type "reward_eligibility_account"), shown as a label.
+    reward_requirements: (accountsByCard.get(c.card_id) ?? []).filter((a) => a.relationship === "reward_eligibility_account").map((a) => a.name).filter(Boolean),
     eligibility: eligByCard.get(c.card_id) ?? [],
   };
 });

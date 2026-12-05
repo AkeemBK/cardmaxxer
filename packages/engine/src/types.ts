@@ -81,6 +81,8 @@ export type Card = {
   };
   terms_url: string | null;
   rewards_url: string | null;
+  /** Accounts the rewards depend on, e.g. "Chase Saver Account(s)". Shown as a label. */
+  reward_requirements?: string[];
   /** Optional picture of the card: a web link, or a file name in apps/web/public/cards/. */
   image_url?: string | null;
   last_verified: string | null;

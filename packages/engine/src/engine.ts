@@ -337,6 +337,10 @@ export function evaluateCard(card: Card, p: Purchase, data: Data, overrides?: Re
     if (cap.amount !== null) labels.push({ kind: "info", text: `Card limit: ${fmtNumber(cap.amount)} ${cap.unit ?? ""}`.trim() });
   }
 
+  for (const req of card.reward_requirements ?? []) {
+    labels.push({ kind: "info", text: `Rewards need a ${req.replace(/\(s\)$/, "")} (see the issuer's conditions)` });
+  }
+
   // 3. Foreign currency fees.
   let feePercent: number | null = 0;
   if (p.foreignCurrency && card.fx.score) {

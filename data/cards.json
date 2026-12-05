@@ -36,6 +36,42 @@
           "published": null,
           "last_checked": "2026-10-24",
           "status": "verified"
+        },
+        {
+          "id": "SRC_YONDER_REWARDS_TERMS",
+          "type": "official_terms",
+          "url": "https://www.yonder.com/docs/rewards-terms-and-conditions-uk-v2-3",
+          "title": "Yonder Rewards Terms and Conditions (UK) v2.3",
+          "published": null,
+          "last_checked": "2026-10-24",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_YONDER_ACCOUNT_TERMS",
+          "type": "official_terms",
+          "url": "https://www.yonder.com/docs/account-terms-1-1",
+          "title": "Yonder Account Terms and Conditions v1.1",
+          "published": null,
+          "last_checked": "2026-10-24",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_YONDER_FX",
+          "type": "official_issuer_page",
+          "url": "https://www.yonder.com/spending-abroad",
+          "title": "Yonder Spending Abroad",
+          "published": null,
+          "last_checked": "2026-10-24",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_YONDER_WELCOME_HELP",
+          "type": "official_help_center",
+          "url": "https://help.yondercard.com/en/articles/380778-new-member-welcome-offer",
+          "title": "Yonder New Member Welcome Offer",
+          "published": null,
+          "last_checked": "2026-11-02",
+          "status": "verified"
         }
       ],
       "rules": [
@@ -365,6 +401,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -402,6 +439,51 @@
           "status": "verified"
         },
         {
+          "id": "SRC_YONDER_REWARDS_TERMS",
+          "type": "official_terms",
+          "url": "https://www.yonder.com/docs/rewards-terms-and-conditions-uk-v2-3",
+          "title": "Yonder Rewards Terms and Conditions (UK) v2.3",
+          "published": null,
+          "last_checked": "2026-10-24",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_YONDER_ACCOUNT_TERMS",
+          "type": "official_terms",
+          "url": "https://www.yonder.com/docs/account-terms-1-1",
+          "title": "Yonder Account Terms and Conditions v1.1",
+          "published": null,
+          "last_checked": "2026-10-24",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_YONDER_FX",
+          "type": "official_issuer_page",
+          "url": "https://www.yonder.com/spending-abroad",
+          "title": "Yonder Spending Abroad",
+          "published": null,
+          "last_checked": "2026-10-24",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_YONDER_CASHBACK",
+          "type": "official_issuer_page",
+          "url": "https://www.yonder.com/join/full-credit-card-cashback",
+          "title": "Yonder Premium Credit Cashback Page",
+          "published": null,
+          "last_checked": "2026-10-24",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_YONDER_CREDITS",
+          "type": "official_issuer_page",
+          "url": "https://www.yonder.com/yonder-credits",
+          "title": "Yonder Credits",
+          "published": null,
+          "last_checked": "2026-10-24",
+          "status": "verified"
+        },
+        {
           "id": "SRC_YONDER_PC_CAMPAIGN",
           "type": "official_issuer_page",
           "url": "https://www.yonder.com/join/full-credit-card-cashback",
@@ -409,6 +491,15 @@
           "published": null,
           "last_checked": "2026-10-24",
           "status": "needs_review"
+        },
+        {
+          "id": "SRC_YONDER_WELCOME_HELP",
+          "type": "official_help_center",
+          "url": "https://help.yondercard.com/en/articles/380778-new-member-welcome-offer",
+          "title": "Yonder New Member Welcome Offer",
+          "published": null,
+          "last_checked": "2026-11-02",
+          "status": "verified"
         }
       ],
       "rules": [
@@ -786,6 +877,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -823,6 +915,33 @@
           "status": "verified"
         },
         {
+          "id": "SRC_YONDER_REWARDS_TERMS",
+          "type": "official_terms",
+          "url": "https://www.yonder.com/docs/rewards-terms-and-conditions-uk-v2-3",
+          "title": "Yonder Rewards Terms and Conditions (UK) v2.3",
+          "published": null,
+          "last_checked": "2026-10-24",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_YONDER_ACCOUNT_TERMS",
+          "type": "official_terms",
+          "url": "https://www.yonder.com/docs/account-terms-1-1",
+          "title": "Yonder Account Terms and Conditions v1.1",
+          "published": null,
+          "last_checked": "2026-10-24",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_YONDER_FX",
+          "type": "official_issuer_page",
+          "url": "https://www.yonder.com/spending-abroad",
+          "title": "Yonder Spending Abroad",
+          "published": null,
+          "last_checked": "2026-10-24",
+          "status": "verified"
+        },
+        {
           "id": "SRC_YONDER_FD_WELCOME_HELP",
           "type": "official_help_center",
           "url": "https://help.yondercard.com/en/articles/380778-new-member-welcome-offer",
@@ -830,6 +949,15 @@
           "published": null,
           "last_checked": "2026-11-02",
           "status": "conflicting"
+        },
+        {
+          "id": "SRC_YONDER_WELCOME_HELP",
+          "type": "official_help_center",
+          "url": "https://help.yondercard.com/en/articles/380778-new-member-welcome-offer",
+          "title": "Yonder New Member Welcome Offer",
+          "published": null,
+          "last_checked": "2026-11-02",
+          "status": "verified"
         }
       ],
       "rules": [
@@ -1159,6 +1287,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -1193,6 +1322,51 @@
           "title": "Yonder Premium Debit Card",
           "published": null,
           "last_checked": "2026-10-24",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_YONDER_REWARDS_TERMS",
+          "type": "official_terms",
+          "url": "https://www.yonder.com/docs/rewards-terms-and-conditions-uk-v2-3",
+          "title": "Yonder Rewards Terms and Conditions (UK) v2.3",
+          "published": null,
+          "last_checked": "2026-10-24",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_YONDER_ACCOUNT_TERMS",
+          "type": "official_terms",
+          "url": "https://www.yonder.com/docs/account-terms-1-1",
+          "title": "Yonder Account Terms and Conditions v1.1",
+          "published": null,
+          "last_checked": "2026-10-24",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_YONDER_FX",
+          "type": "official_issuer_page",
+          "url": "https://www.yonder.com/spending-abroad",
+          "title": "Yonder Spending Abroad",
+          "published": null,
+          "last_checked": "2026-10-24",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_YONDER_CREDITS",
+          "type": "official_issuer_page",
+          "url": "https://www.yonder.com/yonder-credits",
+          "title": "Yonder Credits",
+          "published": null,
+          "last_checked": "2026-10-24",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_YONDER_WELCOME_HELP",
+          "type": "official_help_center",
+          "url": "https://help.yondercard.com/en/articles/380778-new-member-welcome-offer",
+          "title": "Yonder New Member Welcome Offer",
+          "published": null,
+          "last_checked": "2026-11-02",
           "status": "verified"
         }
       ],
@@ -1571,6 +1745,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -1603,6 +1778,15 @@
           "type": "official_issuer_page",
           "url": "https://www.americanexpress.com/en-gb/credit-cards/platinum-cashback-everyday-credit-card/",
           "title": "Amex Cashback Everyday Credit Card",
+          "published": null,
+          "last_checked": "2026-11-02",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_AMEX_FX",
+          "type": "official_help_center",
+          "url": "https://www.americanexpress.com/en-gb/customer-service/payments-and-billings/faq.exchange-rates.html",
+          "title": "American Express — Foreign currency exchange rates and fees",
           "published": null,
           "last_checked": "2026-11-02",
           "status": "verified"
@@ -1969,6 +2153,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "AMEX_CBE_E001",
@@ -2015,6 +2200,15 @@
           "type": "official_issuer_page",
           "url": "https://www.americanexpress.com/en-gb/credit-cards/platinum-card/",
           "title": "The Platinum Card",
+          "published": null,
+          "last_checked": "2026-11-02",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_AMEX_FX",
+          "type": "official_help_center",
+          "url": "https://www.americanexpress.com/en-gb/customer-service/payments-and-billings/faq.exchange-rates.html",
+          "title": "American Express — Foreign currency exchange rates and fees",
           "published": null,
           "last_checked": "2026-11-02",
           "status": "verified"
@@ -2179,6 +2373,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "AMEX_PLAT_E001",
@@ -2225,6 +2420,15 @@
           "type": "official_issuer_page",
           "url": "https://www.americanexpress.com/en-gb/credit-cards/gold-credit-card/",
           "title": "American Express Preferred Rewards Gold Credit Card",
+          "published": null,
+          "last_checked": "2026-11-02",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_AMEX_FX",
+          "type": "official_help_center",
+          "url": "https://www.americanexpress.com/en-gb/customer-service/payments-and-billings/faq.exchange-rates.html",
+          "title": "American Express — Foreign currency exchange rates and fees",
           "published": null,
           "last_checked": "2026-11-02",
           "status": "verified"
@@ -2553,6 +2757,7 @@
       ],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "AMEX_GOLD_E001",
@@ -2599,6 +2804,15 @@
           "type": "official_issuer_page",
           "url": "https://www.americanexpress.com/en-gb/credit-cards/platinum-cashback-credit-card/",
           "title": "Amex Cashback Credit Card (Platinum Cashback)",
+          "published": null,
+          "last_checked": "2026-11-02",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_AMEX_FX",
+          "type": "official_help_center",
+          "url": "https://www.americanexpress.com/en-gb/customer-service/payments-and-billings/faq.exchange-rates.html",
+          "title": "American Express — Foreign currency exchange rates and fees",
           "published": null,
           "last_checked": "2026-11-02",
           "status": "verified"
@@ -2805,6 +3019,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "AMEX_PCB_E001",
@@ -2863,6 +3078,15 @@
           "published": null,
           "last_checked": "2026-11-02",
           "status": "expired"
+        },
+        {
+          "id": "SRC_AMEX_FX",
+          "type": "official_help_center",
+          "url": "https://www.americanexpress.com/en-gb/customer-service/payments-and-billings/faq.exchange-rates.html",
+          "title": "American Express — Foreign currency exchange rates and fees",
+          "published": null,
+          "last_checked": "2026-11-02",
+          "status": "verified"
         }
       ],
       "rules": [
@@ -2924,6 +3148,7 @@
         }
       ],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -2968,6 +3193,15 @@
           "published": null,
           "last_checked": "2026-11-02",
           "status": "expired"
+        },
+        {
+          "id": "SRC_AMEX_FX",
+          "type": "official_help_center",
+          "url": "https://www.americanexpress.com/en-gb/customer-service/payments-and-billings/faq.exchange-rates.html",
+          "title": "American Express — Foreign currency exchange rates and fees",
+          "published": null,
+          "last_checked": "2026-11-02",
+          "status": "verified"
         }
       ],
       "rules": [
@@ -3333,6 +3567,7 @@
         }
       ],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "AMEX_BAPP_E001",
@@ -3374,6 +3609,15 @@
       "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
+        {
+          "id": "SRC_AMEX_FX",
+          "type": "official_help_center",
+          "url": "https://www.americanexpress.com/en-gb/customer-service/payments-and-billings/faq.exchange-rates.html",
+          "title": "American Express — Foreign currency exchange rates and fees",
+          "published": null,
+          "last_checked": "2026-11-02",
+          "status": "verified"
+        },
         {
           "id": "SRC_AMEX_REWARDS_PAGE",
           "type": "official_issuer_page",
@@ -3480,6 +3724,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "AMEX_REWARDS_E001",
@@ -3521,6 +3766,15 @@
       "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
+        {
+          "id": "SRC_AMEX_FX",
+          "type": "official_help_center",
+          "url": "https://www.americanexpress.com/en-gb/customer-service/payments-and-billings/faq.exchange-rates.html",
+          "title": "American Express — Foreign currency exchange rates and fees",
+          "published": null,
+          "last_checked": "2026-11-02",
+          "status": "verified"
+        },
         {
           "id": "SRC_AMEX_NECTAR_PAGE",
           "type": "official_issuer_page",
@@ -3756,6 +4010,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "AMEX_NECTAR_E001",
@@ -3797,6 +4052,15 @@
       "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
+        {
+          "id": "SRC_AMEX_FX",
+          "type": "official_help_center",
+          "url": "https://www.americanexpress.com/en-gb/customer-service/payments-and-billings/faq.exchange-rates.html",
+          "title": "American Express — Foreign currency exchange rates and fees",
+          "published": null,
+          "last_checked": "2026-11-02",
+          "status": "verified"
+        },
         {
           "id": "SRC_AMEX_MARRIOTT_PAGE",
           "type": "official_partner_page",
@@ -4020,6 +4284,7 @@
         }
       ],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "AMEX_MARRIOTT_E001",
@@ -4061,6 +4326,15 @@
       "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
+        {
+          "id": "SRC_AMEX_FX",
+          "type": "official_help_center",
+          "url": "https://www.americanexpress.com/en-gb/customer-service/payments-and-billings/faq.exchange-rates.html",
+          "title": "American Express — Foreign currency exchange rates and fees",
+          "published": null,
+          "last_checked": "2026-11-02",
+          "status": "verified"
+        },
         {
           "id": "SRC_AMEX_VITALITY_PAGE",
           "type": "official_partner_page",
@@ -4389,6 +4663,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "AMEX_VITALITY_E001",
@@ -4431,6 +4706,15 @@
       "last_verified": "2026-11-02",
       "sources": [
         {
+          "id": "SRC_AMEX_FX",
+          "type": "official_help_center",
+          "url": "https://www.americanexpress.com/en-gb/customer-service/payments-and-billings/faq.exchange-rates.html",
+          "title": "American Express — Foreign currency exchange rates and fees",
+          "published": null,
+          "last_checked": "2026-11-02",
+          "status": "verified"
+        },
+        {
           "id": "SRC_AMEX_BASIC_PAGE",
           "type": "official_issuer_page",
           "url": "https://www.americanexpress.com/en-gb/charge-cards/basic-card/",
@@ -4453,6 +4737,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -4771,6 +5056,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -4981,6 +5267,7 @@
         }
       ],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -5126,6 +5413,7 @@
           "required": false
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -5167,6 +5455,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -5580,6 +5869,7 @@
           "required": false
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -5793,6 +6083,7 @@
           "required": false
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -5843,6 +6134,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -6096,6 +6388,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -6146,6 +6439,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -6354,6 +6648,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "HSBC_PC_E001",
@@ -6576,6 +6871,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "HSBC_PWE_E001",
@@ -6640,6 +6936,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "HSBC_STUDENT_E001",
@@ -6740,6 +7037,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -6819,12 +7117,13 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
       "id": "chase_uk_credit",
       "name": "Chase UK Credit Card",
-      "issuer": "Chase UK (J.P. Morgan Europe Limited)",
+      "issuer": "Chase UK",
       "network": "Mastercard",
       "card_type": "credit",
       "country": "UK",
@@ -7104,7 +7403,17 @@
               "event_id": null
             }
           ],
-          "caps": [],
+          "caps": [
+            {
+              "id": "CHASE_CC_CAP_001",
+              "type": "reward",
+              "amount": 20,
+              "unit": "GBP",
+              "reset_frequency": "monthly",
+              "reset_type": "calendar",
+              "reset_reference": "calendar_month"
+            }
+          ],
           "sources": [
             {
               "id": "SRC_CHASE_CREDIT_001",
@@ -7180,6 +7489,9 @@
           "relationship": "reward_eligibility_account",
           "required": true
         }
+      ],
+      "reward_requirements": [
+        "Chase Saver Account(s)"
       ],
       "eligibility": [
         {
@@ -7672,6 +7984,7 @@
       ],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -7796,6 +8109,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -7857,6 +8171,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -7872,12 +8187,12 @@
       "annual_fee_currency": "GBP",
       "fx": {
         "rate_basis": null,
-        "markup_percent": null,
-        "fixed_fee": null,
+        "markup_percent": 2.75,
+        "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
         "atm_fee": null,
-        "score": null
+        "score": "poor"
       },
       "terms_url": "https://www.tescobank.com/credit-cards/all-round-credit-card/",
       "rewards_url": "https://www.tescobank.com/credit-cards/rewards/",
@@ -7910,6 +8225,15 @@
           "published": null,
           "last_checked": "2026-11-03",
           "status": "conflicting"
+        },
+        {
+          "id": "SRC_TESCO_AR_FX_001",
+          "type": "official_issuer_page",
+          "url": "https://www.tescobank.com/credit-cards/charges-fees-interest/",
+          "title": "Tesco Bank credit cards: charges, fees and interest",
+          "published": null,
+          "last_checked": "2026-12-05",
+          "status": "needs_review"
         }
       ],
       "rules": [
@@ -8050,6 +8374,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -8065,12 +8390,12 @@
       "annual_fee_currency": "GBP",
       "fx": {
         "rate_basis": null,
-        "markup_percent": null,
-        "fixed_fee": null,
+        "markup_percent": 2.99,
+        "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
         "atm_fee": null,
-        "score": null
+        "score": "poor"
       },
       "terms_url": "https://uk.virginmoney.com/cards/products/vaa-cards/",
       "rewards_url": "https://uk.virginmoney.com/cards/vaa-cards/reward-terms/",
@@ -8093,6 +8418,15 @@
           "title": "Virgin Atlantic Credit Card – reward voucher spend thresholds",
           "published": null,
           "last_checked": "2026-11-03",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_VAA_REWARD_FX_001",
+          "type": "official_terms",
+          "url": "https://uk.virginmoney.com/virgin/assets/pdf/VM48925.pdf",
+          "title": "Virgin Atlantic Reward Credit Card summary box",
+          "published": null,
+          "last_checked": "2026-12-05",
           "status": "verified"
         }
       ],
@@ -8378,6 +8712,7 @@
           "required": false
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -8393,12 +8728,12 @@
       "annual_fee_currency": "GBP",
       "fx": {
         "rate_basis": null,
-        "markup_percent": null,
-        "fixed_fee": null,
+        "markup_percent": 2.99,
+        "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
         "atm_fee": null,
-        "score": null
+        "score": "poor"
       },
       "terms_url": "https://uk.virginmoney.com/cards/products/vaa-cards/",
       "rewards_url": "https://uk.virginmoney.com/cards/vaa-cards/reward-plus-terms/",
@@ -8421,6 +8756,15 @@
           "title": "Virgin Atlantic Credit Card – reward voucher spend thresholds",
           "published": null,
           "last_checked": "2026-11-03",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_VAA_REWARDPLUS_FX_001",
+          "type": "official_terms",
+          "url": "https://uk.virginmoney.com/virgin/assets/pdf/VM48924.pdf",
+          "title": "Virgin Atlantic Reward+ Credit Card summary box",
+          "published": null,
+          "last_checked": "2026-12-05",
           "status": "verified"
         }
       ],
@@ -8706,6 +9050,7 @@
           "required": false
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -8841,6 +9186,7 @@
           "required": false
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -8976,6 +9322,7 @@
           "required": false
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -9110,6 +9457,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "LLOYDS_ULTRA_E001",
@@ -9276,6 +9624,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -9317,6 +9666,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -9367,6 +9717,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -9408,6 +9759,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -9571,6 +9923,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -9612,6 +9965,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -9627,18 +9981,28 @@
       "annual_fee_currency": "GBP",
       "fx": {
         "rate_basis": null,
-        "markup_percent": null,
-        "fixed_fee": null,
+        "markup_percent": 2.75,
+        "fixed_fee": 0,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
         "atm_fee": null,
-        "score": null
+        "score": "poor"
       },
       "terms_url": "https://www.natwest.com/credit-cards/reward-credit-card.html",
       "rewards_url": "https://www.natwest.com/myrewards/terms-and-exclusions.html",
       "image_url": null,
       "last_verified": "2026-11-03",
-      "sources": [],
+      "sources": [
+        {
+          "id": "SRC_NW_REWARD_CC_FX_001",
+          "type": "official_terms",
+          "url": "https://www.natwest.com/credit-cards/reward-credit-card/summary-box.html",
+          "title": "NatWest Reward Credit Card summary box",
+          "published": null,
+          "last_checked": "2026-12-05",
+          "status": "verified"
+        }
+      ],
       "rules": [
         {
           "id": "NW_REWARD_CC_R001",
@@ -9777,6 +10141,7 @@
           "required": false
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -9942,6 +10307,7 @@
           "required": false
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -9957,12 +10323,12 @@
       "annual_fee_currency": "GBP",
       "fx": {
         "rate_basis": null,
-        "markup_percent": null,
-        "fixed_fee": null,
+        "markup_percent": 2.75,
+        "fixed_fee": 0,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
         "atm_fee": null,
-        "score": null
+        "score": "poor"
       },
       "terms_url": null,
       "rewards_url": null,
@@ -9976,6 +10342,15 @@
           "title": "NatWest Select Current Account",
           "published": null,
           "last_checked": "2026-11-03",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_NW_SELECT_FX_001",
+          "type": "official_terms",
+          "url": "https://www.natwest.com/content/dam/natwest/personal/current-accounts/documents/NW-Fee-Information-Document.pdf",
+          "title": "NatWest Fee Information Document (Select account)",
+          "published": "2026-12-01",
+          "last_checked": "2026-12-05",
           "status": "verified"
         }
       ],
@@ -9995,6 +10370,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -10011,7 +10387,7 @@
       "fx": {
         "rate_basis": null,
         "markup_percent": 0,
-        "fixed_fee": null,
+        "fixed_fee": 0,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
         "atm_fee": null,
@@ -10169,6 +10545,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -10185,7 +10562,7 @@
       "fx": {
         "rate_basis": null,
         "markup_percent": 0,
-        "fixed_fee": null,
+        "fixed_fee": 0,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
         "atm_fee": null,
@@ -10324,6 +10701,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -10340,7 +10718,7 @@
       "fx": {
         "rate_basis": null,
         "markup_percent": 0,
-        "fixed_fee": null,
+        "fixed_fee": 0,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
         "atm_fee": null,
@@ -10479,6 +10857,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -10495,7 +10874,7 @@
       "fx": {
         "rate_basis": null,
         "markup_percent": 0,
-        "fixed_fee": null,
+        "fixed_fee": 0,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
         "atm_fee": null,
@@ -10505,7 +10884,17 @@
       "rewards_url": null,
       "image_url": null,
       "last_verified": "2026-11-03",
-      "sources": [],
+      "sources": [
+        {
+          "id": "SRC_NW_PREMIER_SELECT_FX_001",
+          "type": "official_terms",
+          "url": "https://www.natwest.com/content/dam/natwest/personal/current-accounts/documents/NW-Fee-Information-Document.pdf",
+          "title": "NatWest Fee Information Document (Premier Select account)",
+          "published": "2026-12-01",
+          "last_checked": "2026-12-05",
+          "status": "verified"
+        }
+      ],
       "rules": [],
       "caps": [],
       "benefits": [],
@@ -10522,6 +10911,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -10687,6 +11077,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -10842,6 +11233,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -10945,6 +11337,7 @@
         }
       ],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "SANT_WE_E001",
@@ -11238,6 +11631,7 @@
         }
       ],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "SANT_REW_E001",
@@ -11347,6 +11741,7 @@
       "caps": [],
       "benefits": [],
       "accounts": [],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "SANT_AIO_E001",
@@ -11491,6 +11886,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "REV_STD_E001",
@@ -11657,6 +12053,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "REV_PLUS_E001",
@@ -11814,6 +12211,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "REV_PREM_E001",
@@ -11971,6 +12369,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "REV_METAL_E001",
@@ -12142,6 +12541,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "REV_ULTRA_E001",
@@ -12318,6 +12718,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "MONZO_AURA_E001",
@@ -12414,6 +12815,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "MONZO_FLEX_BUILD_E001",
@@ -12559,6 +12961,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": [
         {
           "id": "MONZO_FLEX_E001",
@@ -12613,7 +13016,17 @@
       "rewards_url": "https://monzo.com/current-account/personal",
       "image_url": "monzo_personal_debit.webp",
       "last_verified": "2026-11-03",
-      "sources": [],
+      "sources": [
+        {
+          "id": "SRC_MONZO_PERSONAL",
+          "type": "official_issuer_page",
+          "url": "https://monzo.com/current-account/personal",
+          "title": "Monzo Personal bank account",
+          "published": null,
+          "last_checked": "2026-11-03",
+          "status": "verified"
+        }
+      ],
       "rules": [
         {
           "id": "MONZO_PERSONAL_DEBIT_R001",
@@ -12679,6 +13092,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -13060,6 +13474,9 @@
           "required": true
         }
       ],
+      "reward_requirements": [
+        "Chase Saver Account(s)"
+      ],
       "eligibility": [
         {
           "id": "CHASE_E001",
@@ -13327,6 +13744,7 @@
           "required": false
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -13353,7 +13771,35 @@
       "rewards_url": "https://monzo.com/current-account/personal",
       "image_url": null,
       "last_verified": "2026-11-03",
-      "sources": [],
+      "sources": [
+        {
+          "id": "SRC_MONZO_PERSONAL",
+          "type": "official_issuer_page",
+          "url": "https://monzo.com/current-account/personal",
+          "title": "Monzo Personal bank account",
+          "published": null,
+          "last_checked": "2026-11-03",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_MONZO_EXTRA",
+          "type": "official_issuer_page",
+          "url": "https://monzo.com/current-account/extra",
+          "title": "Monzo Extra",
+          "published": null,
+          "last_checked": "2026-11-03",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_MONZO_EXTRA_TERMS",
+          "type": "official_terms",
+          "url": "https://monzo.com/legal/extra/terms-and-conditions",
+          "title": "Extra Terms and Conditions",
+          "published": "2026-08-04",
+          "last_checked": "2026-11-03",
+          "status": "verified"
+        }
+      ],
       "rules": [
         {
           "id": "MONZO_EXTRA_DEBIT_R000",
@@ -13428,6 +13874,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -13454,7 +13901,35 @@
       "rewards_url": "https://monzo.com/current-account/personal",
       "image_url": null,
       "last_verified": "2026-11-03",
-      "sources": [],
+      "sources": [
+        {
+          "id": "SRC_MONZO_PERSONAL",
+          "type": "official_issuer_page",
+          "url": "https://monzo.com/current-account/personal",
+          "title": "Monzo Personal bank account",
+          "published": null,
+          "last_checked": "2026-11-03",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_MONZO_PERKS",
+          "type": "official_issuer_page",
+          "url": "https://monzo.com/current-account/perks",
+          "title": "Monzo Perks",
+          "published": null,
+          "last_checked": "2026-11-03",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_MONZO_PERKS_TERMS",
+          "type": "official_terms",
+          "url": "https://monzo.com/legal/perks/terms-and-conditions",
+          "title": "Perks Terms and Conditions",
+          "published": "2026-08-13",
+          "last_checked": "2026-11-03",
+          "status": "verified"
+        }
+      ],
       "rules": [
         {
           "id": "MONZO_PERKS_DEBIT_R000",
@@ -13543,6 +14018,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     },
     {
@@ -13569,7 +14045,35 @@
       "rewards_url": "https://monzo.com/current-account/personal",
       "image_url": null,
       "last_verified": "2026-11-03",
-      "sources": [],
+      "sources": [
+        {
+          "id": "SRC_MONZO_PERSONAL",
+          "type": "official_issuer_page",
+          "url": "https://monzo.com/current-account/personal",
+          "title": "Monzo Personal bank account",
+          "published": null,
+          "last_checked": "2026-11-03",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_MONZO_MAX",
+          "type": "official_issuer_page",
+          "url": "https://monzo.com/current-account/max",
+          "title": "Monzo Max",
+          "published": null,
+          "last_checked": "2026-11-03",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_MONZO_MAX_TERMS",
+          "type": "official_terms",
+          "url": "https://monzo.com/legal/max/terms-and-conditions",
+          "title": "Max Terms and Conditions",
+          "published": "2026-08-13",
+          "last_checked": "2026-11-03",
+          "status": "verified"
+        }
+      ],
       "rules": [
         {
           "id": "MONZO_MAX_DEBIT_R000",
@@ -13679,6 +14183,7 @@
           "required": true
         }
       ],
+      "reward_requirements": [],
       "eligibility": []
     }
   ]
