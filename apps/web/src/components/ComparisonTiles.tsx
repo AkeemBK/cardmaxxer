@@ -16,7 +16,7 @@ const BADGE_LABEL: Record<TileBadge, string> = {
 };
 
 const SHELL = "flex h-full w-full flex-col rounded-2xl bg-white p-5";
-const TILE = "tile-in flex w-[82%] shrink-0 snap-start md:grid md:h-auto md:w-auto md:grid-rows-subgrid md:row-span-6";
+const TILE = "tile-in flex h-full w-[82%] shrink-0 snap-start md:w-auto";
 
 export function SearchPrompt() {
   return (
@@ -213,7 +213,7 @@ function CardTile({
   ];
 
   return (
-    <article className={`${SHELL} md:grid md:grid-rows-subgrid md:row-span-6 ${winner ? "ring-2 ring-clay" : "ring-1 ring-stone-200"}`}>
+    <article className={`${SHELL} ${winner ? "ring-2 ring-clay" : "ring-1 ring-stone-200"}`}>
       <div className="flex flex-wrap gap-1.5">
         {tile.badges.map((b) => (
           <span
@@ -225,7 +225,7 @@ function CardTile({
         ))}
       </div>
 
-      <div className="mt-4">
+      <div className="mt-4 flex h-36 shrink-0 items-center justify-center overflow-hidden">
         <CardArt card={r.card} size="lg" />
       </div>
 

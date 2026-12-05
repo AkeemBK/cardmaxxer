@@ -23,6 +23,7 @@ Last updated: 2026-12-05
 
 ## Shipped
 
+- 2026-12-05: The three result cards stay the same height, and the pictures stay one size. The log-in box fills its column. Sent to the pull request 13 preview. Not on the live site until that request is merged.
 - 2026-12-05: Akeem's card data from the shared copy was joined into the design branch. The new home page stays. On a card, the abroad line, a Chase Saver note, a cap note, and perks now show on the tile. Shop logos are included. Checked on this computer. Not on the live site until pull request 13 is merged.
 - 2026-12-04: On a card, "The same number is used by…" now sits under the points balance, above Change balance. It no longer sits under the personalised offers. Checked on American Express Rewards and The Platinum Card. The 2,568 balance was not changed. On this design branch. Not on the live site.
 - 2026-12-04: Personalised offers in the wallet start folded. The heading shows the soonest shop and a Show button. Show opens the list. Tapping the heading folds it again. There is no Hide button. On an offer, the button says Edit. Add a shop also opens the list. Inside, each offer is one short row, and five or more show the three ending soonest, with Show all. Checked on this computer. The saved Tesco offers and the 2,568 balance were not changed. On this design branch. Not on the live site.

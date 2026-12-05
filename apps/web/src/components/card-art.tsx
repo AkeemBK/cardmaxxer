@@ -38,7 +38,7 @@ export function CardArt({ card, size }: { card: Pick<Card, "name" | "issuer" | "
 
   if (size === "lg") {
     return (
-      <div className="flex h-36 w-full items-center justify-center">
+      <div className="flex h-36 max-h-36 w-full shrink-0 items-center justify-center overflow-hidden">
         {showImage ? (
           // Pictures are transparent PNGs. No frame, so the shadow follows the card shape.
           // eslint-disable-next-line @next/next/no-img-element
@@ -46,7 +46,7 @@ export function CardArt({ card, size }: { card: Pick<Card, "name" | "issuer" | "
             src={srcOf(url!)}
             alt={card.name ?? "Card"}
             onError={() => setFailed(true)}
-            className="max-h-full max-w-full object-contain drop-shadow-[0_14px_18px_rgba(21,36,51,0.22)]"
+            className="max-h-36 max-w-full object-contain drop-shadow-[0_14px_18px_rgba(21,36,51,0.22)]"
           />
         ) : (
           <Placeholder card={card} size="lg" />
