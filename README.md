@@ -41,7 +41,7 @@ The admin page is at `/admin`. Site analytics cover the live site. Separate bar 
 
 On the admin page, the **Admins** section adds or removes an email. It asks for the private password `ADMIN_ANALYTICS_PASSWORD` (at least 12 characters). Keep that password in Vercel, or in `apps/web/.env.local` on a computer. Never put it in GitHub. Changes on a computer save in the private file `apps/web/data/admin-emails.json`, which Git ignores. `ADMIN_EMAILS` is the starting list, comma-separated. Its name must not start with `NEXT_PUBLIC_`.
 
-On a computer running the site locally, open `/admin` while signed in and click **Make this account an admin on this computer**. That button is absent on the live site.
+An account is an admin only when its email is on that private list. There is no button to make the signed-in account an admin.
 
 ## Site analytics
 

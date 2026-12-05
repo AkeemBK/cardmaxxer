@@ -15,6 +15,7 @@ import { usePromos } from "@/lib/promos";
 import { useWallet } from "@/lib/wallet";
 import ComparisonTiles, { TileSkeleton } from "@/components/ComparisonTiles";
 import HomeIntro, { HomePoints } from "@/components/HomeIntro";
+import ShopLogo from "@/components/ShopLogo";
 
 function SaveCards({ count, loggedIn, onOpen }: { count: number; loggedIn: boolean; onOpen: () => void }) {
   const saved = loggedIn && count > 0;
@@ -232,10 +233,13 @@ export default function ShopSearch({ data }: { data: SiteData }) {
           Shop
         </label>
         {merchant ? (
-          <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-1.5">
-            <span className="text-stone-950">
-              <span className="font-medium">{merchant.name}</span>
-              {merchant.group && <span className="text-stone-500"> · {merchant.group}</span>}
+          <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2">
+            <span className="flex min-w-0 items-center gap-3 text-stone-950">
+              <ShopLogo id={merchant.id} name={merchant.name} />
+              <span className="min-w-0 truncate">
+                <span className="font-medium">{merchant.name}</span>
+                {merchant.group && <span className="text-stone-500"> · {merchant.group}</span>}
+              </span>
             </span>
             <button
               type="button"
@@ -302,10 +306,13 @@ export default function ShopSearch({ data }: { data: SiteData }) {
                         choose(m);
                         setListOpen(false);
                       }}
-                      className={`w-full px-4 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-clay ${index === active ? "bg-stone-100" : "hover:bg-stone-50"}`}
+                      className={`flex w-full items-center gap-3 px-3 py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-clay ${index === active ? "bg-stone-100" : "hover:bg-stone-50"}`}
                     >
-                      <span className="font-medium text-stone-900">{m.name}</span>
-                      {m.group && <span className="text-sm text-stone-500"> · {m.group}</span>}
+                      <ShopLogo id={m.id} name={m.name} />
+                      <span className="min-w-0">
+                        <span className="font-medium text-stone-900">{m.name}</span>
+                        {m.group && <span className="text-sm text-stone-500"> · {m.group}</span>}
+                      </span>
                     </button>
                   </li>
                 ))}
