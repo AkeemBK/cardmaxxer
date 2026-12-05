@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import type { Card, Program } from "@engine";
 import CardEditor from "@/components/CardEditor";
+import { CardArt } from "@/components/card-art";
 import { blankDraft, draftFromCard, mergeCards, useCardEdits, type CardDraft } from "@/lib/card-edits";
 
 export default function AdminCards({ cards, programs }: { cards: Card[]; programs: Program[] }) {
@@ -118,13 +119,16 @@ export default function AdminCards({ cards, programs }: { cards: Card[]; program
               const status = [disabled ? "Disabled" : "", archived ? "Archived" : "", added ? "Added on this computer" : ""].filter(Boolean).join(" · ");
               return (
                 <li key={card.id} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
-                    <p className="font-medium leading-snug">{card.name ?? "Unnamed card"}</p>
-                    <p className="text-sm text-stone-500">
-                      {card.issuer ?? "Issuer unknown"}
-                      {program?.name ? ` · ${program.name}` : ""}
-                      {status ? ` · ${status}` : ""}
-                    </p>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <CardArt card={card} size="sm" />
+                    <div className="min-w-0">
+                      <p className="font-medium leading-snug">{card.name ?? "Unnamed card"}</p>
+                      <p className="text-sm text-stone-500">
+                        {card.issuer ?? "Issuer unknown"}
+                        {program?.name ? ` · ${program.name}` : ""}
+                        {status ? ` · ${status}` : ""}
+                      </p>
+                    </div>
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-x-4 gap-y-2">
                     <button type="button" onClick={() => openExisting(card)} className="text-sm font-medium text-clay-ink underline decoration-clay/40 underline-offset-4">

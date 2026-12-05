@@ -16,8 +16,8 @@ export function PointsHeld({
   if (amount === undefined) return null;
   const unit = program.currency ?? program.name ?? "points";
   return (
-    <p className="mt-1 text-sm font-semibold leading-snug text-stone-900">
-      You have {amount.toLocaleString("en-GB")} {unit}
+    <p className="text-stone-800">
+      <span className="font-semibold tabular-nums text-stone-950">{amount.toLocaleString("en-GB")}</span> {unit}
     </p>
   );
 }

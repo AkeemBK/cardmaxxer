@@ -11,7 +11,13 @@ export const metadata: Metadata = {
 export default function LoginPage() {
   return (
     <PageFrame>
-      <Suspense fallback={<div className="h-80 animate-pulse rounded-3xl bg-white motion-reduce:animate-none" aria-hidden />}>
+      <Suspense
+        fallback={
+          <div className="h-80 animate-pulse rounded-3xl bg-white motion-reduce:animate-none" role="status" aria-live="polite">
+            <p className="sr-only">Loading sign up</p>
+          </div>
+        }
+      >
         <LoginForm />
       </Suspense>
     </PageFrame>

@@ -3,6 +3,7 @@
 // What one point is worth, for the signed-in person only. Saved on this device. Guests keep the default.
 
 import { useCallback, useSyncExternalStore } from "react";
+import { canAccess } from "@/lib/access-rules";
 
 const KEY = "cardmaxxer.point-values.v1";
 const EVENT = "cardmaxxer-point-values-change";
@@ -57,7 +58,7 @@ export function usePointValues(email: string | null) {
 
   const setValue = useCallback(
     (programId: string, pence: number | null) => {
-      if (!email) return;
+      if (!email || !canAccess({ email }, email, "write", "pointValue")) return;
       const all = parse(read());
       const mine = { ...(all[email] ?? {}) };
       if (pence === null) {
