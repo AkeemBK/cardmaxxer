@@ -491,7 +491,14 @@ const cards = R("Cards").map((c) => {
 
   const rules = rulesByCard.get(c.card_id) ?? [];
   const everyday = rules.filter((r) => EVERYDAY_TYPES.has(r.type));
-  const hasBase = everyday.some((r) => (r.type === "base" || r.type === "tier") && r.calculation_method !== "user_input_required");
+  // An "everywhere else" rule (category condition with <>, e.g. "not Tesco") also covers ordinary purchases.
+  const isEverywhereElse = (r) => {
+    const cats = r.conditions.filter((c) => c.type === "category");
+    return cats.length > 0 && cats.every((c) => c.operator === "<>" || c.operator === "not=");
+  };
+  const hasBase = everyday.some(
+    (r) => (r.type === "base" || r.type === "tier" || isEverywhereElse(r)) && r.calculation_method !== "user_input_required",
+  );
   if (!blank(c.reward_program_id) && !hasBase) {
     issue("blocks", "Reward_Rules", `new row for ${c.card_id}`, "rule_type", `${c.card_name} (${c.card_id}) has no "base" rule, so the site shows 0 rewards on ordinary purchases outside its bonus categories.`, 'If it does earn on ordinary purchases, add a base rule with the rate. If it earns nothing, add a base rule with reward_rate 0 to confirm.');
   }
