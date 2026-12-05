@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { recommend, evaluateCard, pickTiles } from "../src/index.ts";
+import { recommend, evaluateCard, pickTiles, balanceWorth, walletPointsValue } from "../src/index.ts";
 import type { Card, ComparisonTile, Condition, Data, Merchant, Program, Purchase, Rule } from "../src/index.ts";
 
 // ---------- tiny builders for fake test data ----------
@@ -398,6 +398,77 @@ test("perks are not added into the pound return", () => {
   const r = one(card({ benefits: [{ id: "B", type: "insurance", name: "Travel insurance", value: 275, unit: "GBP/year (advertised value)" }] }));
   assert.equal(r.netAmount, 1);
   assert.ok(r.parts.every((p) => p.amount !== 275));
+});
+
+test("a saved points balance uses the same pence as a search", () => {
+  const own: Program = {
+    id: "own", name: "Own", type: "points", currency: "Own points",
+    conversions: [{ id: "O", to_program_id: "cashback_gbp", pence_per_unit: 1, type: "cardmaxxer_valuation", card_ids: null }],
+  };
+  const valued = card({ id: "gold", reward_program_id: "own", rules: [rule({ program_id: "own", rate: 1, rate_unit: "points_per_pound" })] });
+  const bundle = (cards: Card[]): Data => ({ cards, merchants: [], programs: [...programs, own], memberships: [] });
+  const search = evaluateCard(valued, buy(), bundle([valued]));
+  const held = balanceWorth(valued, bundle([valued]).programs, 2568);
+  assert.equal(held?.pence, search.pointValue?.pence);
+  assert.equal(held?.pounds, 25.68);
+  assert.equal(held?.how, " (Cardmaxxer valuation)");
+  assert.ok(search.maths.some((m) => m.includes("1p each") && m.includes("Cardmaxxer valuation")));
+
+  const yours = evaluateCard(valued, buy(), bundle([valued]), { own: 2 });
+  const heldYours = balanceWorth(valued, bundle([valued]).programs, 2568, { own: 2 });
+  assert.equal(heldYours?.pence, yours.pointValue?.pence);
+  assert.equal(heldYours?.source, "yours");
+  assert.equal(heldYours?.pounds, 51.36);
+
+  const premiumOnly: Program = {
+    id: "yon", name: "Yon", type: "points", currency: "Yon points",
+    conversions: [{ id: "Y", to_program_id: "cashback_gbp", pence_per_unit: 0.1, type: "cardmaxxer_valuation", card_ids: ["premium"] }],
+  };
+  const freeYon = card({ id: "free-yon", reward_program_id: "yon", rules: [rule({ program_id: "yon", rate: 1, rate_unit: "points_per_pound" })] });
+  const premium = card({ id: "premium", reward_program_id: "yon", rules: [rule({ program_id: "yon", rate: 1, rate_unit: "points_per_pound" })] });
+  const yonData = (cards: Card[]): Data => ({ cards, merchants: [], programs: [premiumOnly], memberships: [] });
+  assert.equal(evaluateCard(freeYon, buy(), yonData([freeYon])).pointValue, null);
+  assert.equal(balanceWorth(freeYon, yonData([freeYon]).programs, 1000)?.pounds, null);
+  const premiumSearch = evaluateCard(premium, buy(), yonData([premium]));
+  const premiumHeld = balanceWorth(premium, yonData([premium]).programs, 1000);
+  assert.equal(premiumHeld?.pence, premiumSearch.pointValue?.pence);
+  assert.equal(premiumHeld?.pounds, 1);
+
+  const airCard = card({ id: "aircard", reward_program_id: "air", rules: [rule({ program_id: "air", rate: 1, rate_unit: "points_per_pound" })] });
+  assert.equal(evaluateCard(airCard, buy(), data([airCard])).pointValue, null);
+  assert.equal(balanceWorth(airCard, programs, 150)?.pounds, null);
+  assert.equal(balanceWorth(card({}), programs, 10), null);
+});
+
+test("a wallet total counts a shared points balance once and leaves out an unknown rate", () => {
+  const own: Program = {
+    id: "own", name: "Own", type: "points", currency: "Own points",
+    conversions: [{ id: "O", to_program_id: "cashback_gbp", pence_per_unit: 1, type: "cardmaxxer_valuation", card_ids: null }],
+  };
+  const gold = card({ id: "gold", reward_program_id: "own", rules: [rule({ program_id: "own", rate: 1, rate_unit: "points_per_pound" })] });
+  const platinum = card({ id: "plat", name: "Platinum", reward_program_id: "own", rules: [rule({ program_id: "own", rate: 1, rate_unit: "points_per_pound" })] });
+  const airCard = card({ id: "aircard", reward_program_id: "air", rules: [rule({ program_id: "air", rate: 1, rate_unit: "points_per_pound" })] });
+  const list = [...programs, own];
+  const total = walletPointsValue([gold, platinum, airCard, card({})], list, { own: 2568, air: 100 });
+  assert.equal(total.pounds, 25.68);
+  assert.equal(total.lines.length, 2);
+  assert.equal(total.lines.find((line) => line.programId === "own")?.pounds, balanceWorth(gold, list, 2568)?.pounds);
+  assert.equal(total.lines.find((line) => line.programId === "air")?.reason, "unknown");
+  assert.equal(walletPointsValue([gold], list, {}, ).pounds, null);
+
+  const yours = walletPointsValue([gold, platinum], list, { own: 2568 }, { own: 2 });
+  assert.equal(yours.pounds, balanceWorth(gold, list, 2568, { own: 2 })?.pounds);
+
+  const premiumOnly: Program = {
+    id: "yon", name: "Yon", type: "points", currency: "Yon points",
+    conversions: [{ id: "Y", to_program_id: "cashback_gbp", pence_per_unit: 0.1, type: "cardmaxxer_valuation", card_ids: ["premium"] }],
+  };
+  const freeYon = card({ id: "free-yon", reward_program_id: "yon", rules: [rule({ program_id: "yon", rate: 1, rate_unit: "points_per_pound" })] });
+  const premium = card({ id: "premium", reward_program_id: "yon", rules: [rule({ program_id: "yon", rate: 1, rate_unit: "points_per_pound" })] });
+  const mixed = walletPointsValue([freeYon, premium], [premiumOnly], { yon: 1000 });
+  assert.equal(mixed.pounds, null);
+  assert.equal(mixed.lines[0]?.reason, "varies");
+  assert.equal(walletPointsValue([premium], [premiumOnly], { yon: 1000 }).pounds, 1);
 });
 
 test("a signed-in value replaces the default pence per point", () => {

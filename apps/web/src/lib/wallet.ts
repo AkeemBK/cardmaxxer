@@ -1,6 +1,7 @@
 // "My wallet": the list of card IDs the signed-in person has ticked.
 // Saved only in this browser, one list per email. Never sent anywhere. No card numbers, just product IDs.
 import { useCallback, useSyncExternalStore } from "react";
+import { canAccess } from "@/lib/access-rules";
 
 const LEGACY_KEY = "cardmaxxer.wallet.v1";
 const MIGRATED = "cardmaxxer.wallet.migrated.v1";
@@ -72,7 +73,7 @@ export function useWallet(validIds: Set<string>, email: string | null) {
 
   const save = useCallback(
     (next: string[]) => {
-      if (!key) return;
+      if (!email || !key || !canAccess({ email }, email, "write", "wallet")) return;
       try {
         window.localStorage.setItem(key, JSON.stringify([...new Set(next)]));
       } catch {
@@ -80,7 +81,7 @@ export function useWallet(validIds: Set<string>, email: string | null) {
       }
       window.dispatchEvent(new Event(EVENT));
     },
-    [key],
+    [email, key],
   );
 
   const toggle = useCallback(

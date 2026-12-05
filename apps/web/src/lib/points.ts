@@ -3,6 +3,7 @@
 // Points balances the person typed. Saved only in this browser, against their email. Never sent anywhere.
 
 import { useCallback, useSyncExternalStore } from "react";
+import { canAccess } from "@/lib/access-rules";
 
 const KEY = "cardmaxxer.points.v1";
 const EVENT = "cardmaxxer-points-change";
@@ -60,7 +61,7 @@ export function usePoints(email: string | null) {
 
   const setBalance = useCallback(
     (programId: string, value: number | null) => {
-      if (!email) return;
+      if (!email || !canAccess({ email }, email, "write", "points")) return;
       if (value !== null && (!Number.isInteger(value) || value < 0 || value > MAX)) return;
       const all = parse(read());
       const mine = { ...(all[email] ?? {}) };

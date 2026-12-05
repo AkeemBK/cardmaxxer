@@ -6,16 +6,10 @@ import type { Card, Program } from "@engine";
 import { useAccount } from "@/lib/account";
 import { useAdmin } from "@/lib/admin";
 import AdminCards from "@/components/AdminCards";
+import AdminEmails from "@/components/AdminEmails";
+import SiteAnalytics from "@/components/SiteAnalytics";
 import { mergeCards, useCardEdits } from "@/lib/card-edits";
-import { useUsage } from "@/lib/usage";
 import { useWalletCharts, type ChartRow } from "@/lib/wallet-stats";
-
-const USAGE_ROWS = [
-  ["search_performed", "Searches"],
-  ["card_recommended", "Recommendations shown"],
-  ["wallet_card_added", "Cards added to a wallet"],
-  ["points_saved", "Points balances saved"],
-] as const;
 
 function Bars({ rows }: { rows: ChartRow[] }) {
   const max = Math.max(1, ...rows.map((row) => row.count));
@@ -44,12 +38,11 @@ function Bars({ rows }: { rows: ChartRow[] }) {
 export default function AdminPage({ cards, programs }: { cards: Card[]; programs: Program[] }) {
   const account = useAccount();
   const admin = useAdmin(account.email);
-  const usage = useUsage();
   const edits = useCardEdits();
   const merged = useMemo(() => mergeCards(cards, edits.drafts), [cards, edits.drafts]);
   const validIds = useMemo(() => new Set(merged.map((card) => card.id)), [merged]);
   const walletCharts = useWalletCharts(validIds, programs);
-  const ready = account.ready && admin.ready && usage.ready && edits.ready && walletCharts.ready;
+  const ready = account.ready && admin.ready && edits.ready && walletCharts.ready;
   const charts = walletCharts.charts;
 
   if (!ready) {
@@ -80,15 +73,6 @@ export default function AdminPage({ cards, programs }: { cards: Card[]; programs
         <p className="mt-4 text-base leading-relaxed text-stone-600">
           Signed in as {account.email}. This account is not an admin, so the usage numbers and the card list stay closed.
         </p>
-        {process.env.NODE_ENV === "development" && (
-          <button
-            type="button"
-            onClick={admin.grant}
-            className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-clay px-5 text-sm font-medium text-white hover:bg-clay-deep"
-          >
-            Make this account an admin on this computer
-          </button>
-        )}
       </section>
     );
   }
@@ -99,23 +83,9 @@ export default function AdminPage({ cards, programs }: { cards: Card[]; programs
       <div className="mt-4 h-1 w-12 rounded-full bg-clay" aria-hidden />
       <p className="mt-4 text-base leading-relaxed text-stone-600">Signed in as {account.email}.</p>
 
-      <section className="mt-8 rounded-3xl bg-white p-5 ring-1 ring-stone-200 sm:p-6" aria-labelledby="usage-title">
-        <h2 id="usage-title" className="text-xl font-semibold tracking-tight">
-          Usage on this browser
-        </h2>
-        <div className="mt-4 h-1 w-12 rounded-full bg-clay" aria-hidden />
-        <p className="mt-4 text-base leading-relaxed text-stone-600">
-          Whole-site usage is not connected yet, so these numbers are only what happened in this browser. Other people&apos;s visits are not included.
-        </p>
-        <dl className="mt-5 grid gap-3 sm:grid-cols-2">
-          {USAGE_ROWS.map(([key, label]) => (
-            <div key={key} className="rounded-2xl bg-paper px-4 py-3 ring-1 ring-stone-200">
-              <dt className="text-sm text-stone-600">{label}</dt>
-              <dd className="mt-1 text-2xl font-semibold tabular-nums">{usage.counts[key].toLocaleString("en-GB")}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <AdminEmails signedInEmail={account.email} />
+
+      <SiteAnalytics />
 
       {charts && (
         <>

@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { logOut, useAccount } from "@/lib/account";
 import { useAdmin } from "@/lib/admin";
+import { ChangeCounting } from "@/components/ConsentBanner";
 
 function Logo() {
   return (
@@ -47,19 +48,16 @@ export default function SiteHeader({ tone = "paper" }: { tone?: "paper" | "on-cl
 
   return (
     <header className={onClay ? "relative z-20" : "relative z-20 border-b border-stone-200 bg-white"}>
-      <div className="mx-auto flex w-full max-w-2xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4">
+      <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
         <div className="flex items-center gap-2">
           <Link
             href="/"
-            className="flex items-center gap-3 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
+            className={`flex items-center gap-3 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${onClay ? "focus-visible:outline-white" : "focus-visible:outline-clay"}`}
           >
-            <span className="rounded-2xl bg-white p-1 shadow-[0_8px_24px_rgba(12,22,34,0.18)]">
+            <span className={onClay ? "rounded-xl bg-white p-0.5" : undefined}>
               <Logo />
             </span>
             <span className={`text-lg font-semibold tracking-tight ${onClay ? "text-white" : "text-stone-900"}`}>Cardmaxxer</span>
-          </Link>
-          <Link href="/" className={quietClass} aria-current={pathname === "/" ? "page" : undefined}>
-            Home
           </Link>
         </div>
         {account.ready ? (
@@ -70,7 +68,11 @@ export default function SiteHeader({ tone = "paper" }: { tone?: "paper" | "on-cl
                   Admin
                 </Link>
               )}
-              <Link href="/wallet" className={walletClass} aria-current={pathname === "/wallet" ? "page" : undefined}>
+              <Link
+                href="/wallet"
+                className={pathname === "/wallet" ? quietClass : walletClass}
+                aria-current={pathname === "/wallet" ? "page" : undefined}
+              >
                 Your wallet
               </Link>
               <button type="button" onClick={onLogOut} className={quietClass}>
@@ -92,9 +94,14 @@ export default function SiteHeader({ tone = "paper" }: { tone?: "paper" | "on-cl
 
 export function PageFrame({ children }: { children: ReactNode }) {
   return (
-    <main className="flex-1">
-      <SiteHeader />
-      <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:py-10">{children}</div>
+    <main className="flex-1 bg-paper">
+      <div className="bg-stone-950">
+        <SiteHeader tone="on-clay" />
+      </div>
+      <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:py-10">
+        {children}
+        <ChangeCounting />
+      </div>
     </main>
   );
 }

@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* Hover colour changes only on a mouse. A finger tap should not leave a button looking stuck. */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
 /* Calm blue-grey page, deep ink, and a bright blue accent. */
 @theme {
   --color-paper: #e7eef6;
@@ -32,14 +41,134 @@
   --color-emerald-800: #1f5c38;
 
   --color-red-700: #9b2c2c;
+
+  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, "Times New Roman", serif;
 }
 
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans);
   background-color: var(--color-paper);
   color: var(--color-stone-900);
 }
 
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Press feedback. Text links are left alone so a sentence does not squirm when clicked. */
+button,
+a.inline-flex {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+button:active:not(:disabled),
+a.inline-flex:active {
+  transform: scale(0.97);
+}
+
+/* Arrow keys move the shop highlight. That must stay instant. */
+button[role="option"] {
+  transition: transform 160ms var(--ease-out);
+}
+
+.shop-menu {
+  transform-origin: top center;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+.tile-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.tile-in:nth-child(2) {
+  transition-delay: 45ms;
+}
+
+.tile-in:nth-child(3) {
+  transition-delay: 90ms;
+}
+
+.sheet-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 280ms var(--ease-out),
+    transform 280ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.consent-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 ::selection {
   background: #d6e4f7;
+}
+
+input,
+textarea {
+  caret-color: var(--color-clay);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  a.inline-flex,
+  .shop-menu,
+  .tile-in,
+  .consent-in,
+  .sheet-in {
+    transition: opacity 180ms ease;
+    transform: none;
+  }
+
+  button:active:not(:disabled),
+  a.inline-flex:active {
+    transform: none;
+  }
+
+  .shop-menu,
+  .tile-in,
+  .consent-in,
+  .sheet-in {
+    @starting-style {
+      opacity: 0;
+      transform: none;
+    }
+  }
+
+  .tile-in:nth-child(2),
+  .tile-in:nth-child(3) {
+    transition-delay: 0ms;
+  }
 }

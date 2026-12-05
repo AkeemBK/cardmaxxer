@@ -2,7 +2,7 @@
   "name": "cardmaxxer",
   "private": true,
   "scripts": {
-    "test": "npm --prefix packages/engine test",
+    "test": "npm --prefix packages/engine test && node --test --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON apps/web/src/lib/access-rules.test.ts apps/web/src/lib/merchant-logos.test.mjs scripts/merchant-icon-match.test.mjs",
     "import-sheet": "node scripts/import-sheet.mjs"
   }
 }
