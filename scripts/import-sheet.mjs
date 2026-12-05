@@ -165,6 +165,9 @@ const sourcesByCard = new Map();
 const sourcesByRule = new Map();
 for (const s of R("Sources")) {
   const tab = "Sources", row = s._row;
+  // Founder decision 2026-12-05: user-supplied evidence (e.g. screenshots) is private research,
+  // kept in the Sheet but never shown on the site and never flagged for a missing link.
+  if (text(s.source_type) === "user_supplied") continue;
   mustExist(cardIds, s.card_id, tab, row, "card_id", "card in the Cards tab");
   if (!blank(s.rule_id) && !ruleIds.has(s.rule_id)) {
     issue("fix", tab, row, "rule_id", `"${String(s.rule_id).slice(0, 60)}" doesn't match any rule in Reward_Rules.`, "Put a rule_id from Reward_Rules here, or leave blank for a card-level source.");
@@ -537,6 +540,15 @@ const cards = R("Cards").map((c) => {
       fixed_fee_currency: text(c.fx_fixed_fee_currency),
       weekend_markup_percent: num(c.fx_weekend_markup_percent, tab, row, "fx_weekend_markup_percent", "percentPoints"),
       atm_fee: text(c.fx_atm_fee),
+      // good / medium / poor / unknown, from the formula in the Sheet's fx_score column.
+      score: (() => {
+        const v = text(c.fx_score)?.toLowerCase() ?? null;
+        if (v && !["good", "medium", "poor", "unknown"].includes(v)) {
+          issue("fix", tab, row, "fx_score", `"${c.fx_score}" should be good, medium, poor or unknown.`, "Check the formula in this cell.");
+          return null;
+        }
+        return v === "unknown" ? null : v;
+      })(),
     },
     notes: text(c.general_notes),
     terms_url: terms,

@@ -20,7 +20,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": 0,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": "https://www.yonder.com/docs/account-terms-1-1",
       "rewards_url": "https://www.yonder.com/credit-cards/free-credit-card",
@@ -383,7 +384,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": 0,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": "https://www.yonder.com/docs/account-terms-1-1",
       "rewards_url": "https://www.yonder.com/credit-cards/premium-credit-card",
@@ -803,7 +805,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": 0,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": "https://www.yonder.com/docs/account-terms-1-1",
       "rewards_url": "https://www.yonder.com/debit-cards/free-debit-card",
@@ -827,15 +830,6 @@
           "published": null,
           "last_checked": "2026-11-02",
           "status": "conflicting"
-        },
-        {
-          "id": "SRC_YONDER_FD_USER_SCREENSHOT",
-          "type": "user_supplied",
-          "url": null,
-          "title": "User-provided screenshot — Yonder Free Debit welcome offer",
-          "published": null,
-          "last_checked": "2026-11-02",
-          "status": "verified"
         }
       ],
       "rules": [
@@ -1184,7 +1178,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": 0,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": "https://www.yonder.com/docs/account-terms-1-1",
       "rewards_url": "https://www.yonder.com/debit-cards/premium-debit-card",
@@ -1595,7 +1590,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": null,
       "rewards_url": "https://www.americanexpress.com/en-gb/credit-cards/platinum-cashback-everyday-credit-card/",
@@ -2006,7 +2002,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": null,
       "rewards_url": "https://www.americanexpress.com/en-gb/credit-cards/platinum-card/",
@@ -2215,7 +2212,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": null,
       "rewards_url": "https://www.americanexpress.com/en-gb/credit-cards/gold-credit-card/",
@@ -2588,7 +2586,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": null,
       "rewards_url": "https://www.americanexpress.com/en-gb/credit-cards/platinum-cashback-credit-card/",
@@ -2839,7 +2838,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": null,
       "rewards_url": "https://www.americanexpress.com/en-gb/credit-cards/ba-credit-card/",
@@ -2943,7 +2943,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": null,
       "rewards_url": "https://www.americanexpress.com/en-gb/credit-cards/ba-premium-plus-credit-card/",
@@ -3365,7 +3366,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": "https://www.americanexpress.com/en-gb/credit-cards/rewards-credit-card/",
       "rewards_url": "https://www.americanexpress.com/en-gb/credit-cards/rewards-credit-card/",
@@ -3511,7 +3513,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": "https://www.americanexpress.com/en-gb/credit-cards/nectar-credit-card/",
       "rewards_url": "https://www.americanexpress.com/en-gb/credit-cards/nectar-credit-card/",
@@ -3786,7 +3789,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": "https://www.americanexpress.com/en-gb/credit-cards/marriott-bonvoy-credit-card/",
       "rewards_url": "https://www.marriott.com/en-gb/credit-cards.mi",
@@ -4049,7 +4053,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": "https://www.americanexpress.com/en-gb/credit-cards/vitality-credit-card/",
       "rewards_url": "https://www.vitality.co.uk/rewards/partners/active-rewards/card/",
@@ -4417,7 +4422,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": "https://icm.aexp-static.com/Internet/internationalcardshop/en_gb/pdf/basic-card/Basic_Card_WG2_Sept_2013_TCs.pdf",
       "rewards_url": "https://www.americanexpress.com/en-gb/charge-cards/basic-card/",
@@ -4466,7 +4472,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": null
       },
       "terms_url": "https://www.barclays.co.uk/credit-cards/reward-cards/the-amazon-barclaycard/",
       "rewards_url": "https://www.barclays.co.uk/credit-cards/reward-cards/the-amazon-barclaycard/",
@@ -4783,7 +4790,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": null
       },
       "terms_url": "https://www.barclays.co.uk/credit-cards/avios-cards/barclaycard-avios/",
       "rewards_url": "https://www.barclays.co.uk/credit-cards/avios-cards/barclaycard-avios/",
@@ -4992,7 +5000,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": "https://www.barclays.co.uk/credit-cards/reward-cards/barclays-rewards/",
       "rewards_url": "https://www.barclays.co.uk/credit-cards/reward-cards/barclays-rewards/",
@@ -5136,7 +5145,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": null
       },
       "terms_url": "https://www.barclays.co.uk/credit-cards/credit-building-credit-cards/barclays-forward/",
       "rewards_url": "https://www.barclays.co.uk/credit-cards/credit-building-credit-cards/barclays-forward/",
@@ -5176,7 +5186,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": "https://www.barclays.co.uk/premier-banking/current-accounts/",
       "rewards_url": "https://www.barclays.co.uk/premier-banking/current-accounts/",
@@ -5588,7 +5599,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": "https://www.barclays.co.uk/current-accounts/bank-account/",
       "rewards_url": "https://www.barclays.co.uk/current-accounts/bank-account/",
@@ -5800,7 +5812,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": "https://www.hsbc.co.uk/credit-cards/products/purchase-card/",
       "rewards_url": null,
@@ -5849,7 +5862,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": "https://www.hsbc.co.uk/credit-cards/products/rewards/",
       "rewards_url": "https://www.hsbc.co.uk/credit-cards/products/rewards/faq/",
@@ -6101,7 +6115,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": "https://www.hsbc.co.uk/credit-cards/products/classic/",
       "rewards_url": null,
@@ -6150,7 +6165,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": "https://www.hsbc.co.uk/credit-cards/products/premier/",
       "rewards_url": "https://www.hsbc.co.uk/credit-cards/products/premier/",
@@ -6371,7 +6387,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": "https://www.hsbc.co.uk/credit-cards/products/premier-world-elite/",
       "rewards_url": "https://www.hsbc.co.uk/credit-cards/products/premier-world-elite/",
@@ -6592,7 +6609,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": "https://www.hsbc.co.uk/credit-cards/products/student/",
       "rewards_url": null,
@@ -6655,7 +6673,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": "https://www.hsbc.co.uk/current-accounts/products/bank-account/",
       "rewards_url": null,
@@ -6740,7 +6759,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": "https://www.hsbc.co.uk/current-accounts/products/premier/",
       "rewards_url": null,
@@ -6818,7 +6838,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": 0,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": "https://www.chase.co.uk/gb/en/product/chase-credit-card/",
       "rewards_url": "https://www.chase.co.uk/gb/en/product/2-percent-cashback/",
@@ -7200,7 +7221,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": null
       },
       "terms_url": "https://www.johnlewismoney.com/partnership-credit-card/terms-and-conditions",
       "rewards_url": "https://www.johnlewismoney.com/partnership-credit-card",
@@ -7669,7 +7691,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": null
       },
       "terms_url": "https://www.marksandspencer.com/c/money/credit-card/rewards",
       "rewards_url": "https://www.marksandspencer.com/c/money/credit-card/rewards",
@@ -7792,7 +7815,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": null
       },
       "terms_url": "https://www.marksandspencer.com/c/money/credit-card/purchase-plus",
       "rewards_url": "https://www.marksandspencer.com/c/money/credit-card/purchase-plus",
@@ -7852,7 +7876,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": null
       },
       "terms_url": "https://www.tescobank.com/credit-cards/all-round-credit-card/",
       "rewards_url": "https://www.tescobank.com/credit-cards/rewards/",
@@ -8044,7 +8069,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": null
       },
       "terms_url": "https://uk.virginmoney.com/cards/products/vaa-cards/",
       "rewards_url": "https://uk.virginmoney.com/cards/vaa-cards/reward-terms/",
@@ -8371,7 +8397,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": null
       },
       "terms_url": "https://uk.virginmoney.com/cards/products/vaa-cards/",
       "rewards_url": "https://uk.virginmoney.com/cards/vaa-cards/reward-plus-terms/",
@@ -8698,7 +8725,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": null
       },
       "terms_url": "https://uk.virginmoney.com/cards/products/all-round-cards/",
       "rewards_url": "https://uk.virginmoney.com/service/rewards/virgin-money-cashback/terms/",
@@ -8832,7 +8860,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": "https://uk.virginmoney.com/cards/products/travel-cards/",
       "rewards_url": "https://uk.virginmoney.com/service/rewards/virgin-money-cashback/terms/",
@@ -8966,7 +8995,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": "https://www.lloydsbank.com/credit-cards/ultra.html",
       "rewards_url": "https://www.lloydsbank.com/credit-cards/ultra.html",
@@ -9113,7 +9143,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": "https://www.lloydsbank.com/credit-cards/mastercard-world-elite.html",
       "rewards_url": "https://www.lloydsbank.com/credit-cards/mastercard-world-elite.html",
@@ -9264,7 +9295,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": null
       },
       "terms_url": "https://www.lloydsbank.com/credit-cards/everyday-spending.html",
       "rewards_url": "https://www.lloydsbank.com/credit-cards/everyday-spending.html",
@@ -9304,7 +9336,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "poor"
       },
       "terms_url": "https://www.lloydsbank.com/credit-cards/large-purchase.html",
       "rewards_url": null,
@@ -9353,7 +9386,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": null
       },
       "terms_url": "https://www.lloydsbank.com/current-accounts/help-and-guidance/debit-cards.html",
       "rewards_url": null,
@@ -9393,7 +9427,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": "https://www.natwest.com/credit-cards/travel-reward-credit-card.html",
       "rewards_url": "https://www.natwest.com/myrewards/terms-and-exclusions.html",
@@ -9555,7 +9590,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": "https://www.natwest.com/credit-cards/the-natwest-credit-card.html",
       "rewards_url": null,
@@ -9595,7 +9631,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": null
       },
       "terms_url": "https://www.natwest.com/credit-cards/reward-credit-card.html",
       "rewards_url": "https://www.natwest.com/myrewards/terms-and-exclusions.html",
@@ -9759,7 +9796,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": "https://www.natwest.com/credit-cards/reward-black-credit-card.html",
       "rewards_url": "https://www.natwest.com/myrewards/terms-and-exclusions.html",
@@ -9923,7 +9961,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": null
       },
       "terms_url": null,
       "rewards_url": null,
@@ -9975,7 +10014,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": null,
       "rewards_url": "https://www.natwest.com/myrewards/terms-and-exclusions.html",
@@ -10148,7 +10188,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": null,
       "rewards_url": "https://www.natwest.com/myrewards/terms-and-exclusions.html",
@@ -10302,7 +10343,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": null,
       "rewards_url": "https://www.natwest.com/myrewards/terms-and-exclusions.html",
@@ -10456,7 +10498,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": null,
       "rewards_url": null,
@@ -10498,7 +10541,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": null,
       "rewards_url": "https://www.natwest.com/myrewards/terms-and-exclusions.html",
@@ -10662,7 +10706,8 @@
         "fixed_fee": null,
         "fixed_fee_currency": null,
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": null,
       "rewards_url": "https://www.natwest.com/myrewards/terms-and-exclusions.html",
@@ -10816,7 +10861,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": 0,
-        "atm_fee": "0"
+        "atm_fee": "0",
+        "score": "good"
       },
       "terms_url": "https://www.santander.co.uk/personal/credit-cards/santander-world-elite-mastercard",
       "rewards_url": "https://www.santander.co.uk/personal/credit-cards/santander-world-elite-mastercard",
@@ -10946,7 +10992,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": 0,
-        "atm_fee": "0"
+        "atm_fee": "0",
+        "score": "good"
       },
       "terms_url": "https://www.santander.co.uk/personal/credit-cards/santander-rewards-credit-card",
       "rewards_url": "https://www.santander.co.uk/personal/credit-cards/santander-rewards-credit-card",
@@ -11238,7 +11285,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": 0,
-        "atm_fee": "0"
+        "atm_fee": "0",
+        "score": "good"
       },
       "terms_url": "https://www.santander.co.uk/personal/credit-cards/all-in-one-credit-card",
       "rewards_url": "https://www.santander.co.uk/personal/credit-cards/all-in-one-credit-card",
@@ -11346,7 +11394,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": 1,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "medium"
       },
       "terms_url": "https://www.revolut.com/a-radically-better-account/",
       "rewards_url": "https://www.revolut.com/rev-points/",
@@ -11475,7 +11524,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": 0.5,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "medium"
       },
       "terms_url": "https://www.revolut.com/revolut-plus/",
       "rewards_url": "https://www.revolut.com/rev-points/",
@@ -11640,7 +11690,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": 0,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": "https://www.revolut.com/revolut-premium/",
       "rewards_url": "https://www.revolut.com/rev-points/",
@@ -11796,7 +11847,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": 0,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": "https://www.revolut.com/metal/",
       "rewards_url": "https://www.revolut.com/rev-points/",
@@ -11952,7 +12004,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": 0,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": "https://www.revolut.com/ultra-plan/",
       "rewards_url": "https://www.revolut.com/rev-points/",
@@ -12110,7 +12163,7 @@
       "name": "Monzo Aura",
       "issuer": "Monzo",
       "network": "Mastercard",
-      "card_type": null,
+      "card_type": "credit",
       "country": "UK",
       "status": "active",
       "reward_program_id": "cashback_gbp",
@@ -12122,7 +12175,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": 0,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": "https://monzo.com/credit-cards/aura",
       "rewards_url": "https://monzo.com/credit-cards/aura",
@@ -12311,7 +12365,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": 0,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": "https://monzo.com/credit-cards/flex-build",
       "rewards_url": "https://monzo.com/credit-cards/flex",
@@ -12406,7 +12461,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": 0,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": "https://monzo.com/credit-cards/flex",
       "rewards_url": "https://monzo.com/credit-cards/flex",
@@ -12550,7 +12606,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": 0,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": "good"
       },
       "terms_url": "https://monzo.com/current-account/personal",
       "rewards_url": "https://monzo.com/current-account/personal",
@@ -12641,7 +12698,8 @@
         "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": 0,
-        "atm_fee": "0"
+        "atm_fee": "0",
+        "score": "good"
       },
       "terms_url": "https://www.chase.co.uk/gb/en/product/chase-account/",
       "rewards_url": "https://www.chase.co.uk/gb/en/product/2-percent-cashback/",
@@ -13042,22 +13100,14 @@
         "fixed_fee": null,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
-        "atm_fee": null
+        "atm_fee": null,
+        "score": null
       },
       "terms_url": "https://www.barclays.co.uk/credit-cards/avios-cards/barclaycard-avios-plus/",
       "rewards_url": "https://www.barclays.co.uk/credit-cards/avios-cards/barclaycard-avios-plus/",
       "image_url": null,
       "last_verified": "2026-11-02",
       "sources": [
-        {
-          "id": "SRC_BCR_001",
-          "type": "user_supplied",
-          "url": "https://www.barclays.co.uk/current-accounts/blue-rewards/barclayscashback/#reference-2",
-          "title": "Barclays Cashback Rewards terms",
-          "published": "2026-09-17",
-          "last_checked": "2026-09-17",
-          "status": "needs_review"
-        },
         {
           "id": "SRC_BARCLAYS_AVIOS_PLUS_COMBO_001",
           "type": "official_issuer_page",
@@ -13275,6 +13325,358 @@
           "currency": "GBP",
           "relationship": "associated_account",
           "required": false
+        }
+      ],
+      "eligibility": []
+    },
+    {
+      "id": "monzo_extra_debit",
+      "name": "Monzo Extra (debit card)",
+      "issuer": "Monzo",
+      "network": "Mastercard",
+      "card_type": "debit",
+      "country": "UK",
+      "status": "active",
+      "reward_program_id": "cashback_gbp",
+      "annual_fee": 0,
+      "annual_fee_currency": "GBP",
+      "fx": {
+        "rate_basis": "network_rate",
+        "markup_percent": 0,
+        "fixed_fee": 0,
+        "fixed_fee_currency": "GBP",
+        "weekend_markup_percent": 0,
+        "atm_fee": null,
+        "score": "good"
+      },
+      "terms_url": "https://monzo.com/current-account/personal",
+      "rewards_url": "https://monzo.com/current-account/personal",
+      "image_url": null,
+      "last_verified": "2026-11-03",
+      "sources": [],
+      "rules": [
+        {
+          "id": "MONZO_EXTRA_DEBIT_R000",
+          "name": "No standard reward on ordinary purchases",
+          "type": "base",
+          "program_id": "cashback_gbp",
+          "rate": 0,
+          "rate_unit": "cashback_percent",
+          "spend_basis": "eligible_spend",
+          "priority": 1,
+          "stacking": "highest_applicable",
+          "start_date": null,
+          "end_date": null,
+          "active": true,
+          "calculation_method": "conditional",
+          "rate_source": "database",
+          "conditions": [],
+          "caps": [],
+          "sources": []
+        },
+        {
+          "id": "MONZO_EXTRA_DEBIT_R001",
+          "name": "Personalised cashback at selected brands",
+          "type": "merchant",
+          "program_id": "cashback_gbp",
+          "rate": null,
+          "rate_unit": "cashback_percent",
+          "spend_basis": "eligible_spend",
+          "priority": 5,
+          "stacking": "unknown",
+          "start_date": null,
+          "end_date": null,
+          "active": true,
+          "calculation_method": "user_input_required",
+          "rate_source": "user_input",
+          "conditions": [],
+          "caps": [],
+          "sources": []
+        }
+      ],
+      "caps": [],
+      "benefits": [
+        {
+          "id": "MONZO_EXTRA_B001",
+          "type": "other",
+          "name": "Billsback prize draw (selected bills reimbursed up to £150)",
+          "value": null,
+          "unit": "benefit"
+        }
+      ],
+      "accounts": [
+        {
+          "id": "monzo_personal_current",
+          "provider": "Monzo",
+          "name": "Monzo Personal Current Account",
+          "type": "current_account",
+          "monthly_fee": 0,
+          "annual_fee": 0,
+          "currency": "GBP",
+          "relationship": "required_account",
+          "required": true
+        },
+        {
+          "id": "monzo_extra",
+          "provider": "Monzo",
+          "name": "Monzo Extra",
+          "type": "current_account_add_on",
+          "monthly_fee": 3,
+          "annual_fee": 36,
+          "currency": "GBP",
+          "relationship": "required_membership",
+          "required": true
+        }
+      ],
+      "eligibility": []
+    },
+    {
+      "id": "monzo_perks_debit",
+      "name": "Monzo Perks (debit card)",
+      "issuer": "Monzo",
+      "network": "Mastercard",
+      "card_type": "debit",
+      "country": "UK",
+      "status": "active",
+      "reward_program_id": "cashback_gbp",
+      "annual_fee": 0,
+      "annual_fee_currency": "GBP",
+      "fx": {
+        "rate_basis": "network_rate",
+        "markup_percent": 0,
+        "fixed_fee": 0,
+        "fixed_fee_currency": "GBP",
+        "weekend_markup_percent": 0,
+        "atm_fee": null,
+        "score": "good"
+      },
+      "terms_url": "https://monzo.com/current-account/personal",
+      "rewards_url": "https://monzo.com/current-account/personal",
+      "image_url": null,
+      "last_verified": "2026-11-03",
+      "sources": [],
+      "rules": [
+        {
+          "id": "MONZO_PERKS_DEBIT_R000",
+          "name": "No standard reward on ordinary purchases",
+          "type": "base",
+          "program_id": "cashback_gbp",
+          "rate": 0,
+          "rate_unit": "cashback_percent",
+          "spend_basis": "eligible_spend",
+          "priority": 1,
+          "stacking": "highest_applicable",
+          "start_date": null,
+          "end_date": null,
+          "active": true,
+          "calculation_method": "conditional",
+          "rate_source": "database",
+          "conditions": [],
+          "caps": [],
+          "sources": []
+        },
+        {
+          "id": "MONZO_PERKS_DEBIT_R001",
+          "name": "Personalised cashback at selected brands",
+          "type": "merchant",
+          "program_id": "cashback_gbp",
+          "rate": null,
+          "rate_unit": "cashback_percent",
+          "spend_basis": "eligible_spend",
+          "priority": 5,
+          "stacking": "unknown",
+          "start_date": null,
+          "end_date": null,
+          "active": true,
+          "calculation_method": "user_input_required",
+          "rate_source": "user_input",
+          "conditions": [],
+          "caps": [],
+          "sources": []
+        }
+      ],
+      "caps": [],
+      "benefits": [
+        {
+          "id": "MONZO_PERKS_B001",
+          "type": "other",
+          "name": "Annual Railcard",
+          "value": null,
+          "unit": "benefit"
+        },
+        {
+          "id": "MONZO_PERKS_B002",
+          "type": "partner",
+          "name": "Weekly Greggs treat, monthly Vue ticket, Uber One, YouTube Premium Lite",
+          "value": null,
+          "unit": "benefit"
+        },
+        {
+          "id": "MONZO_PERKS_B003",
+          "type": "other",
+          "name": "Billsback prize draw (selected bills reimbursed up to £150)",
+          "value": null,
+          "unit": "benefit"
+        }
+      ],
+      "accounts": [
+        {
+          "id": "monzo_personal_current",
+          "provider": "Monzo",
+          "name": "Monzo Personal Current Account",
+          "type": "current_account",
+          "monthly_fee": 0,
+          "annual_fee": 0,
+          "currency": "GBP",
+          "relationship": "required_account",
+          "required": true
+        },
+        {
+          "id": "monzo_perks",
+          "provider": "Monzo",
+          "name": "Monzo Perks",
+          "type": "current_account_add_on",
+          "monthly_fee": 9,
+          "annual_fee": 108,
+          "currency": "GBP",
+          "relationship": "required_membership",
+          "required": true
+        }
+      ],
+      "eligibility": []
+    },
+    {
+      "id": "monzo_max_debit",
+      "name": "Monzo Max (debit card)",
+      "issuer": "Monzo",
+      "network": "Mastercard",
+      "card_type": "debit",
+      "country": "UK",
+      "status": "active",
+      "reward_program_id": "cashback_gbp",
+      "annual_fee": 0,
+      "annual_fee_currency": "GBP",
+      "fx": {
+        "rate_basis": "network_rate",
+        "markup_percent": 0,
+        "fixed_fee": 0,
+        "fixed_fee_currency": "GBP",
+        "weekend_markup_percent": 0,
+        "atm_fee": null,
+        "score": "good"
+      },
+      "terms_url": "https://monzo.com/current-account/personal",
+      "rewards_url": "https://monzo.com/current-account/personal",
+      "image_url": null,
+      "last_verified": "2026-11-03",
+      "sources": [],
+      "rules": [
+        {
+          "id": "MONZO_MAX_DEBIT_R000",
+          "name": "No standard reward on ordinary purchases",
+          "type": "base",
+          "program_id": "cashback_gbp",
+          "rate": 0,
+          "rate_unit": "cashback_percent",
+          "spend_basis": "eligible_spend",
+          "priority": 1,
+          "stacking": "highest_applicable",
+          "start_date": null,
+          "end_date": null,
+          "active": true,
+          "calculation_method": "conditional",
+          "rate_source": "database",
+          "conditions": [],
+          "caps": [],
+          "sources": []
+        },
+        {
+          "id": "MONZO_MAX_DEBIT_R001",
+          "name": "Personalised cashback at selected brands",
+          "type": "merchant",
+          "program_id": "cashback_gbp",
+          "rate": null,
+          "rate_unit": "cashback_percent",
+          "spend_basis": "eligible_spend",
+          "priority": 5,
+          "stacking": "unknown",
+          "start_date": null,
+          "end_date": null,
+          "active": true,
+          "calculation_method": "user_input_required",
+          "rate_source": "user_input",
+          "conditions": [],
+          "caps": [],
+          "sources": []
+        }
+      ],
+      "caps": [],
+      "benefits": [
+        {
+          "id": "MONZO_MAX_B001",
+          "type": "insurance",
+          "name": "Worldwide travel insurance",
+          "value": null,
+          "unit": "insurance benefit"
+        },
+        {
+          "id": "MONZO_MAX_B002",
+          "type": "insurance",
+          "name": "Worldwide phone insurance",
+          "value": null,
+          "unit": "insurance benefit"
+        },
+        {
+          "id": "MONZO_MAX_B003",
+          "type": "other",
+          "name": "UK and Europe breakdown cover",
+          "value": null,
+          "unit": "benefit"
+        },
+        {
+          "id": "MONZO_MAX_B004",
+          "type": "other",
+          "name": "Annual Railcard",
+          "value": null,
+          "unit": "benefit"
+        },
+        {
+          "id": "MONZO_MAX_B005",
+          "type": "partner",
+          "name": "Weekly Greggs treat, monthly Vue ticket, Uber One, YouTube Premium Lite",
+          "value": null,
+          "unit": "benefit"
+        },
+        {
+          "id": "MONZO_MAX_B006",
+          "type": "other",
+          "name": "Billsback prize draw (selected bills reimbursed up to £150)",
+          "value": null,
+          "unit": "benefit"
+        }
+      ],
+      "accounts": [
+        {
+          "id": "monzo_personal_current",
+          "provider": "Monzo",
+          "name": "Monzo Personal Current Account",
+          "type": "current_account",
+          "monthly_fee": 0,
+          "annual_fee": 0,
+          "currency": "GBP",
+          "relationship": "required_account",
+          "required": true
+        },
+        {
+          "id": "monzo_max",
+          "provider": "Monzo",
+          "name": "Monzo Max",
+          "type": "current_account_add_on",
+          "monthly_fee": 19,
+          "annual_fee": 228,
+          "currency": "GBP",
+          "relationship": "required_membership",
+          "required": true
         }
       ],
       "eligibility": []

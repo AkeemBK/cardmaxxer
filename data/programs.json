@@ -16,7 +16,10 @@
           "to_units": 1,
           "pence_per_unit": 0.1,
           "type": "cash_equivalent_credit",
-          "card_ids": null,
+          "card_ids": [
+            "yonder_premium_credit",
+            "yonder_premium_debit"
+          ],
           "effective_date": null,
           "end_date": null
         }
