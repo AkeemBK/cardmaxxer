@@ -4753,18 +4753,28 @@
       "annual_fee_currency": "GBP",
       "fx": {
         "rate_basis": null,
-        "markup_percent": null,
-        "fixed_fee": null,
+        "markup_percent": 2.99,
+        "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
         "atm_fee": null,
-        "score": null
+        "score": "poor"
       },
       "terms_url": "https://www.barclays.co.uk/credit-cards/reward-cards/the-amazon-barclaycard/",
       "rewards_url": "https://www.barclays.co.uk/credit-cards/reward-cards/the-amazon-barclaycard/",
       "image_url": null,
       "last_verified": "2026-11-02",
-      "sources": [],
+      "sources": [
+        {
+          "id": "SRC_AMZ_BC_FX_001",
+          "type": "official_terms",
+          "url": "https://www.barclaycard.co.uk/content/dam/barclaycard/documents/personal/existing-customers/amazon-barclaycard-summary-standard.pdf",
+          "title": "Amazon Barclaycard summary box",
+          "published": null,
+          "last_checked": "2026-12-05",
+          "status": "verified"
+        }
+      ],
       "rules": [
         {
           "id": "AMZ_BC_R001",
@@ -5072,18 +5082,28 @@
       "annual_fee_currency": "GBP",
       "fx": {
         "rate_basis": "network_rate",
-        "markup_percent": null,
-        "fixed_fee": null,
+        "markup_percent": 2.99,
+        "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
         "atm_fee": null,
-        "score": null
+        "score": "poor"
       },
       "terms_url": "https://www.barclays.co.uk/credit-cards/avios-cards/barclaycard-avios/",
       "rewards_url": "https://www.barclays.co.uk/credit-cards/avios-cards/barclaycard-avios/",
       "image_url": null,
       "last_verified": "2026-11-02",
-      "sources": [],
+      "sources": [
+        {
+          "id": "SRC_BC_AVIOS_FX_001",
+          "type": "official_terms",
+          "url": "https://www.barclaycard.co.uk/personal/credit-cards/summary-box/barclaycard-avios/primary",
+          "title": "Barclaycard Avios summary box",
+          "published": null,
+          "last_checked": "2026-12-05",
+          "status": "verified"
+        }
+      ],
       "rules": [
         {
           "id": "BC_AVIOS_STD_R001",
@@ -5425,16 +5445,16 @@
       "country": "UK",
       "status": "active",
       "reward_program_id": null,
-      "annual_fee": null,
+      "annual_fee": 0,
       "annual_fee_currency": "GBP",
       "fx": {
         "rate_basis": null,
-        "markup_percent": null,
-        "fixed_fee": null,
+        "markup_percent": 2.99,
+        "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
         "atm_fee": null,
-        "score": null
+        "score": "poor"
       },
       "terms_url": "https://www.barclays.co.uk/credit-cards/credit-building-credit-cards/barclays-forward/",
       "rewards_url": "https://www.barclays.co.uk/credit-cards/credit-building-credit-cards/barclays-forward/",
@@ -5448,6 +5468,15 @@
           "title": "Barclaycard Forward",
           "published": null,
           "last_checked": "2026-11-02",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_BC_FORWARD_FX_001",
+          "type": "official_terms",
+          "url": "https://www.barclaycard.co.uk/personal/credit-cards/summary-box/barclaycard-forward/primary",
+          "title": "Barclaycard Forward summary box",
+          "published": null,
+          "last_checked": "2026-12-05",
           "status": "verified"
         }
       ],
@@ -13513,12 +13542,12 @@
       "annual_fee_currency": "GBP",
       "fx": {
         "rate_basis": "network_rate",
-        "markup_percent": null,
-        "fixed_fee": null,
+        "markup_percent": 2.99,
+        "fixed_fee": 0,
         "fixed_fee_currency": "GBP",
         "weekend_markup_percent": null,
         "atm_fee": null,
-        "score": null
+        "score": "poor"
       },
       "terms_url": "https://www.barclays.co.uk/credit-cards/avios-cards/barclaycard-avios-plus/",
       "rewards_url": "https://www.barclays.co.uk/credit-cards/avios-cards/barclaycard-avios-plus/",
@@ -13532,6 +13561,15 @@
           "title": "Avios Plus and Barclays Avios Rewards combination benefit",
           "published": null,
           "last_checked": "2026-11-02",
+          "status": "verified"
+        },
+        {
+          "id": "SRC_BC_AVIOS_PLUS_FX_001",
+          "type": "official_terms",
+          "url": "https://www.barclaycard.co.uk/personal/credit-cards/acq-summary-box-avios-plus",
+          "title": "Barclaycard Avios Plus summary box",
+          "published": null,
+          "last_checked": "2026-12-05",
           "status": "verified"
         }
       ],
