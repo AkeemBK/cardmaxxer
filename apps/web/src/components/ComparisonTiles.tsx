@@ -202,14 +202,26 @@ function CardTile({
       />
 
       {r.unknowns.length > 0 && <p className="mt-2 text-xs text-amber-800">Part of this is unconfirmed.</p>}
-      {/* Warnings stay visible on the tile, not only inside "Show the maths". */}
+      {/* Important notes stay visible on the tile, not only inside "Show the maths":
+          warnings, conditions (caps, required accounts, guessed categories, spending abroad) and perks. */}
       {r.labels
-        .filter((l) => l.kind === "warning" || /best guess|for spending abroad|Rewards need/i.test(l.text))
+        .filter((l) => l.kind === "warning" || /best guess|for spending abroad|Rewards need|capped|applies to the first/i.test(l.text))
         .map((l) => (
-          <p key={l.text} className="mt-2 text-xs text-amber-800">
+          <p key={l.text} className={`mt-2 text-xs ${l.kind === "benefit" ? "text-emerald-800" : "text-amber-800"}`}>
             {l.text}
           </p>
         ))}
+      {r.labels.some((l) => l.kind === "benefit" && !/for spending abroad/i.test(l.text)) && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {r.labels
+            .filter((l) => l.kind === "benefit" && !/for spending abroad/i.test(l.text))
+            .map((l) => (
+              <span key={l.text} className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] text-emerald-800 ring-1 ring-emerald-200">
+                {l.text}
+              </span>
+            ))}
+        </div>
+      )}
 
       <ul className="mt-4 space-y-2 rounded-2xl bg-stone-50 px-3 py-3 text-sm">
         {r.parts.length === 0 && <li className="text-stone-500">No breakdown for this shop.</li>}
