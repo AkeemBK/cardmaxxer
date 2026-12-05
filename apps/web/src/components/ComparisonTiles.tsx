@@ -650,7 +650,7 @@ function feeLine(card: Card): string {
   if (annual === null) bits.push("yearly fee unknown");
   else if (annual > 0) bits.push(`${feeMoney(annual)} a year`);
   if (monthly === null) bits.push("monthly fee unknown");
-  else if (monthly > 0) bits.push(`${feeMoney(monthly)} a month`);
+  else if (typeof monthly === "number" && monthly > 0) bits.push(`${feeMoney(monthly)} a month`);
   if (bits.length === 0) return "No yearly fee";
   const charged = (typeof annual === "number" && annual > 0) || (typeof monthly === "number" && monthly > 0);
   return charged ? `${bits.join(", ")}, not taken off` : bits.join(", ");
