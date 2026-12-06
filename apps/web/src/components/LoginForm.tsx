@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { logIn, safeNext, signUp, useAccount } from "@/lib/account";
+import { captureAccountAuth, identifyAccount } from "@/lib/analytics";
 
 const fieldClass =
   "mt-2 w-full rounded-2xl border border-line bg-stone-50 px-4 py-3.5 text-base outline-none placeholder:text-stone-500 focus:border-stone-800 focus:bg-white focus:ring-4 focus:ring-stone-100";
@@ -40,6 +41,8 @@ export default function LoginForm() {
       setError(result.error);
       return;
     }
+    identifyAccount(email.trim().toLowerCase());
+    captureAccountAuth(mode);
     router.push(safeNext(params.get("next")));
   }
 
@@ -179,7 +182,7 @@ export default function LoginForm() {
       </form>
 
       <p className="mt-5 text-sm leading-relaxed text-stone-600">
-        This account stays on this phone or computer. We do not send your email or password anywhere. It will not follow you to another device.
+        This account stays on this phone or computer. If you allow visit counting, we use your email only to link counted activity to this account; we never send your password.
       </p>
     </section>
   );

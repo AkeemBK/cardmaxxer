@@ -9,3 +9,4 @@ out/
 
 # Raw Google Sheet copy: private, never uploaded
 data/raw/
+.env.local

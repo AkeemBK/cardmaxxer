@@ -1,17 +1,22 @@
 "use client";
 
 // Visit counting for the live site only. The library is loaded after a visitor says yes.
-// Nothing here sends a name, an email address, or a card number. We never call identify.
+// A signed-in local account has no stable id beyond its email, so that email is used only
+// as the consent-gated PostHog distinct id and person property, never on event properties.
 
 import { readConsent } from "@/lib/consent";
 
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY ?? "";
-const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://eu.i.posthog.com";
+const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "";
+const UI_HOST = process.env.NEXT_PUBLIC_POSTHOG_UI_HOST ?? "";
 const LIVE_HOST = (process.env.NEXT_PUBLIC_SITE_HOST || "cardmaxxer-chi.vercel.app").toLowerCase();
 
 type Counter = {
   init: (key: string, options: Record<string, unknown>) => unknown;
   capture: (event: string, properties?: Record<string, unknown>) => void;
+  identify: (distinctId: string, properties?: Record<string, unknown>) => void;
+  has_opted_out_capturing: () => boolean;
+  opt_in_capturing: () => void;
   opt_out_capturing: () => void;
   reset: () => void;
 };
@@ -20,8 +25,18 @@ let client: Counter | null = null;
 let starting: Promise<void> | null = null;
 const recent = new Map<string, number>();
 
+function posthogConfigured() {
+  const missing = !KEY ? "NEXT_PUBLIC_POSTHOG_KEY" : !HOST ? "NEXT_PUBLIC_POSTHOG_HOST" : "";
+  if (missing && typeof window !== "undefined" && process.env.NODE_ENV !== "production") {
+    throw new Error(
+      `${missing} variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once ${missing} is configured`,
+    );
+  }
+  return !missing;
+}
+
 export function analyticsReadyOnThisSite() {
-  return Boolean(KEY) && typeof window !== "undefined" && window.location.hostname.toLowerCase() === LIVE_HOST;
+  return posthogConfigured() && typeof window !== "undefined" && window.location.hostname.toLowerCase() === LIVE_HOST;
 }
 
 function cleanText(value: string) {
@@ -44,17 +59,22 @@ export function startAnalytics() {
       .then(({ default: posthog }) => {
         posthog.init(KEY, {
           api_host: HOST,
-          ui_host: "https://eu.posthog.com",
+          ...(UI_HOST ? { ui_host: UI_HOST } : {}),
           person_profiles: "identified_only",
           capture_pageview: false,
           capture_pageleave: false,
-          autocapture: false,
+          capture_exceptions: {
+            capture_unhandled_errors: true,
+            capture_unhandled_rejections: true,
+            capture_console_errors: false,
+          },
           disable_session_recording: true,
           advanced_disable_feature_flags: true,
           persistence: "localStorage+cookie",
           respect_dnt: true,
         });
         client = posthog as Counter;
+        if (client.has_opted_out_capturing()) client.opt_in_capturing();
       })
       .catch(() => {
         starting = null;
@@ -68,11 +88,22 @@ export function stopAnalytics() {
   try {
     client.opt_out_capturing();
     client.reset();
-  } catch {
-    // The counter was already stopped.
-  }
+  } catch {}
   client = null;
   starting = null;
+}
+
+export function identifyAccount(email: string) {
+  if (!analyticsReadyOnThisSite() || readConsent() !== "yes") return;
+  void startAnalytics().then(() => {
+    client?.identify(email, { email });
+  });
+}
+
+export function resetAnalyticsIdentity() {
+  try {
+    client?.reset();
+  } catch {}
 }
 
 function recentlySent(key: string) {
@@ -110,15 +141,48 @@ export function captureRecommendation(input: { merchantName: string; cardId: str
   });
 }
 
+export function captureAccountAuth(mode: "signup" | "login") {
+  send(mode === "signup" ? "account_signup_completed" : "account_login_completed", { source: "web" });
+}
+
 export function captureWalletAdd() {
   send("wallet_card_added", { source: "web" });
+}
+
+export function captureWalletRemove() {
+  send("wallet_card_removed", { source: "web" });
 }
 
 export function capturePointsSaved() {
   send("points_saved", { source: "web" });
 }
 
-function send(event: "search_performed" | "card_recommended" | "wallet_card_added" | "points_saved", properties: Record<string, string | boolean>) {
+export function capturePointValueSaved() {
+  send("point_value_saved", { source: "web" });
+}
+
+export function capturePersonalPromoSaved(action: "created" | "updated") {
+  send("personal_promo_saved", { source: "web", action });
+}
+
+export function capturePersonalPromoRemoved() {
+  send("personal_promo_removed", { source: "web" });
+}
+
+function send(
+  event:
+    | "search_performed"
+    | "card_recommended"
+    | "account_signup_completed"
+    | "account_login_completed"
+    | "wallet_card_added"
+    | "wallet_card_removed"
+    | "points_saved"
+    | "point_value_saved"
+    | "personal_promo_saved"
+    | "personal_promo_removed",
+  properties: Record<string, string | boolean>,
+) {
   if (!analyticsReadyOnThisSite() || readConsent() !== "yes") return;
   const key = `${event}:${JSON.stringify(properties)}`;
   if (recentlySent(key)) return;

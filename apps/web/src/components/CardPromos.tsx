@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { Merchant } from "@engine";
 import ShopLogo from "@/components/ShopLogo";
+import { capturePersonalPromoRemoved, capturePersonalPromoSaved } from "@/lib/analytics";
 import {
   daysLeftLabel,
   formatPromoPercent,
@@ -147,6 +148,7 @@ export default function CardPromos({
       setError(promoIssueMessage(issue));
       return;
     }
+    capturePersonalPromoSaved(draft.editingId ? "updated" : "created");
     setNotice(`Saved ${formatPromoPercent(percent)} at ${chosen.name}.`);
     setDraft(null);
     setListOpen(false);
@@ -156,6 +158,7 @@ export default function CardPromos({
     const issue = onRemove(promo.id);
     setError(issue ? promoIssueMessage(issue) : "");
     if (!issue) {
+      capturePersonalPromoRemoved();
       setNotice(`Removed ${shopName(promo.merchantId)}.`);
       if (draft?.editingId === promo.id) setDraft(null);
     }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { logOut, useAccount } from "@/lib/account";
+import { resetAnalyticsIdentity } from "@/lib/analytics";
 import { useAdmin } from "@/lib/admin";
 import { ChangeCounting } from "@/components/ConsentBanner";
 
@@ -35,6 +36,7 @@ export default function SiteHeader({ tone = "paper" }: { tone?: "paper" | "on-cl
   const onClay = tone === "on-clay";
 
   function onLogOut() {
+    resetAnalyticsIdentity();
     logOut();
     if (pathname === "/wallet" || pathname === "/admin") router.push("/");
   }
