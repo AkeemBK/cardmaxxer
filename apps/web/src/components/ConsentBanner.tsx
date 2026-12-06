@@ -38,7 +38,7 @@ export default function ConsentBanner() {
             May we count your visit?
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-stone-600">
-            We use the count to see which shops people look up, which card comes out top, and which country the visit came from. We do not collect your name, email, or card number.
+            We use the count to see which shops people look up, which card comes out top, and which country the visit came from. If you sign in, we use your email only to link that counted activity to your account; we never collect card numbers.
           </p>
         </div>
         <div className="flex shrink-0 gap-3">

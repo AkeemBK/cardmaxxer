@@ -8,7 +8,7 @@ import { mergeCards, useCardEdits } from "@/lib/card-edits";
 import { usePointValues } from "@/lib/point-values";
 import { usePoints } from "@/lib/points";
 import { usePromos } from "@/lib/promos";
-import { capturePointsSaved, captureWalletAdd } from "@/lib/analytics";
+import { capturePointValueSaved, capturePointsSaved, captureWalletAdd, captureWalletRemove } from "@/lib/analytics";
 import { useWallet } from "@/lib/wallet";
 import Wallet from "@/components/Wallet";
 
@@ -67,13 +67,20 @@ export default function WalletPage({ cards, programs, merchants }: { cards: Card
         const adding = !wallet.ids.includes(id);
         wallet.toggle(id);
         if (adding) captureWalletAdd();
+        else captureWalletRemove();
       }}
       onSaveBalance={(programId, next) => {
         points.setBalance(programId, next);
         capturePointsSaved();
       }}
-      onSavePointValue={(programId, pence) => pointValues.setValue(programId, pence)}
-      onResetPointValue={(programId) => pointValues.setValue(programId, null)}
+      onSavePointValue={(programId, pence) => {
+        pointValues.setValue(programId, pence);
+        capturePointValueSaved();
+      }}
+      onResetPointValue={(programId) => {
+        pointValues.setValue(programId, null);
+        capturePointValueSaved();
+      }}
       merchants={merchants}
       promos={promos.promos}
       today={promos.today}
