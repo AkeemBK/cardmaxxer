@@ -5,9 +5,9 @@ import Link from "next/link";
 import { fmtPercent, fmtPounds } from "@engine";
 import type { Card, CardResult, ComparisonTile, Label, Program, TileBadge } from "@engine";
 import { CardArt, formatChecked } from "@/components/card-art";
-import { PointsHeld } from "@/components/PointsHeld";
+import { heldPoints, PointsHeld } from "@/components/PointsHeld";
 import PromoNote from "@/components/PromoNote";
-import { promoReminderSentence, promoValuePounds, type PersonalPromo } from "@/lib/access-rules";
+import { formatPromoOffer, promoKind, promoReminderSentence, promoValuePounds, type PersonalPromo } from "@/lib/access-rules";
 
 const BADGE_LABEL: Record<TileBadge, string> = {
   overall: "Best overall",
@@ -15,13 +15,13 @@ const BADGE_LABEL: Record<TileBadge, string> = {
   wallet: "Best card from your wallet",
 };
 
-const SHELL = "flex h-full w-full flex-col rounded-2xl bg-white p-5";
-const TILE = "tile-in flex h-full w-[82%] shrink-0 snap-start md:w-auto";
+const SHELL = "flex h-auto w-full flex-col rounded-2xl bg-white p-5";
+const TILE = "tile-in flex h-full w-[82%] shrink-0 snap-start md:contents";
 
 export function SearchPrompt() {
   return (
     <p className="mx-auto max-w-2xl text-base leading-relaxed text-stone-600">
-      Pick a shop above. You will see the best overall card, the best card with no fee, and the best card you own.
+      Pick a shop above. The first card is the best one you own. Then the best card overall, and the best card with no fee.
     </p>
   );
 }
@@ -108,7 +108,7 @@ export default function ComparisonTiles({
       <div
         ref={scroller}
         onScroll={onScroll}
-        className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 md:mx-0 md:grid md:grid-cols-3 md:items-stretch md:gap-4 md:overflow-visible md:px-0 md:pb-0"
+        className="-mx-4 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto px-4 pb-3 md:mx-0 md:grid md:grid-cols-3 md:items-start md:gap-4 md:overflow-visible md:px-0 md:pb-0"
       >
         {tiles.map((tile) => (
           <div key={tile.slot} className={TILE}>
@@ -148,10 +148,10 @@ export default function ComparisonTiles({
           </button>
         ))}
       </div>
-      <p className="mt-2 text-center text-xs text-stone-500 md:hidden">Swipe to see the other cards</p>
+      <p className="mt-2 text-center text-xs text-stone-500 md:hidden">Your card is first. Swipe for the best overall and the best free card.</p>
       {today && cardNames && <PromoNote promos={otherOffers} cardNames={cardNames} today={today} amount={amount} />}
       <p className="mx-auto mt-5 max-w-2xl text-center text-sm leading-relaxed text-stone-600">
-        The pounds are what you get back on this purchase: cashback, the value of points, and any bonus, minus foreign fees. A yearly or monthly card fee is shown on the card and is not taken off. Perks such as insurance are listed in the maths, not turned into pounds.
+        The pounds are what you get back on this purchase: cashback, the value of points, and any bonus, minus foreign fees. A yearly or monthly card fee is shown on the card and is not taken off. Insurance, lounge access and other perks are shown on the card, and are not turned into pounds.
       </p>
     </section>
   );
@@ -191,7 +191,7 @@ function CardTile({
 }) {
   const [open, setOpen] = useState(false);
   const r = tile.result;
-  const winner = tile.badges.includes("overall");
+  const lead = tile.slot === "wallet";
   const showGainHere = tile.slot === "wallet";
   const sameAsOverall =
     tile.slot !== "overall" &&
@@ -211,48 +211,53 @@ function CardTile({
     ...perks.map((label) => label.text),
     ...alreadySaid,
   ];
+  const holdingPoints = heldPoints(r.card, programs, balances) !== null;
 
   return (
-    <article className={`${SHELL} ${winner ? "ring-2 ring-clay" : "ring-1 ring-stone-200"}`}>
-      <div className="flex flex-wrap gap-1.5">
+    <article className={`${SHELL} min-w-0 ${lead ? "ring-2 ring-clay" : "ring-1 ring-stone-200"}`}>
+      <div className="flex flex-wrap content-start gap-1.5">
         {tile.badges.map((b) => (
           <span
             key={b}
-            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${b === "overall" ? "bg-clay text-white" : "bg-stone-100 text-stone-700"}`}
+            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${b === "wallet" ? "bg-clay text-white" : "bg-stone-100 text-stone-700"}`}
           >
             {BADGE_LABEL[b]}
           </span>
         ))}
       </div>
 
-      <div className="mt-4 flex h-36 shrink-0 items-center justify-center overflow-hidden">
+      <div className="mt-4 flex h-40 shrink-0 items-end justify-center">
         <CardArt card={r.card} size="lg" />
       </div>
 
-      <div>
-        <h3 className="mt-4 text-base font-semibold leading-snug text-stone-900">{r.card.name}</h3>
+      <div className="mt-4 min-h-[5.25rem]">
+        <h3 className="text-base font-semibold leading-snug text-stone-900">{r.card.name}</h3>
         <p className="mt-0.5 text-sm text-stone-500">
           {shortIssuer(r.card.issuer)}
           {r.card.network && r.card.network !== r.card.issuer ? ` · ${r.card.network}` : ""}
         </p>
       </div>
 
-      <div className="mt-3 space-y-1 text-sm leading-snug">
+      <div className="mt-3 min-h-[5.75rem] space-y-2 text-sm leading-snug">
+        <div className="grid grid-cols-2 gap-2">
+          <div className={holdingPoints ? "min-w-0" : "col-span-2 min-w-0"}>
+            <FeeFact card={r.card} />
+          </div>
+          <PointsHeld card={r.card} programs={programs} balances={balances} />
+        </div>
         {sameAsOverall && <p className="font-medium text-stone-800">Same as Best overall</p>}
-        <p className={hasFee(r.card) ? "font-medium text-stone-900" : "text-stone-600"}>{feeLine(r.card)}</p>
-        <PointsHeld card={r.card} programs={programs} balances={balances} />
         {tile.inWallet && tile.slot !== "wallet" && <p className="font-medium text-stone-800">In your wallet</p>}
         {tile.slot === "wallet" && r.netAmount === 0 && <p className="text-stone-700">No rewards on your cards here</p>}
       </div>
 
       <div>
-        <ReturnFigure r={r} lead={winner} />
+        <ReturnFigure r={r} />
         {today &&
           cardOffers.map((offer) => (
-            <OfferValue key={offer.id} percent={offer.percent} expiresOn={offer.expiresOn} today={today} amount={amount} />
+            <OfferValue key={offer.id} offer={offer} today={today} amount={amount} />
           ))}
       </div>
-      <div className="flex flex-1 flex-col">
+      <div>
       <PointValueControl
         value={r.pointValue}
         loggedIn={loggedIn}
@@ -260,7 +265,11 @@ function CardTile({
         onSave={onSavePointValue}
         onReset={onResetPointValue}
       />
-
+      </div>
+      <div>
+        <PerkList perks={perks} />
+      </div>
+      <div>
       {r.unknowns.length > 0 && <p className="mt-3 text-sm font-medium text-amber-900">Part of this is unconfirmed.</p>}
       {warnings.map((label) => (
         <p key={label.text} className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm font-medium leading-relaxed text-amber-900 ring-1 ring-amber-200">
@@ -275,14 +284,6 @@ function CardTile({
           {label.text}
         </p>
       ))}
-      {perks.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {perks.map((label) => (
-            <Chip key={label.text} label={label} />
-          ))}
-        </div>
-      )}
-
       {!sameAsHeadline(r) && (
       <ul className="mt-4 space-y-2 rounded-2xl bg-stone-50 px-3 py-3 text-sm">
         {r.parts.length > 1 && r.netAmount !== null && (
@@ -302,9 +303,10 @@ function CardTile({
         ))}
       </ul>
       )}
-
+      </div>
+      <div>
       {/* Every rate shows its source and last-checked date (CLAUDE.md rule 4). */}
-      <p className="mt-2 text-xs leading-relaxed text-stone-500">
+      <p className="mt-3 text-xs leading-relaxed text-stone-500">
         {r.sources[0] ? (
           <>
             Source:{" "}
@@ -321,14 +323,15 @@ function CardTile({
           <span className="text-amber-800">Source: missing</span>
         )}
       </p>
-
+      </div>
+      <div>
       {showGainHere && <p className="mt-3 text-sm leading-relaxed text-stone-700">{gainCopy(tile.gainVsOverall, r, overallOf(tiles))}</p>}
 
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="mt-auto inline-flex min-h-11 items-center self-start text-sm font-medium text-stone-900 underline decoration-stone-300 underline-offset-4"
+        className="mt-3 inline-flex min-h-11 items-center self-start text-sm font-medium text-stone-900 underline decoration-stone-300 underline-offset-4"
       >
         {open ? "Hide the maths" : "Show the maths"}
       </button>
@@ -442,24 +445,56 @@ function PointValueControl({
 }
 
 function OfferValue({
-  percent,
-  expiresOn,
+  offer,
   today,
   amount,
 }: {
-  percent: number;
-  expiresOn: string | null;
+  offer: PersonalPromo;
   today: string;
   amount: number;
 }) {
-  const value = promoValuePounds(amount, percent);
+  const points = promoKind(offer) === "points";
+  const value = points ? null : promoValuePounds(amount, offer.percent);
   return (
     <div className="mt-4 border-t border-stone-200 pt-3">
-      <p className="font-serif text-2xl font-semibold tracking-tight text-stone-950 tabular-nums">{value === null ? "Unknown" : fmtPounds(value)}</p>
-      <p className="mt-1 text-sm leading-relaxed text-stone-800">
-        Personalised offer. {promoReminderSentence({ percent, expiresOn, today })}
+      <p className="font-serif text-2xl font-semibold tracking-tight text-stone-950 tabular-nums">
+        {points ? formatPromoOffer(offer) : value === null ? "Unknown" : fmtPounds(value)}
       </p>
-      <p className="mt-1 text-sm leading-relaxed text-stone-600">Not included above.</p>
+      <p className="mt-1 text-sm leading-relaxed text-stone-800">
+        Personalised offer. {promoReminderSentence({ kind: promoKind(offer), percent: offer.percent, expiresOn: offer.expiresOn, today })}
+      </p>
+      <p className="mt-1 text-sm leading-relaxed text-stone-600">
+        {points ? "Not included above. A points multiplier is not turned into pounds." : "Not included above."}
+      </p>
+    </div>
+  );
+}
+
+function perkRow(label: Label): { title: string; detail: string | null } {
+  if (label.perk === "lounge") return { title: "Lounge access", detail: label.text };
+  if (label.perk === "cover") return { title: "Travel cover", detail: label.text };
+  if (/section 75/i.test(label.text)) return { title: "Purchase protection", detail: label.text };
+  return { title: label.text, detail: null };
+}
+
+function PerkList({ perks }: { perks: Label[] }) {
+  if (perks.length === 0) return null;
+  return (
+    <div className="mt-4 rounded-xl bg-emerald-50 px-3 py-3 ring-1 ring-emerald-200">
+      <p className="text-sm font-semibold text-emerald-950">Other benefits</p>
+      <ul className="mt-2 space-y-2.5">
+        {perks.map((label) => {
+          const row = perkRow(label);
+          const detail = row.detail && row.detail.toLowerCase() === row.title.toLowerCase() ? null : row.detail;
+          return (
+            <li key={label.text}>
+              <p className="text-sm font-semibold leading-snug text-emerald-950">{row.title}</p>
+              {detail && <p className="text-sm leading-snug text-emerald-900">{detail}</p>}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-2 text-xs leading-relaxed text-emerald-900">Not part of the £ above.</p>
     </div>
   );
 }
@@ -478,8 +513,8 @@ function purchaseLine(r: CardResult) {
   return `${pct} of this purchase`;
 }
 
-function ReturnFigure({ r, lead }: { r: CardResult; lead: boolean }) {
-  const figure = lead ? "font-serif text-5xl leading-none" : "font-serif text-4xl leading-none";
+function ReturnFigure({ r }: { r: CardResult }) {
+  const figure = "font-serif text-4xl leading-none";
   const line = purchaseLine(r);
   if (r.netAmount !== null && r.netPercent !== null && line) {
     const loss = r.netAmount < 0;
@@ -565,51 +600,56 @@ function EmptyTile({
   signInHref: string;
   createHref: string;
 }) {
+  const lead = tile.slot === "wallet";
+  const frame = lead ? "ring-2 ring-clay" : "ring-1 ring-stone-200";
   const title = tile.slot === "overall" ? "Best overall" : tile.slot === "free" ? "Best with no fee" : "Best card from your wallet";
   let body = "Nothing to show for this shop yet.";
   if (tile.slot === "overall" && tile.reason === "none") body = "No card has a confirmed pound return for this shop.";
   if (tile.slot === "free" && tile.reason === "none") body = "No free card has a confirmed pound return. Free means no annual fee and no monthly fee.";
   if (tile.slot === "wallet" && tile.reason === "none") body = "None of your cards can be priced for this shop yet.";
-
-  if (tile.reason === "no_wallet" && !loggedIn) {
-    return (
-      <article className={`${SHELL} min-h-72 ring-1 ring-stone-200`}>
-        <Badge>{title}</Badge>
-        <p className="mt-6 text-sm leading-relaxed text-stone-600">Log into your account to see this option.</p>
-        <div className="mt-auto flex flex-wrap gap-2 pt-6">
-          <Link href={signInHref} className="inline-flex min-h-11 items-center rounded-xl bg-clay px-4 text-sm font-medium text-white hover:bg-clay-deep">
-            Sign in
-          </Link>
-          <Link href={createHref} className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-medium text-stone-900 ring-1 ring-stone-300 hover:bg-stone-50">
-            Create account
-          </Link>
-        </div>
-      </article>
-    );
-  }
-
-  if (tile.reason === "no_wallet") {
-    return (
-      <article className={`${SHELL} min-h-72 ring-1 ring-stone-200`}>
-        <Badge>{title}</Badge>
-        <p className="mt-6 text-sm leading-relaxed text-stone-600">Your wallet is empty. Add the cards you own and we will pick the best one for this shop.</p>
-        <button type="button" onClick={onAddCards} className="mt-auto self-start rounded-xl bg-clay px-4 py-2.5 text-sm font-medium text-white hover:bg-clay-deep">
-          Add cards to your wallet
-        </button>
-      </article>
-    );
-  }
+  if (tile.reason === "no_wallet" && !loggedIn) body = "Log into your account to see this option.";
+  if (tile.reason === "no_wallet" && loggedIn) body = "Your wallet is empty. Add the cards you own and we will pick the best one for this shop.";
 
   return (
-    <article className={`${SHELL} min-h-72 ring-1 ring-stone-200`}>
-      <Badge>{title}</Badge>
+    <article className={`${SHELL} min-h-72 ${frame}`}>
+      <div>
+        <Badge lead={lead}>{title}</Badge>
+      </div>
+      <div />
       <p className="mt-6 text-sm leading-relaxed text-stone-600">{body}</p>
+      <div />
+      <div />
+      <div />
+      <div />
+      <div />
+      <div />
+      <div className="mt-6 flex flex-wrap content-end gap-2">
+        {tile.reason === "no_wallet" && !loggedIn && (
+          <>
+            <Link href={signInHref} className="inline-flex min-h-11 items-center rounded-xl bg-clay px-4 text-sm font-medium text-white hover:bg-clay-deep">
+              Sign in
+            </Link>
+            <Link href={createHref} className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-medium text-stone-900 ring-1 ring-stone-300 hover:bg-stone-50">
+              Create account
+            </Link>
+          </>
+        )}
+        {tile.reason === "no_wallet" && loggedIn && (
+          <button type="button" onClick={onAddCards} className="self-start rounded-xl bg-clay px-4 py-2.5 text-sm font-medium text-white hover:bg-clay-deep">
+            Add cards to your wallet
+          </button>
+        )}
+      </div>
     </article>
   );
 }
 
-function Badge({ children }: { children: string }) {
-  return <span className="inline-flex self-start rounded-full bg-stone-100 px-2.5 py-1 text-[11px] font-medium tracking-wide text-stone-700">{children}</span>;
+function Badge({ children, lead = false }: { children: string; lead?: boolean }) {
+  return (
+    <span className={`inline-flex self-start rounded-full px-2.5 py-1 text-xs font-medium ${lead ? "bg-clay text-white" : "bg-stone-100 text-stone-700"}`}>
+      {children}
+    </span>
+  );
 }
 
 function overallOf(tiles: ComparisonTile[]): CardResult | null {
@@ -622,7 +662,7 @@ function gainCopy(gain: number | null, wallet: CardResult | null, overall: CardR
     return "Your card's confirmed return is higher, but we still list the fully known card as best overall.";
   }
   if (gain === null) return "We can't show a pound difference yet, because a number is missing.";
-  if (gain === 0) return "£0.00 to gain by switching. This is already the best return.";
+  if (gain === 0) return "Already the best return.";
   return `You'd gain ${fmtPounds(gain)} on this purchase with the best overall card.`;
 }
 
@@ -634,26 +674,33 @@ function plainWarning(text: string): string {
   return text;
 }
 
-function hasFee(card: Card): boolean {
-  return (typeof card.annual_fee === "number" && card.annual_fee > 0) || (typeof card.monthly_fee === "number" && card.monthly_fee > 0);
+function FeeFact({ card }: { card: Card }) {
+  const fact = feeFact(card);
+  return (
+    <div className="min-w-0 rounded-xl bg-stone-100 px-3 py-2.5">
+      <p className="font-serif text-xl leading-none tabular-nums text-stone-950">{fact.figure}</p>
+      <p className="mt-1.5 text-xs leading-snug text-stone-700">{fact.caption}</p>
+    </div>
+  );
+}
+
+function feeFact(card: Card): { figure: string; caption: string } {
+  const annual = card.annual_fee;
+  const monthly = card.monthly_fee;
+  const annualPaid = typeof annual === "number" && annual > 0;
+  const monthlyPaid = typeof monthly === "number" && monthly > 0;
+  if (annualPaid && monthlyPaid) return { figure: feeMoney(annual), caption: `a year, plus ${feeMoney(monthly)} a month. Not taken off` };
+  if (annualPaid && monthly === null) return { figure: feeMoney(annual), caption: "a year. Monthly fee unknown. Not taken off" };
+  if (annualPaid) return { figure: feeMoney(annual), caption: "a year, not taken off" };
+  if (monthlyPaid && annual === null) return { figure: feeMoney(monthly), caption: "a month. Yearly fee unknown. Not taken off" };
+  if (monthlyPaid) return { figure: feeMoney(monthly), caption: "a month, not taken off" };
+  if (annual === null) return { figure: "Unknown", caption: "Yearly fee" };
+  if (monthly === null) return { figure: "Unknown", caption: "Monthly fee" };
+  return { figure: "No fee", caption: "Nothing to pay each year" };
 }
 
 function feeMoney(amount: number) {
   return Number.isInteger(amount) ? `£${amount.toLocaleString("en-GB")}` : fmtPounds(amount);
-}
-
-function feeLine(card: Card): string {
-  const annual = card.annual_fee;
-  const monthly = card.monthly_fee;
-  if (annual === 0 && (monthly === undefined || monthly === 0)) return "No yearly fee";
-  const bits: string[] = [];
-  if (annual === null) bits.push("yearly fee unknown");
-  else if (annual > 0) bits.push(`${feeMoney(annual)} a year`);
-  if (monthly === null) bits.push("monthly fee unknown");
-  else if (typeof monthly === "number" && monthly > 0) bits.push(`${feeMoney(monthly)} a month`);
-  if (bits.length === 0) return "No yearly fee";
-  const charged = (typeof annual === "number" && annual > 0) || (typeof monthly === "number" && monthly > 0);
-  return charged ? `${bits.join(", ")}, not taken off` : bits.join(", ");
 }
 
 function shortIssuer(issuer: string | null) {

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <rect width="40" height="40" rx="12" fill="#155eef"/>
+  <g clip-path="url(#cardmaxxer-mark)">
+    <rect width="22" height="14" x="-11" y="-7" rx="2.2" fill="#fff" fill-opacity="0.45" transform="translate(17 23) rotate(-16)"/>
+    <g transform="translate(23.5 20.5) rotate(10)">
+      <rect width="22" height="14" x="-11" y="-7" rx="2.2" fill="#fff"/>
+      <rect width="4.6" height="3.2" x="-8.4" y="-4.2" rx="0.7" fill="#155eef"/>
+    </g>
+  </g>
+  <defs>
+    <clipPath id="cardmaxxer-mark">
+      <rect width="40" height="40" rx="12"/>
+    </clipPath>
+  </defs>
+</svg>

@@ -38,15 +38,15 @@ export function CardArt({ card, size }: { card: Pick<Card, "name" | "issuer" | "
 
   if (size === "lg") {
     return (
-      <div className="flex h-36 max-h-36 w-full shrink-0 items-center justify-center overflow-hidden">
+      <div className="flex h-40 w-full shrink-0 items-end justify-center pb-3">
         {showImage ? (
-          // Pictures are transparent PNGs. No frame, so the shadow follows the card shape.
+          // Pictures are transparent. The shadow follows the card, with room underneath so it does not turn into a grey box.
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={srcOf(url!)}
             alt={card.name ?? "Card"}
             onError={() => setFailed(true)}
-            className="max-h-36 max-w-full object-contain drop-shadow-[0_14px_18px_rgba(21,36,51,0.22)]"
+            className="max-h-32 max-w-full object-contain [filter:drop-shadow(0_2px_3px_rgba(21,36,51,0.22))_drop-shadow(0_14px_16px_rgba(21,36,51,0.16))]"
           />
         ) : (
           <Placeholder card={card} size="lg" />
@@ -62,7 +62,7 @@ export function CardArt({ card, size }: { card: Pick<Card, "name" | "issuer" | "
         src={srcOf(url!)}
         alt=""
         onError={() => setFailed(true)}
-        className={`${FRAME[size]} shrink-0 object-contain drop-shadow-[0_10px_14px_rgba(21,36,51,0.18)]`}
+        className={`${FRAME[size]} shrink-0 object-contain [filter:drop-shadow(0_1px_2px_rgba(21,36,51,0.2))_drop-shadow(0_8px_10px_rgba(21,36,51,0.14))]`}
       />
     );
   }
@@ -74,7 +74,7 @@ function Placeholder({ card, size }: { card: Pick<Card, "issuer" | "network">; s
   const issuer = (card.issuer ?? "?").replace(/\s*\(.*\)$/, "");
   const box =
     size === "lg"
-      ? "aspect-[1.586/1] w-44 rounded-2xl p-3.5 shadow-[0_14px_24px_rgba(21,36,51,0.18)]"
+      ? "aspect-[1.586/1] w-44 rounded-2xl p-3.5 shadow-[0_2px_3px_rgba(21,36,51,0.2),0_14px_18px_rgba(21,36,51,0.16)]"
       : size === "md"
         ? "h-11 w-[4.4rem] rounded-lg p-1.5 shadow-md sm:h-[4.75rem] sm:w-[7.5rem] sm:rounded-xl sm:p-2.5 sm:shadow-[0_10px_14px_rgba(21,36,51,0.18)]"
         : "h-11 w-[4.4rem] rounded-lg p-1.5 shadow-md";

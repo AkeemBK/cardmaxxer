@@ -68,6 +68,7 @@ function isPromo(value: unknown): value is PersonalPromo {
     typeof promo.merchantId === "string" &&
     typeof promo.percent === "number" &&
     Number.isFinite(promo.percent) &&
+    (promo.kind === undefined || promo.kind === "cashback" || promo.kind === "points") &&
     (promo.expiresOn === null || typeof promo.expiresOn === "string") &&
     typeof promo.updatedAt === "string"
   );

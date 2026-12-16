@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-16
 
-**Standing reminder:** Sign up to Supabase when you are ready. Wallets, points, and personalised offers stay on each device until then. Say when the account exists. Do not connect Supabase before that. Mention this reminder when the work touches accounts, the wallet, or offers.
+**Standing reminder:** The Supabase account exists (founders, 2026-12-16). It is not connected. Wallets, points, and personalised offers stay on each device until a walk-through puts the keys in Vercel only (never in GitHub) and a preview works. Mention this reminder when the work touches accounts, the wallet, or offers.
 
 ## Snapshot
 
@@ -16,13 +16,18 @@ Last updated: 2026-12-16
 
 - Rebuilding from scratch. The old prototype (cardmaxxer.vercel.app) belongs to the former tech partner; we don't control its code, hosting or domain.
 - **Live site:** https://cardmaxxer.com (domain added in Vercel, Dec 2026; the old https://cardmaxxer-chi.vercel.app still works). Shop search with three tiles, on-device sign-up and log-in, a wallet page, points balances, a signed-in point value, and an admin page. Site analytics are built and waiting for a PostHog account. Until that account is connected, the figures stay unknown. No other admin tools will be added. Hosted on Akeem's personal Vercel account, free Hobby plan. The Contact page is not live.
-- **This computer:** branch `cursor/personalised-offers-design` (pull request #13). It has the new home page, personalised offers, shop logos, and Akeem's card data from `main` on 5 Dec. Not on the live site until pull request 13 is merged. Pull request 12 is the earlier slice of the same design. Close it after 13 is merged. Do not merge both. Supabase is not connected. Handoff for the next chat is `HANDOFF.md`.
+- **This computer:** branch `cursor/wallet-first-and-consent`, pushed. Search leads with the card you own. The answer is short. Cards with less to show are shorter. Lounge and travel cover are labels only. 442 shops have an icon. Supabase exists and is not connected. Not on the live site. Handoff for the next chat is `HANDOFF.md`.
 - **Repo:** github.com/AkeemBK/cardmaxxer, public. Cofounder invited as a collaborator.
 - Website code is in `apps/web` (Next.js). Vercel Root Directory is set to `apps/web`.
 - Card data: converted from the private Google Sheet into `data/cards.json` (71 cards), `data/merchants.json` (462 shops), `data/programs.json` (17 programmes). Blocking problems in the Sheet are down to 18. Six foreign fees still need a founder to look them up.
 
 ## Shipped
 
+- 2026-12-16: More shop logos. 442 of 462 shops now have a small icon from their own website. 20 still show a letter: the site was blocked, the picture was not clearly that brand, or the shop has closed or folded into a different brand (Wiggle, BritBox UK, Shell Energy household, Pep&Co, Empire Cinemas, and Motor Fuel Group). Which card wins is unchanged. Pushed on this branch. Not on the live site.
+- 2026-12-16: The answer line names the card and the percent, then "Best you own" and "Best overall". The note under it says "One source is still unchecked" and no longer repeats the yearly fee. A tied return says "Already the best return." Card pictures have a shadow and no grey panel. Pushed on this branch. Not on the live site.
+- 2026-12-16: The shop form sits beside the headline. Under the title, one sentence says we will never ask for a card number, a PIN, or a bank login. The old "saved on this phone or computer" line is gone from the search. A card with less to show is shorter, so the three tiles no longer keep a blank gap. Pushed on this branch. Not on the live site.
+- 2026-12-16: On each result card, the yearly fee and the points you hold are two short facts, not a sentence. The green box is titled Other benefits and sits under the point-value box. Lounge access and travel cover are separate lines in that box. They are not part of the £ above. A card with an empty benefits list still shows none. Pushed on this branch. Not on the live site.
+- 2026-12-16: Search shows the best card you own first, then the best overall card, then the best free card. Perks such as insurance sit in an "Also included" box on the card and are not turned into pounds. A personalised offer can be cashback or a points multiplier at one shop. The points multiplier is not turned into pounds and does not change which card wins. The cookie banner asks before visit counting, click recordings, or linking a signed-in email. Forgot password sets a new password on this device only, because we cannot email a reset link yet. The browser tab icon is the Cardmaxxer mark. Pushed on this branch. Not on the live site.
 - 2026-12-05: The three result cards stay the same height, and the pictures stay one size. The log-in box fills its column. Sent to the pull request 13 preview. Not on the live site until that request is merged.
 - 2026-12-05: Akeem's card data from the shared copy was joined into the design branch. The new home page stays. On a card, the abroad line, a Chase Saver note, a cap note, and perks now show on the tile. Shop logos are included. Checked on this computer. Not on the live site until pull request 13 is merged.
 - 2026-12-04: On a card, "The same number is used by…" now sits under the points balance, above Change balance. It no longer sits under the personalised offers. Checked on American Express Rewards and The Platinum Card. The 2,568 balance was not changed. On this design branch. Not on the live site.
@@ -82,6 +87,7 @@ Last updated: 2026-12-16
 ## Decision log
 
 - 2026-12-16: Personal data rule changed (both founders): basic account details (email, first name, last name) may be collected and linked to analytics, GDPR-compliant (consent/privacy notice, minimal data, UK/EU storage, access and deletion on request). Never card numbers, CVV or expiry, so no PCI DSS. Supabase (EU region) is the likely account store, later. Replaces "No personal data in events".
+- 2026-12-16: Cookie banner: Accept may count visits, record clicks, and link the signed-in email. Typed text, including passwords, stays hidden. Reject still leaves the site working. Click recordings stay off on the sign-in and admin pages. Do not turn session replay on by hand in PostHog. Forgot password only works on the device where the account was created, until email and Supabase exist.
 - 2026-12-16: Domain cardmaxxer.com added in Vercel. Analytics now count visits on cardmaxxer.com and www.cardmaxxer.com (Vercel setting NEXT_PUBLIC_SITE_HOST).
 
 - 2026-11-28: Rebuild from scratch; old code is not ours.
@@ -116,7 +122,9 @@ Last updated: 2026-12-16
 - 2026-12-01: Admins section on the admin page. Signed-in admins add or remove emails using `ADMIN_ANALYTICS_PASSWORD`. On this computer the list is saved in git-ignored `data/admin-emails.json`. Starting emails stay in `ADMIN_EMAILS`.
 - 2026-12-01: The button "Make this account an admin on this computer" is removed. A normal account cannot promote itself, even when the site is running on a computer. Admin access is only the private server list.
 - 2026-12-03: The wallet pound total, the page design, the private admin list, and site analytics are on branch `cursor/enhanced-admin-site` and pull request #12. They are not on the live site. Pull request #12 is titled "Cursor/Private admin list" and has no description. GitHub's command-line tool is not installed on this computer, so the title was not changed from here.
-- 2026-12-03: Shop promos stay on the device. Supabase is the planned cloud store and is not connected. When it is connected, it is ordinary Postgres plus sign-in. Who may read or change a person's data stays in `apps/web/src/lib/access-rules.ts`, not in Supabase row policies. Wallets will point at our own users table. No Supabase Storage and no Realtime. Passwords stay the host's normal bcrypt sign-in. Do not connect Supabase until the founders say the account exists.
+- 2026-12-16: Founders said the Supabase account and an email exist. Do not connect them until the setup is walked through. Keys go in Vercel only, never in GitHub. The project must be in the EU. The on-device login stays until a preview works.
+- 2026-12-16: Lounge access and travel cover are separate labels on every shop. They sit in Other benefits and never change the pound return or which card wins. Cards with an empty benefits list in the Sheet stay without those labels.
+- 2026-12-03: Shop promos stay on the device. Supabase is the planned cloud store and is not connected. When it is connected, it is ordinary Postgres plus sign-in. Who may read or change a person's data stays in `apps/web/src/lib/access-rules.ts`, not in Supabase row policies. Wallets will point at our own users table. No Supabase Storage and no Realtime. Passwords stay the host's normal bcrypt sign-in. The founders have now said the account exists. Still do not connect it until the walk-through.
 
 ## Learnings
 

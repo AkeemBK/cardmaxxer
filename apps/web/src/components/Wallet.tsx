@@ -554,7 +554,7 @@ export default function Wallet({
         )}
       </div>
       <p className="mt-3 max-w-xl text-pretty text-base leading-relaxed text-stone-600">
-        A saved balance stays on this device. The pounds use the same point value as a search, and they do not change which card wins. A personalised offer is a reminder only, saved on this device.
+        A points balance uses the same value as a search, and it does not change which card wins. A personalised offer is a reminder only. We never ask for the number on the card.
       </p>
 
       {removed && (
@@ -575,7 +575,7 @@ export default function Wallet({
 
       {chosen.length === 0 && !editing && (
         <div className="mt-6 rounded-xl border border-stone-200 bg-stone-50 px-5 py-8">
-          <p className="text-base leading-relaxed text-stone-700">None saved yet. Add the cards you own. They stay on this phone or computer.</p>
+          <p className="text-base leading-relaxed text-stone-700">None saved yet. Add the cards you own. We only keep the name of the card.</p>
           <button
             type="button"
             onClick={() => onEditingChange(true)}

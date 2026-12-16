@@ -398,6 +398,17 @@ test("perks are not added into the pound return", () => {
   const r = one(card({ benefits: [{ id: "B", type: "insurance", name: "Travel insurance", value: 275, unit: "GBP/year (advertised value)" }] }));
   assert.equal(r.netAmount, 1);
   assert.ok(r.parts.every((p) => p.amount !== 275));
+  assert.ok(hasLabel(r, /^Travel insurance$/));
+  assert.equal(hasLabel(r, /for trips, not this shop/), false);
+  const both = one(card({
+    benefits: [
+      { id: "L", type: "lounge", name: "Airport lounge passes", value: 4, unit: "passes/year" },
+      { id: "I", type: "insurance", name: "Travel insurance", value: 275, unit: "GBP/year (advertised value)" },
+    ],
+  }));
+  assert.equal(both.labels.find((label) => label.text === "Airport lounge passes")?.perk, "lounge");
+  assert.equal(both.labels.find((label) => label.text === "Travel insurance")?.perk, "cover");
+  assert.equal(hasLabel(both, /for trips, not this shop/), false);
 });
 
 test("a saved points balance uses the same pence as a search", () => {
@@ -485,11 +496,14 @@ test("tiles: a paid card can win overall while a free card wins the free tile", 
   const free = card({ id: "free", name: "Free", annual_fee: 0, monthly_fee: 0, rules: [rule({ rate: 0.01 })] });
   const weak = card({ id: "weak", name: "Weak", annual_fee: 0, monthly_fee: 0, rules: [rule({ rate: 0.005 })] });
   const tiles = pickTiles(recommend([free, paid, weak], buy(), data([free, paid, weak])).results, []);
+  assert.equal(tiles[0].slot, "wallet");
+  assert.equal(tiles[0].kind, "empty");
+  if (tiles[0].kind === "empty") assert.equal(tiles[0].reason, "no_wallet");
   assert.equal(cardTile(tiles, "overall").result.card.id, "paid");
   assert.deepEqual(cardTile(tiles, "overall").badges, ["overall"]);
   assert.equal(cardTile(tiles, "free").result.card.id, "free");
-  assert.equal(tiles[2].kind, "empty");
-  if (tiles[2].kind === "empty") assert.equal(tiles[2].reason, "no_wallet");
+  assert.equal(tiles[1].slot, "overall");
+  assert.equal(tiles[2].slot, "free");
 });
 
 test("tiles: the same card is shown again when it wins more than one tile", () => {
@@ -502,15 +516,15 @@ test("tiles: the same card is shown again when it wins more than one tile", () =
   assert.equal(tiles[1].kind, "card");
   assert.equal(tiles[2].kind, "card");
   if (tiles[0].kind === "card" && tiles[1].kind === "card" && tiles[2].kind === "card") {
-    assert.equal(tiles[0].slot, "overall");
+    assert.equal(tiles[0].slot, "wallet");
     assert.equal(tiles[0].result.card.id, "best");
-    assert.equal(tiles[0].inWallet, true);
-    assert.equal(tiles[1].slot, "free");
+    assert.equal(tiles[0].gainVsOverall, 0);
+    assert.equal(tiles[1].slot, "overall");
     assert.equal(tiles[1].result.card.id, "best");
     assert.equal(tiles[1].inWallet, true);
-    assert.equal(tiles[2].slot, "wallet");
+    assert.equal(tiles[2].slot, "free");
     assert.equal(tiles[2].result.card.id, "best");
-    assert.equal(tiles[2].gainVsOverall, 0);
+    assert.equal(tiles[2].inWallet, true);
   }
 });
 
