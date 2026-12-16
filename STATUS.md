@@ -1,6 +1,6 @@
 # STATUS.md: Cardmaxxer
 
-Last updated: 2026-12-05
+Last updated: 2026-12-16
 
 **Standing reminder:** Sign up to Supabase when you are ready. Wallets, points, and personalised offers stay on each device until then. Say when the account exists. Do not connect Supabase before that. Mention this reminder when the work touches accounts, the wallet, or offers.
 
@@ -15,7 +15,7 @@ Last updated: 2026-12-05
 ## Current state
 
 - Rebuilding from scratch. The old prototype (cardmaxxer.vercel.app) belongs to the former tech partner; we don't control its code, hosting or domain.
-- **Live site:** https://cardmaxxer-chi.vercel.app. Shop search with three tiles, on-device sign-up and log-in, a wallet page, points balances, a signed-in point value, and an admin page. Site analytics are built and waiting for a PostHog account. Until that account is connected, the figures stay unknown. No other admin tools will be added. Hosted on Akeem's personal Vercel account, free Hobby plan. The Contact page is not live.
+- **Live site:** https://cardmaxxer.com (domain added in Vercel, Dec 2026; the old https://cardmaxxer-chi.vercel.app still works). Shop search with three tiles, on-device sign-up and log-in, a wallet page, points balances, a signed-in point value, and an admin page. Site analytics are built and waiting for a PostHog account. Until that account is connected, the figures stay unknown. No other admin tools will be added. Hosted on Akeem's personal Vercel account, free Hobby plan. The Contact page is not live.
 - **This computer:** branch `cursor/personalised-offers-design` (pull request #13). It has the new home page, personalised offers, shop logos, and Akeem's card data from `main` on 5 Dec. Not on the live site until pull request 13 is merged. Pull request 12 is the earlier slice of the same design. Close it after 13 is merged. Do not merge both. Supabase is not connected. Handoff for the next chat is `HANDOFF.md`.
 - **Repo:** github.com/AkeemBK/cardmaxxer, public. Cofounder invited as a collaborator.
 - Website code is in `apps/web` (Next.js). Vercel Root Directory is set to `apps/web`.
@@ -80,6 +80,9 @@ Last updated: 2026-12-05
 - None. Note: Claude's cloud computer can't open vercel.app links, so founders check the live and preview links themselves.
 
 ## Decision log
+
+- 2026-12-16: Personal data rule changed (both founders): basic account details (email, first name, last name) may be collected and linked to analytics, GDPR-compliant (consent/privacy notice, minimal data, UK/EU storage, access and deletion on request). Never card numbers, CVV or expiry, so no PCI DSS. Supabase (EU region) is the likely account store, later. Replaces "No personal data in events".
+- 2026-12-16: Domain cardmaxxer.com added in Vercel. Analytics now count visits on cardmaxxer.com and www.cardmaxxer.com (Vercel setting NEXT_PUBLIC_SITE_HOST).
 
 - 2026-11-28: Rebuild from scratch; old code is not ours.
 - 2026-11-28: Bootstrapped. YC methods, no fundraising planned.

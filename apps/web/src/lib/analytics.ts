@@ -7,7 +7,12 @@ import { readConsent } from "@/lib/consent";
 
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY ?? "";
 const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://eu.i.posthog.com";
-const LIVE_HOST = (process.env.NEXT_PUBLIC_SITE_HOST || "cardmaxxer-chi.vercel.app").toLowerCase();
+// The live site's address(es). NEXT_PUBLIC_SITE_HOST in Vercel can list several, comma-separated.
+// "www." is treated as the same site, so cardmaxxer.com and www.cardmaxxer.com both count.
+const LIVE_HOSTS = (process.env.NEXT_PUBLIC_SITE_HOST || "cardmaxxer.com")
+  .split(",")
+  .map((h) => h.trim().toLowerCase().replace(/^www\./, ""))
+  .filter(Boolean);
 
 type Counter = {
   init: (key: string, options: Record<string, unknown>) => unknown;
@@ -21,7 +26,7 @@ let starting: Promise<void> | null = null;
 const recent = new Map<string, number>();
 
 export function analyticsReadyOnThisSite() {
-  return Boolean(KEY) && typeof window !== "undefined" && window.location.hostname.toLowerCase() === LIVE_HOST;
+  return Boolean(KEY) && typeof window !== "undefined" && LIVE_HOSTS.includes(window.location.hostname.toLowerCase().replace(/^www\./, ""));
 }
 
 function cleanText(value: string) {
