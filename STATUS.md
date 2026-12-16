@@ -71,6 +71,8 @@ Last updated: 2026-12-16
 
 ## Open questions for the founders
 
+- PR #16 ("Remove the admin password so the email list is the only check", 16 Dec): reviewed by Claude, NOT safe to merge yet. Sign-in only exists on each device, so the server cannot check that someone really owns an email. Without the password, anyone who types an admin's email could see the admin list and site figures and add themselves as an admin. Keep the password until real sign-in (e.g. Supabase Auth) checks emails.
+
 - Founder to look up 6 foreign fees not available online to Claude (John Lewis Partnership, M&S Rewards, M&S Purchase Plus, Virgin Money All Round, Lloyds Everyday Spending, Lloyds Visa Debit): the only remaining "blocks" item.
 
 - Logins / accounts: wanted? They're outside the MVP (need a database, personal data, privacy policy). Decide on your call and log the decision.
@@ -82,7 +84,7 @@ Last updated: 2026-12-16
 ## Decision log
 
 - 2026-12-16: Personal data rule changed (both founders): basic account details (email, first name, last name) may be collected and linked to analytics, GDPR-compliant (consent/privacy notice, minimal data, UK/EU storage, access and deletion on request). Never card numbers, CVV or expiry, so no PCI DSS. Supabase (EU region) is the likely account store, later. Replaces "No personal data in events".
-- 2026-12-16: Domain cardmaxxer.com added in Vercel. Analytics now count visits on cardmaxxer.com and www.cardmaxxer.com (Vercel setting NEXT_PUBLIC_SITE_HOST).
+- 2026-12-16: Domain cardmaxxer.com added in Vercel. Analytics now count visits on cardmaxxer.com and www.cardmaxxer.com by default (live from PR #17). The Vercel setting NEXT_PUBLIC_SITE_HOST is optional and was never created.
 
 - 2026-11-28: Rebuild from scratch; old code is not ours.
 - 2026-11-28: Bootstrapped. YC methods, no fundraising planned.

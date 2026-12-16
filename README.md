@@ -58,7 +58,7 @@ In the Vercel project settings, add these for Production, then redeploy:
 | `POSTHOG_PROJECT_ID` | The number in the PostHog project address. |
 | `POSTHOG_PERSONAL_API_KEY` | A private key that can read queries. Never put this in GitHub. |
 | `ADMIN_ANALYTICS_PASSWORD` | A private password of at least 12 characters. The admin page asks for it. |
-| `NEXT_PUBLIC_SITE_HOST` | `cardmaxxer.com` (www. is included automatically; several addresses can be listed, comma-separated) |
+| `NEXT_PUBLIC_SITE_HOST` | Optional. Leave it out: the site already counts visits on cardmaxxer.com and www.cardmaxxer.com. Only add it to use a different address (several can be listed, comma-separated). |
 
 In PostHog, turn on IP data capture for the project, or the country stays unknown. Do not turn on session replay. The walk-through for creating the account is done one screen at a time in chat.
 
