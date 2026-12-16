@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import Link from "next/link";
 import type { Card, Program } from "@engine";
 import { useAccount } from "@/lib/account";
@@ -42,6 +42,14 @@ export default function AdminPage({ cards, programs }: { cards: Card[]; programs
   const merged = useMemo(() => mergeCards(cards, edits.drafts), [cards, edits.drafts]);
   const validIds = useMemo(() => new Set(merged.map((card) => card.id)), [merged]);
   const walletCharts = useWalletCharts(validIds, programs);
+  useEffect(() => {
+    try {
+      window.sessionStorage.removeItem("cardmaxxer.admin-private-password");
+    } catch {
+      // Nothing to clear when the browser blocks storage.
+    }
+  }, []);
+
   const ready = account.ready && admin.ready && edits.ready && walletCharts.ready;
   const charts = walletCharts.charts;
 
@@ -85,7 +93,7 @@ export default function AdminPage({ cards, programs }: { cards: Card[]; programs
 
       <AdminEmails signedInEmail={account.email} />
 
-      <SiteAnalytics />
+      <SiteAnalytics signedInEmail={account.email} />
 
       {charts && (
         <>

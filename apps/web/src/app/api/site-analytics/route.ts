@@ -1,26 +1,6 @@
 import { connection } from "next/server";
-import { analyticsStatus, loadSiteStats, passwordMatches } from "@/lib/site-analytics";
-
-const fails = new Map<string, number[]>();
-
-function caller(request: Request) {
-  const forwarded = request.headers.get("x-forwarded-for") ?? "";
-  return forwarded.split(",")[0]?.trim() || "local";
-}
-
-function blocked(request: Request) {
-  const now = Date.now();
-  const recent = (fails.get(caller(request)) ?? []).filter((time) => now - time < 10 * 60 * 1000);
-  fails.set(caller(request), recent);
-  return recent.length >= 8;
-}
-
-function noteFailure(request: Request) {
-  const key = caller(request);
-  const recent = fails.get(key) ?? [];
-  recent.push(Date.now());
-  fails.set(key, recent);
-}
+import { isListedAdmin } from "@/lib/admin-list";
+import { analyticsStatus, loadSiteStats } from "@/lib/site-analytics";
 
 export async function GET() {
   await connection();
@@ -33,28 +13,21 @@ export async function POST(request: Request) {
   if (status !== "ready") {
     return Response.json({ status }, { headers: { "Cache-Control": "no-store" } });
   }
-  if (blocked(request)) {
-    return Response.json(
-      { status, error: "Too many tries. Wait a few minutes and try again." },
-      { status: 429, headers: { "Cache-Control": "no-store" } },
-    );
-  }
 
-  let password = "";
+  let email = "";
   try {
     const text = await request.text();
-    if (text.length > 2000) throw new Error("too long");
-    const body = JSON.parse(text) as { password?: unknown };
-    password = typeof body.password === "string" ? body.password : "";
+    if (text.length > 500) throw new Error("too long");
+    const body = JSON.parse(text) as { email?: unknown };
+    email = typeof body.email === "string" ? body.email : "";
   } catch {
-    return Response.json({ status, error: "Enter the private password." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    return Response.json({ status, error: "The request could not be read." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
 
-  if (!passwordMatches(password)) {
-    noteFailure(request);
+  if (!(await isListedAdmin(email))) {
     return Response.json(
-      { status, error: "That password is not right." },
-      { status: 401, headers: { "Cache-Control": "no-store" } },
+      { status, error: "Only an admin can see these numbers." },
+      { status: 403, headers: { "Cache-Control": "no-store" } },
     );
   }
 

@@ -1,20 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import type { AnalyticsStatus, CountReport, SiteStats } from "@/lib/site-analytics-types";
-import { ADMIN_PRIVATE_PASSWORD_KEY } from "@/lib/admin-private-session";
-
-function subscribePassword() {
-  return () => {};
-}
-
-function readSavedPassword() {
-  try {
-    return window.sessionStorage.getItem(ADMIN_PRIVATE_PASSWORD_KEY) ?? "";
-  } catch {
-    return "";
-  }
-}
 
 function Bars({ rows }: { rows: { label: string; count: number }[] }) {
   const max = Math.max(1, ...rows.map((row) => row.count));
@@ -123,14 +110,10 @@ function DashboardPreview() {
   );
 }
 
-export default function SiteAnalytics() {
+export default function SiteAnalytics({ signedInEmail }: { signedInEmail: string }) {
   const [status, setStatus] = useState<AnalyticsStatus | "loading">("loading");
-  const [password, setPassword] = useState("");
   const [stats, setStats] = useState<SiteStats | null>(null);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const savedPassword = useSyncExternalStore(subscribePassword, readSavedPassword, () => "");
-  const triedPassword = useRef("");
 
   useEffect(() => {
     let cancel = false;
@@ -147,47 +130,19 @@ export default function SiteAnalytics() {
     };
   }, []);
 
-  async function load(nextPassword: string, remember: boolean) {
-    setBusy(true);
-    setError("");
-    try {
-      const response = await fetch("/api/site-analytics", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password: nextPassword }),
-      });
-      const body = (await response.json()) as { status?: AnalyticsStatus; error?: string; stats?: SiteStats };
-      if (body.status) setStatus(body.status);
-      if (!response.ok || !body.stats) {
-        if (remember) window.sessionStorage.removeItem(ADMIN_PRIVATE_PASSWORD_KEY);
-        setStats(null);
-        setError(body.error || "The numbers could not be loaded.");
-        return;
-      }
-      if (remember) window.sessionStorage.setItem(ADMIN_PRIVATE_PASSWORD_KEY, nextPassword);
-      setStats(body.stats);
-    } catch {
-      setError("The numbers could not be loaded. Try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   useEffect(() => {
-    if (status !== "ready" || !savedPassword || triedPassword.current === savedPassword) return;
-    triedPassword.current = savedPassword;
+    if (status !== "ready" || !signedInEmail) return;
     let cancel = false;
     void fetch("/api/site-analytics", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password: savedPassword }),
+      body: JSON.stringify({ email: signedInEmail }),
     })
       .then(async (response) => {
         const body = (await response.json()) as { status?: AnalyticsStatus; error?: string; stats?: SiteStats };
         if (cancel) return;
         if (body.status) setStatus(body.status);
         if (!response.ok || !body.stats) {
-          window.sessionStorage.removeItem(ADMIN_PRIVATE_PASSWORD_KEY);
           setStats(null);
           setError(body.error || "The numbers could not be loaded.");
           return;
@@ -200,7 +155,7 @@ export default function SiteAnalytics() {
     return () => {
       cancel = true;
     };
-  }, [status, savedPassword]);
+  }, [status, signedInEmail]);
 
   const countriesNeedIp =
     stats !== null &&
@@ -221,7 +176,7 @@ export default function SiteAnalytics() {
 
       {status === "loading" && <div className="mt-5 h-24 animate-pulse rounded-2xl bg-paper motion-reduce:animate-none" aria-hidden />}
 
-      {(status === "not_connected" || status === "password_missing") && (
+      {status === "not_connected" && (
         <div className="mt-5 rounded-2xl bg-paper p-4 ring-1 ring-stone-200">
           <h3 className="text-base font-semibold">Connect PostHog when you are ready</h3>
           <p className="mt-2 text-sm leading-relaxed text-stone-600">
@@ -235,49 +190,16 @@ export default function SiteAnalytics() {
           >
             Sign up to PostHog
           </a>
-          {status === "password_missing" && (
-            <p className="mt-3 text-sm font-medium text-amber-800">
-              The private password is missing, or it is shorter than 12 characters, so the numbers stay hidden.
-            </p>
-          )}
         </div>
       )}
 
-      {(status === "not_connected" || status === "password_missing") && <DashboardPreview />}
+      {status === "not_connected" && <DashboardPreview />}
 
-      {status === "ready" && !stats && savedPassword && !error && (
+      {status === "ready" && !stats && !error && (
         <div className="mt-5 h-24 animate-pulse rounded-2xl bg-paper motion-reduce:animate-none" aria-hidden />
       )}
 
-      {status === "ready" && !stats && (!savedPassword || error) && (
-        <form
-          className="mt-5"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void load(password, true);
-          }}
-        >
-          <label htmlFor="site-analytics-password" className="block text-sm font-medium text-stone-700">
-            Private password
-          </label>
-          <input
-            id="site-analytics-password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            className="mt-2 w-full rounded-2xl border border-line bg-stone-50 px-4 py-3 text-base outline-none focus:border-stone-800 focus:bg-white focus:ring-4 focus:ring-stone-100"
-          />
-          {error && <p className="mt-2 text-sm text-amber-800">{error}</p>}
-          <button
-            type="submit"
-            disabled={busy || password.length === 0}
-            className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-clay px-5 text-sm font-medium text-white hover:bg-clay-deep disabled:opacity-60"
-          >
-            {busy ? "Loading…" : "Show the numbers"}
-          </button>
-        </form>
-      )}
+      {status === "ready" && !stats && error && <p className="mt-4 text-sm font-medium text-amber-800">{error}</p>}
 
       {stats && (
         <div className="mt-5">

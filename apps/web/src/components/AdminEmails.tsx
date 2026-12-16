@@ -1,97 +1,39 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ADMIN_PRIVATE_PASSWORD_KEY } from "@/lib/admin-private-session";
+import { useEffect, useState } from "react";
 
 type AdminEmailRow = { email: string; fromBootstrap: boolean };
-type ManageStatus = "loading" | "password_missing" | "ready";
-
-function subscribePassword() {
-  return () => {};
-}
-
-function readSavedPassword() {
-  try {
-    return window.sessionStorage.getItem(ADMIN_PRIVATE_PASSWORD_KEY) ?? "";
-  } catch {
-    return "";
-  }
-}
 
 export default function AdminEmails({ signedInEmail }: { signedInEmail: string }) {
-  const [status, setStatus] = useState<ManageStatus>("loading");
-  const [password, setPassword] = useState("");
   const [emails, setEmails] = useState<AdminEmailRow[] | null>(null);
   const [newEmail, setNewEmail] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const savedPassword = useSyncExternalStore(subscribePassword, readSavedPassword, () => "");
-  const triedPassword = useRef("");
 
-  useEffect(() => {
-    let cancel = false;
-    fetch("/api/admin-emails")
-      .then((response) => response.json())
-      .then((body: { status?: string }) => {
-        if (!cancel) setStatus(body.status === "ready" ? "ready" : "password_missing");
-      })
-      .catch(() => {
-        if (!cancel) setStatus("password_missing");
-      });
-    return () => {
-      cancel = true;
-    };
-  }, []);
-
-  async function callApi(body: {
-    password: string;
-    action?: "list" | "add" | "remove";
-    email?: string;
-  }) {
+  async function callApi(body: { action?: "list" | "add" | "remove"; email?: string }) {
     const response = await fetch("/api/admin-emails", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...body, actorEmail: signedInEmail }),
     });
-    const payload = (await response.json()) as {
-      status?: ManageStatus;
-      error?: string;
-      emails?: AdminEmailRow[];
-    };
-    if (payload.status) setStatus(payload.status === "ready" ? "ready" : "password_missing");
+    const payload = (await response.json()) as { error?: string; emails?: AdminEmailRow[] };
     if (!response.ok || !payload.emails) {
       throw new Error(payload.error || "The list could not be updated.");
     }
     return payload.emails;
   }
 
-  async function load(nextPassword: string, remember: boolean) {
-    setBusy(true);
-    setError("");
-    try {
-      const rows = await callApi({ password: nextPassword, action: "list" });
-      if (remember) window.sessionStorage.setItem(ADMIN_PRIVATE_PASSWORD_KEY, nextPassword);
-      setEmails(rows);
-    } catch (caught) {
-      if (remember) window.sessionStorage.removeItem(ADMIN_PRIVATE_PASSWORD_KEY);
-      setEmails(null);
-      setError(caught instanceof Error ? caught.message : "The list could not be loaded.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   useEffect(() => {
-    if (status !== "ready" || !savedPassword || triedPassword.current === savedPassword) return;
-    triedPassword.current = savedPassword;
     let cancel = false;
+    setEmails(null);
+    setError("");
     void fetch("/api/admin-emails", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password: savedPassword, action: "list", actorEmail: signedInEmail }),
+      body: JSON.stringify({ action: "list", actorEmail: signedInEmail }),
     })
       .then(async (response) => {
-        const payload = (await response.json()) as { emails?: AdminEmailRow[]; error?: string };
+        const payload = (await response.json()) as { error?: string; emails?: AdminEmailRow[] };
         if (!response.ok || !payload.emails) throw new Error(payload.error || "The list could not be loaded.");
         return payload.emails;
       })
@@ -99,25 +41,18 @@ export default function AdminEmails({ signedInEmail }: { signedInEmail: string }
         if (!cancel) setEmails(rows);
       })
       .catch((caught) => {
-        if (!cancel) {
-          window.sessionStorage.removeItem(ADMIN_PRIVATE_PASSWORD_KEY);
-          setEmails(null);
-          setError(caught instanceof Error ? caught.message : "The list could not be loaded.");
-        }
+        if (!cancel) setError(caught instanceof Error ? caught.message : "The list could not be loaded.");
       });
     return () => {
       cancel = true;
     };
-  }, [status, savedPassword, signedInEmail]);
+  }, [signedInEmail]);
 
   async function addEmail() {
-    if (!savedPassword && !password) return;
-    const nextPassword = savedPassword || password;
     setBusy(true);
     setError("");
     try {
-      const rows = await callApi({ password: nextPassword, action: "add", email: newEmail });
-      if (!savedPassword) window.sessionStorage.setItem(ADMIN_PRIVATE_PASSWORD_KEY, nextPassword);
+      const rows = await callApi({ action: "add", email: newEmail });
       setEmails(rows);
       setNewEmail("");
     } catch (caught) {
@@ -128,12 +63,10 @@ export default function AdminEmails({ signedInEmail }: { signedInEmail: string }
   }
 
   async function removeEmail(email: string) {
-    const nextPassword = savedPassword || password;
-    if (!nextPassword) return;
     setBusy(true);
     setError("");
     try {
-      const rows = await callApi({ password: nextPassword, action: "remove", email });
+      const rows = await callApi({ action: "remove", email });
       setEmails(rows);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "The address could not be removed.");
@@ -152,47 +85,9 @@ export default function AdminEmails({ signedInEmail }: { signedInEmail: string }
         These email addresses can open the admin page. The list stays private. It is not shown in the public website files.
       </p>
 
-      {status === "loading" && <div className="mt-5 h-20 animate-pulse rounded-2xl bg-paper motion-reduce:animate-none" aria-hidden />}
+      {!emails && !error && <div className="mt-5 h-20 animate-pulse rounded-2xl bg-paper motion-reduce:animate-none" aria-hidden />}
 
-      {status === "password_missing" && (
-        <p className="mt-4 text-base font-medium text-stone-800">
-          The private password is missing, or it is shorter than 12 characters, so this list stays hidden. Use the same password as Site analytics.
-        </p>
-      )}
-
-      {status === "ready" && !emails && savedPassword && !error && (
-        <div className="mt-5 h-20 animate-pulse rounded-2xl bg-paper motion-reduce:animate-none" aria-hidden />
-      )}
-
-      {status === "ready" && !emails && (!savedPassword || error) && (
-        <form
-          className="mt-5"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void load(password, true);
-          }}
-        >
-          <label htmlFor="admin-emails-password" className="block text-sm font-medium text-stone-700">
-            Private password
-          </label>
-          <input
-            id="admin-emails-password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            className="mt-2 w-full rounded-2xl border border-line bg-stone-50 px-4 py-3 text-base outline-none focus:border-stone-800 focus:bg-white focus:ring-4 focus:ring-stone-100"
-          />
-          {error && <p className="mt-2 text-sm text-amber-800">{error}</p>}
-          <button
-            type="submit"
-            disabled={busy || password.length === 0}
-            className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-clay px-5 text-sm font-medium text-white hover:bg-clay-deep disabled:opacity-60"
-          >
-            {busy ? "Loading…" : "Show the list"}
-          </button>
-        </form>
-      )}
+      {error && !emails && <p className="mt-4 text-base font-medium text-amber-800">{error}</p>}
 
       {emails && (
         <div className="mt-5">
@@ -205,7 +100,7 @@ export default function AdminEmails({ signedInEmail }: { signedInEmail: string }
                 <div>
                   <p className="font-medium">{row.email}</p>
                   {row.fromBootstrap && (
-                    <p className="text-sm text-stone-500">From the Vercel bootstrap list. Remove it in Vercel to drop access.</p>
+                    <p className="text-sm text-stone-500">On the starting list. Remove it from ADMIN_EMAILS in Vercel to drop access.</p>
                   )}
                 </div>
                 {!row.fromBootstrap && (

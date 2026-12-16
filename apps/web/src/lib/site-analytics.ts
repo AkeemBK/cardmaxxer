@@ -1,9 +1,6 @@
 // Reads whole-site counts from PostHog. The secret key stays on the server.
 
-import { adminPrivatePasswordReady, passwordMatches } from "@/lib/admin-analytics-password";
 import type { AnalyticsStatus, CountReport, CountRow, SiteStats } from "@/lib/site-analytics-types";
-
-export { passwordMatches };
 
 export type { AnalyticsStatus, SiteStats };
 
@@ -13,7 +10,6 @@ export function analyticsStatus(): AnalyticsStatus {
   const key = process.env.POSTHOG_PERSONAL_API_KEY?.trim() ?? "";
   const project = process.env.POSTHOG_PROJECT_ID?.trim() ?? "";
   if (!key || !/^\d+$/.test(project)) return "not_connected";
-  if (!adminPrivatePasswordReady()) return "password_missing";
   return "ready";
 }
 

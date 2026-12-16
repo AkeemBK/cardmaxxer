@@ -1,4 +1,6 @@
-// Server only. The browser never receives this list. It asks, and gets yes or no for one email.
+// The public site does not include this list.
+// Opening the admin page asks for one email and gets yes or no.
+// A signed-in admin can read the list. There is no password.
 
 import { normaliseAdminEmail } from "@/lib/admin-email";
 import { mergedAdminEmails } from "@/lib/admin-list-store";

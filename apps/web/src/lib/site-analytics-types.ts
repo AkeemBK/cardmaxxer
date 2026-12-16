@@ -19,4 +19,4 @@ export type SiteStats = {
   warning: string | null;
 };
 
-export type AnalyticsStatus = "not_connected" | "password_missing" | "ready";
+export type AnalyticsStatus = "not_connected" | "ready";
