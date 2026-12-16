@@ -1,9 +1,12 @@
 // Reads data/merchant-sites.mjs, checks each official website, and saves a small icon
-// into apps/web/public/merchants. Shops that fail the check are left out, so the
-// site shows a letter instead. Nothing is fetched while someone is using the site.
+// into apps/web/public/merchants. If that site blocks the download, the script keeps
+// the public icon already published for that same website. Shops that still fail,
+// or whose site now belongs to a different shop, are left out and show a letter.
+// Nothing is fetched while someone is using the site.
 //
 // Run from the repo root: node scripts/fetch-merchant-icons.mjs
 
+import { createHash } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -80,6 +83,7 @@ function sniff(buf) {
   if (buf.length >= 3 && buf[0] === 0x47 && buf[1] === 0x49 && buf[2] === 0x46) return "gif";
   if (buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xd8) return "jpg";
   if (buf.length >= 12 && buf.slice(0, 4).toString() === "RIFF" && buf.slice(8, 12).toString() === "WEBP") return "webp";
+  if (buf.length >= 12 && buf.slice(4, 8).toString() === "ftyp" && /^(avif|avis)/.test(buf.slice(8, 12).toString())) return "avif";
   if (buf.length >= 4 && buf[0] === 0 && buf[1] === 0 && buf[2] === 1 && buf[3] === 0) return "ico";
   const head = buf.slice(0, 240).toString("utf8").trim().toLowerCase();
   if (head.startsWith("<svg") || (head.startsWith("<?xml") && head.includes("<svg"))) return "svg";
@@ -97,7 +101,7 @@ function rankImage(kind, buf) {
   if (buf.length < 80 || buf.length > 200_000) return -1;
   const px = pixelSize(buf, kind);
   if (px > 0 && px < 16) return -1;
-  if (kind !== "svg" && kind !== "ico" && px === 0 && buf.length < 500) return -1;
+  if (kind !== "svg" && kind !== "ico" && kind !== "webp" && kind !== "avif" && px === 0 && buf.length < 500) return -1;
   if (kind === "svg") return 1000;
   const sizeScore = Math.min(px || 32, 180);
   return Math.max(1, sizeScore - (buf.length > 40_000 ? 20 : 0));
@@ -115,18 +119,62 @@ async function get(url) {
 
 const iconCache = new Map();
 
+function keptIcon(buf, ok = true) {
+  const kind = sniff(buf);
+  const rank = kind ? rankImage(kind, buf) : -1;
+  if (!ok || !kind || rank < 0) return null;
+  return { kind, buf, rank };
+}
+
 async function downloadIcon(url) {
   if (iconCache.has(url)) return iconCache.get(url);
   let result = null;
   try {
     const got = await get(url);
-    const kind = sniff(got.buf);
-    if (got.ok && kind && rankImage(kind, got.buf) >= 0) result = { kind, buf: got.buf, rank: rankImage(kind, got.buf) };
+    result = keptIcon(got.buf, got.ok);
   } catch {
     result = null;
   }
   iconCache.set(url, result);
   return result;
+}
+
+function dataIcons(html) {
+  const found = [];
+  for (const tag of html.match(/<link\b[^>]*>/gi) ?? []) {
+    if (!/icon/i.test(attr(tag, "rel"))) continue;
+    const href = attr(tag, "href");
+    const match = href.match(/^data:image\/[a-z0-9.+-]+;base64,([a-z0-9+/=]+)$/i);
+    if (!match) continue;
+    const icon = keptIcon(Buffer.from(match[1], "base64"));
+    if (icon) found.push(icon);
+  }
+  return found;
+}
+
+// Brands whose own site now belongs to a different shop. A letter is safer than that shop's mark.
+const LEAVE_LETTER = new Set([
+  "M0241", // Pep&Co is sold inside Poundland and has no site of its own
+  "M0377", // Shell Energy's household supply moved to Octopus
+  "M0388", // BritBox in the UK closed and the shows moved to ITVX
+  "M0408", // Empire Cinemas closed and the cinemas became Omniplex
+  "M0426", // Wiggle closed and the site now opens Evans Cycles
+]);
+
+let genericIcon = "";
+
+async function publicIcon(domain) {
+  const url = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`;
+  try {
+    const got = await get(url);
+    const icon = keptIcon(got.buf, got.ok);
+    if (!icon) return null;
+    const hash = createHash("sha256").update(icon.buf).digest("hex");
+    if (genericIcon && hash === genericIcon) return null;
+    return icon;
+  } catch {
+    return null;
+  }
 }
 
 async function openPage(domain, page) {
@@ -142,20 +190,17 @@ async function openPage(domain, page) {
   return { error: lastError };
 }
 
-async function one(id) {
-  const name = byId.get(id);
-  const domain = domains[id];
-  if (!name || !domain) return { id, name, ok: false, reason: "missing shop or website" };
+async function fromSite(id, name, domain) {
   const page = pages[id] ?? "/";
   const pageGot = await openPage(domain, page);
-  if (pageGot.error) return { id, name, ok: false, reason: `could not open ${domain} (${pageGot.error})` };
+  if (pageGot.error) return { reason: `could not open ${domain} (${pageGot.error})` };
   let finalHost = "";
   try {
     finalHost = new URL(pageGot.finalUrl).hostname;
   } catch {
-    return { id, name, ok: false, reason: "bad final address" };
+    return { reason: "bad final address" };
   }
-  if (!hostOk(domain, finalHost)) return { id, name, ok: false, reason: `${domain} moved to ${finalHost}` };
+  if (!hostOk(domain, finalHost)) return { reason: `${domain} moved to ${finalHost}` };
   const html = pageGot.buf.slice(0, 400_000).toString("utf8");
   const readable = pageGot.ok && /<\s*html|<\s*title|<\s*link/i.test(html);
   const title = readable ? titleOf(html) : "";
@@ -163,29 +208,46 @@ async function one(id) {
   const titleOk = readable && !BLOCK.test(title) && brandMatches(name, domain, title, named);
   const domainOk = brandMatches(name, domain, "", named);
   if (!titleOk && !(domainOk && (!readable || BLOCK.test(title)))) {
-    if (!readable) return { id, name, ok: false, reason: `no page at ${domain}` };
-    return { id, name, ok: false, reason: `title did not match (${title.slice(0, 80)})` };
+    if (!readable) return { reason: `no page at ${domain}` };
+    return { reason: `title did not match (${title.slice(0, 80)})` };
   }
 
+  const embedded = titleOk ? dataIcons(html) : [];
+  let best = embedded.sort((a, b) => b.rank - a.rank)[0] ?? null;
   const origin = `https://${finalHost}`;
   const candidates = (titleOk ? linksOf(html, pageGot.finalUrl) : [])
     .sort((a, b) => linkRank(b) - linkRank(a))
-    .slice(0, 4)
+    .slice(0, 8)
     .map((link) => link.url);
   for (const extra of [`${origin}/apple-touch-icon.png`, `${origin}/favicon.svg`, `${origin}/favicon.ico`]) {
     if (!candidates.includes(extra)) candidates.push(extra);
   }
-
-  let best = null;
   for (const url of candidates) {
     const icon = await downloadIcon(url);
     if (icon && (!best || icon.rank > best.rank)) best = icon;
     if (best && best.rank >= 128) break;
   }
-  if (!best) return { id, name, ok: false, reason: "no usable icon" };
+  if (!best) return { reason: "no usable icon", title };
+  return { icon: best, title, source: "site" };
+}
+
+async function one(id) {
+  const name = byId.get(id);
+  const domain = domains[id];
+  if (!name || !domain) return { id, name, ok: false, reason: "missing shop or website" };
+  if (LEAVE_LETTER.has(id)) return { id, name, ok: false, reason: "left as a letter" };
+
+  const found = await fromSite(id, name, domain);
+  let best = found.icon ?? null;
+  let source = found.source ?? "";
+  if (!best) {
+    best = await publicIcon(domain);
+    source = best ? "public icon" : "";
+  }
+  if (!best) return { id, name, ok: false, reason: found.reason ?? "no usable icon" };
   const file = `${id}.${best.kind === "jpg" ? "jpg" : best.kind}`;
   await writeFile(path.join(OUT, file), best.buf);
-  return { id, name, ok: true, file, title, bytes: best.buf.length };
+  return { id, name, ok: true, file, title: found.title ?? "", bytes: best.buf.length, source };
 }
 
 async function pool(items, limit, task) {
@@ -213,7 +275,14 @@ if (only.length === 0) await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 await mkdir(path.dirname(REPORT), { recursive: true });
 
-const results = await pool(ids, 8, one);
+try {
+  const blank = await get("https://www.google.com/s2/favicons?domain=not-a-real-brand-cardmaxxer.invalid&sz=128");
+  genericIcon = createHash("sha256").update(blank.buf).digest("hex");
+} catch {
+  genericIcon = "";
+}
+
+const results = await pool(ids, 6, one);
 results.sort((a, b) => a.id.localeCompare(b.id));
 const saved = only.length === 0 ? {} : JSON.parse(await readFile(MAP, "utf8"));
 for (const result of results) {
@@ -223,7 +292,7 @@ for (const result of results) {
 await writeFile(MAP, `${JSON.stringify(saved, null, 2)}\n`);
 const lines = results.map((result) =>
   result.ok
-    ? `ok\t${result.id}\t${result.name}\t${result.bytes}\t${result.title}`
+    ? `ok\t${result.id}\t${result.name}\t${result.bytes}\t${result.source}\t${result.title}`
     : `no\t${result.id}\t${result.name}\t${result.reason}`,
 );
 await writeFile(REPORT, `${lines.join("\n")}\n`);
