@@ -4,7 +4,7 @@ import { PageFrame } from "@/components/SiteHeader";
 
 export const metadata: Metadata = {
   title: "Privacy and cookies · Cardmaxxer",
-  description: "What Cardmaxxer stores on your device, and what visit counting does if you allow cookies.",
+  description: "What Cardmaxxer stores, and what visit counting does if you allow cookies.",
 };
 
 export default function PrivacyPage() {
@@ -16,10 +16,13 @@ export default function PrivacyPage() {
         <div className="mt-5 space-y-4 text-base leading-relaxed text-stone-700">
           <p>Cardmaxxer does not ask for a card number, a bank login, or a statement. A wallet is a list of card names you tick yourself.</p>
           <p>
-            Your sign-up, password, cards, points balances, and personalised offers stay in this browser. They are not sent to us. The password is stored only as a scrambled code on this device. Another phone will not see them until a shared account store is connected.
+            If you create an account, we store your email, first name, last name, wallet, points balances, point values, and personalised offers. This is stored in the UK, in our Supabase project in London. The password is stored by that account service, not as the password itself on this page.
           </p>
           <p>
-            If you click Accept on the cookie banner, the live site can count the page you open, the shop you look up, and the card that came out top. It can also record clicks, with anything you type hidden, including passwords and email addresses in a box. If you are signed in, the email on this device can be linked to that count. This uses PostHog, stored in the EU. Until that tool is connected in the site settings, nothing is sent.
+            You can ask to see or delete your account data. Until a contact address is published, ask a founder. We will not use your details for anything other than running your account and, if you allow it, linking a signed-in email to visit counts.
+          </p>
+          <p>
+            If you click Accept on the cookie banner, the live site can count the page you open, the shop you look up, and the card that came out top. It can also record clicks, with anything you type hidden, including passwords and email addresses in a box. If you are signed in, the email on the account can be linked to that count. This uses PostHog, stored in the EU. Until that tool is connected in the site settings, nothing is sent.
           </p>
           <p>If you click Reject, the site still works. We do not set an analytics cookie, we do not record clicks, and we do not link your email.</p>
           <p>You can change that choice later with Change cookie choice at the bottom of a page. That choice is saved on this device only.</p>

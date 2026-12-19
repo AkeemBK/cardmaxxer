@@ -1,24 +1,15 @@
 "use client";
 
-// Points balances the person typed. Saved only in this browser, against their email. Never sent anywhere.
+// Points balances the person typed. Saved in Supabase, against their account.
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { canAccess } from "@/lib/access-rules";
+import { ensurePersonal, readPersonalCache, savePoints, subscribePersonal } from "@/lib/personal-store";
 
 const KEY = "cardmaxxer.points.v1";
-const EVENT = "cardmaxxer-points-change";
 const MAX = 999_999_999;
 
 type Store = Record<string, Record<string, number>>;
-
-function subscribe(onChange: () => void) {
-  window.addEventListener("storage", onChange);
-  window.addEventListener(EVENT, onChange);
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(EVENT, onChange);
-  };
-}
 
 function read(): string {
   try {
@@ -28,7 +19,7 @@ function read(): string {
   }
 }
 
-/** Every saved balance on this device, keyed by email then points programme. */
+/** Every saved balance in the old browser copy, keyed by email then points programme. */
 export function readAllPoints(): Store {
   return parse(read());
 }
@@ -55,25 +46,31 @@ function parse(raw: string | null): Store {
 
 /** Points totals for the signed-in email. Empty when nobody is signed in. */
 export function usePoints(email: string | null) {
-  const raw = useSyncExternalStore(subscribe, read, () => null);
-  const ready = raw !== null;
-  const balances = email ? (parse(raw)[email] ?? {}) : {};
+  const cache = useSyncExternalStore(subscribePersonal, readPersonalCache, () => null);
+  const [ready, setReady] = useState(!email);
+
+  useEffect(() => {
+    if (!email) {
+      setReady(true);
+      return;
+    }
+    let active = true;
+    setReady(false);
+    ensurePersonal(email).finally(() => {
+      if (active) setReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [email]);
+
+  const balances = email && cache?.email === email ? cache.points : {};
 
   const setBalance = useCallback(
     (programId: string, value: number | null) => {
       if (!email || !canAccess({ email }, email, "write", "points")) return;
       if (value !== null && (!Number.isInteger(value) || value < 0 || value > MAX)) return;
-      const all = parse(read());
-      const mine = { ...(all[email] ?? {}) };
-      if (value === null) delete mine[programId];
-      else mine[programId] = value;
-      all[email] = mine;
-      try {
-        window.localStorage.setItem(KEY, JSON.stringify(all));
-      } catch {
-        // Can't save: the number stays on screen until the page is refreshed.
-      }
-      window.dispatchEvent(new Event(EVENT));
+      void savePoints(email, programId, value);
     },
     [email],
   );

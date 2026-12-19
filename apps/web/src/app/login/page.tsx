@@ -5,7 +5,7 @@ import { PageFrame } from "@/components/SiteHeader";
 
 export const metadata: Metadata = {
   title: "Sign up or log in · Cardmaxxer",
-  description: "Sign up or log in on this device to add your cards. No card numbers and no bank login.",
+  description: "Sign up or log in to add your cards. No card numbers and no bank login.",
 };
 
 export default function LoginPage() {

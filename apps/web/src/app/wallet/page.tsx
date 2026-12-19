@@ -6,7 +6,7 @@ import { loadData } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Your wallet · Cardmaxxer",
-  description: "The cards you own, the points balances you enter, and personalised offers you add. Saved on this device.",
+  description: "The cards you own, the points balances you enter, and personalised offers you add.",
 };
 
 export default function Page() {

@@ -34,8 +34,8 @@ export default function SiteHeader({ tone = "paper" }: { tone?: "paper" | "on-cl
   const router = useRouter();
   const onClay = tone === "on-clay";
 
-  function onLogOut() {
-    logOut();
+  async function onLogOut() {
+    await logOut();
     if (pathname === "/wallet" || pathname === "/admin") router.push("/");
   }
 

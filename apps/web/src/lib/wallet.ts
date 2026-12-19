@@ -1,7 +1,11 @@
+"use client";
+
 // "My wallet": the list of card IDs the signed-in person has ticked.
-// Saved only in this browser, one list per email. Never sent anywhere. No card numbers, just product IDs.
-import { useCallback, useSyncExternalStore } from "react";
+// Saved in Supabase. Never a card number, just product IDs.
+
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { canAccess } from "@/lib/access-rules";
+import { ensurePersonal, readPersonalCache, saveWallet, subscribePersonal } from "@/lib/personal-store";
 
 const LEGACY_KEY = "cardmaxxer.wallet.v1";
 const MIGRATED = "cardmaxxer.wallet.migrated.v1";
@@ -9,15 +13,6 @@ const EVENT = "cardmaxxer-wallet-change";
 
 export function walletStorageKey(email: string) {
   return `cardmaxxer.wallet.v1:${email}`;
-}
-
-function subscribe(onChange: () => void) {
-  window.addEventListener("storage", onChange);
-  window.addEventListener(EVENT, onChange);
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(EVENT, onChange);
-  };
 }
 
 function read(key: string): string {
@@ -28,7 +23,7 @@ function read(key: string): string {
   }
 }
 
-/** Card IDs saved for this email, including any that are no longer in the card list. */
+/** Card IDs saved for this email in the old browser copy. */
 export function readWalletIds(email: string): string[] {
   return parse(read(walletStorageKey(email)));
 }
@@ -65,23 +60,32 @@ export function adoptLegacyWallet(email: string) {
 
 /** Returns the saved card IDs for this email (only those that still exist) and a function to change them. */
 export function useWallet(validIds: Set<string>, email: string | null) {
-  const key = email ? walletStorageKey(email) : "";
-  // null on the server and during the first paint, so we can tell "not loaded yet" from "no cards saved".
-  const raw = useSyncExternalStore(subscribe, () => (key ? read(key) : ""), () => null);
-  const ready = raw !== null;
-  const ids = parse(raw).filter((id) => validIds.has(id));
+  const cache = useSyncExternalStore(subscribePersonal, readPersonalCache, () => null);
+  const [ready, setReady] = useState(!email);
+
+  useEffect(() => {
+    if (!email) {
+      setReady(true);
+      return;
+    }
+    let active = true;
+    setReady(false);
+    ensurePersonal(email).finally(() => {
+      if (active) setReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [email]);
+
+  const ids = email && cache?.email === email ? cache.cardIds.filter((id) => validIds.has(id)) : [];
 
   const save = useCallback(
     (next: string[]) => {
-      if (!email || !key || !canAccess({ email }, email, "write", "wallet")) return;
-      try {
-        window.localStorage.setItem(key, JSON.stringify([...new Set(next)]));
-      } catch {
-        // Can't save (storage blocked): the wallet just won't persist.
-      }
-      window.dispatchEvent(new Event(EVENT));
+      if (!email || !canAccess({ email }, email, "write", "wallet")) return;
+      void saveWallet(email, next);
     },
-    [email, key],
+    [email],
   );
 
   const toggle = useCallback(

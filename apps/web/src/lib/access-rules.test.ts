@@ -49,7 +49,7 @@ test("the card catalogue is public to read", () => {
 });
 
 test("Supabase, when connected, is Postgres plus sign-in, and the rules stay in this file", () => {
-  assert.equal(platformStore.mode, "device");
+  assert.equal(platformStore.mode, "cloud");
   assert.equal(platformStore.plannedHost, "Supabase");
   assert.equal(platformStore.cloudRole, "postgres_and_sign_in");
   assert.equal(platformStore.accessLivesIn, "app_code");
