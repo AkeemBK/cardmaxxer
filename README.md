@@ -45,7 +45,7 @@ An account is an admin only when its email is on that private list. There is no 
 
 ## Site analytics
 
-The admin page has a **Site analytics** section for the live site: visitors, searches, recommendations, cards added to a wallet, points balances saved, where visits came from, popular shops, the card that came out top, parts of the UK, cities, and countries. People are counted only after they click **Allow counting**. Visits from before that stay unknown. A country comes from the internet connection and can be wrong.
+The admin page has a **Site analytics** section for the live site: visitors, searches, recommendations, cards added to a wallet, points balances saved, where visits came from, popular shops, the card that came out top, parts of the UK, cities, and countries. People are counted only after they click **Accept** on the cookie banner. Visits from before that stay unknown. A country comes from the internet connection and can be wrong. If they accept, the live site can also record clicks and link the email they used to sign in. Typed passwords and other text in a box stay hidden. Card numbers are never collected.
 
 Until the settings below are saved in Vercel, that section says the figures are unknown. The counting tool is PostHog on the free EU plan. Do not add a payment card. The free plan includes 1 million events a month. If the site goes over that, extra events are dropped, so it does not start charging.
 
@@ -60,7 +60,7 @@ In the Vercel project settings, add these for Production, then redeploy:
 | `ADMIN_ANALYTICS_PASSWORD` | A private password of at least 12 characters. The admin page asks for it. |
 | `NEXT_PUBLIC_SITE_HOST` | `cardmaxxer.com` (www. is included automatically; several addresses can be listed, comma-separated) |
 
-In PostHog, turn on IP data capture for the project, or the country stays unknown. Do not turn on session replay. The walk-through for creating the account is done one screen at a time in chat.
+In PostHog, turn on IP data capture for the project, or the country stays unknown. Leave session replay off in the PostHog settings. The site turns click recordings on only after Accept, and only with typed text hidden. The walk-through for creating the account is done one screen at a time in chat.
 
 ## Running it on a computer (optional, for developers)
 

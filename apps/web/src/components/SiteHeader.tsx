@@ -101,6 +101,11 @@ export function PageFrame({ children }: { children: ReactNode }) {
       <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:py-10">
         {children}
         <ChangeCounting />
+        <p className="mt-2">
+          <Link href="/privacy" className="inline-flex min-h-11 items-center text-sm font-medium text-stone-700 underline decoration-stone-300 underline-offset-4">
+            Privacy and cookies
+          </Link>
+        </p>
       </div>
     </main>
   );

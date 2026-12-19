@@ -29,10 +29,11 @@ test("every saved icon is a real image for a listed shop", () => {
     jpg: [0xff, 0xd8],
     webp: [0x52, 0x49, 0x46, 0x46],
     ico: [0x00, 0x00, 0x01, 0x00],
+    avif: null,
   };
   for (const [id, file] of Object.entries(logos)) {
     assert.ok(domains[id], `${id} is not a listed website`);
-    assert.match(file, /^\/merchants\/M\d{4}\.(png|gif|jpg|webp|ico|svg)$/);
+    assert.match(file, /^\/merchants\/M\d{4}\.(png|gif|jpg|webp|ico|svg|avif)$/);
     const full = path.join(root, "apps", "web", "public", file.replace(/^\//, ""));
     assert.ok(existsSync(full), `${file} is missing`);
     const stat = statSync(full);
@@ -41,6 +42,9 @@ test("every saved icon is a real image for a listed shop", () => {
     const ext = file.split(".").pop();
     if (ext === "svg") {
       assert.match(buf.slice(0, 200).toString("utf8").toLowerCase(), /<svg/);
+    } else if (ext === "avif") {
+      assert.equal(buf.slice(4, 8).toString(), "ftyp");
+      assert.match(buf.slice(8, 12).toString(), /^(avif|avis)/);
     } else {
       const magic = kinds[ext];
       assert.ok(magic.every((byte, index) => buf[index] === byte), `${file} is not a ${ext}`);

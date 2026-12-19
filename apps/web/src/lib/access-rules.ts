@@ -74,12 +74,19 @@ export function canAccess(actor: Actor, ownerEmail: string, action: AccessAction
   return normaliseEmail(actor.email) === normaliseEmail(ownerEmail);
 }
 
+/** cashback: a percent of the shop bill. points: a multiplier at that shop, such as 5 for 5x points. */
+export type PromoKind = "cashback" | "points";
+
 export type PersonalPromo = {
   id: string;
   cardId: string;
   merchantId: string;
-  /** The percent the person typed. 8 means 8%. Never a rate from the card catalogue. */
+  /**
+   * For cashback, 8 means 8%. For points, 5 means 5x points at that shop.
+   * Never a rate from the card catalogue. Older saved offers have no kind and are cashback.
+   */
   percent: number;
+  kind?: PromoKind;
   /** Inclusive end date, YYYY-MM-DD. null means they did not set one. */
   expiresOn: string | null;
   updatedAt: string;
@@ -90,7 +97,12 @@ export type PromoInput = {
   merchantId: string;
   percent: number;
   expiresOn: string | null;
+  kind?: PromoKind;
 };
+
+export function promoKind(promo: { kind?: PromoKind | null }): PromoKind {
+  return promo.kind === "points" ? "points" : "cashback";
+}
 
 export type PromoContext = {
   merchantIds: ReadonlySet<string>;
@@ -104,6 +116,7 @@ export type PromoIssue =
   | "unknown_shop"
   | "unknown_card"
   | "percent"
+  | "multiplier"
   | "date"
   | "date_passed"
   | "too_many"
@@ -125,6 +138,8 @@ export function promoIssueMessage(issue: PromoIssue) {
       return "That card is not on the list.";
     case "percent":
       return "Enter a percent from 0.01 to 100, with up to two decimal places.";
+    case "multiplier":
+      return "Enter a points multiplier from 0.1x to 50x, with up to two decimal places.";
     case "date":
       return "Enter a real end date, or leave it blank.";
     case "date_passed":
@@ -168,22 +183,39 @@ export function formatPromoPercent(percent: number) {
   return `${text}%`;
 }
 
+function formatMultiplier(amount: number) {
+  const text = amount.toFixed(2).replace(/\.?0+$/, "");
+  return `${text}x`;
+}
+
+/** How a saved offer is written on the card. Points stay as a multiplier and are not turned into pounds. */
+export function formatPromoOffer(promo: { kind?: PromoKind | null; percent: number }) {
+  if (promoKind(promo) === "points") return `${formatMultiplier(promo.percent)} points`;
+  return formatPromoPercent(promo.percent);
+}
+
 /** Pounds from a typed percent and the purchase amount. Rounded to the nearest penny. */
 export function promoValuePounds(amount: number, percent: number) {
   if (!Number.isFinite(amount) || amount < 0 || !Number.isFinite(percent)) return null;
   return Math.round(amount * percent) / 100;
 }
 
-export function promoReminderSentence(input: { percent: number; expiresOn: string | null; today: string }) {
+export function promoReminderSentence(input: { kind?: PromoKind | null; percent: number; expiresOn: string | null; today: string }) {
   const when = input.expiresOn ? `${daysLeftLabel(input.expiresOn, input.today)}.` : "No end date.";
-  return `${formatPromoPercent(input.percent)} of this purchase. ${when} You may need to log into your bank to activate the offer.`;
+  const offer =
+    promoKind(input) === "points"
+      ? `${formatMultiplier(input.percent)} points at this shop.`
+      : `${formatPromoPercent(input.percent)} of this purchase.`;
+  return `${offer} ${when} You may need to log into your bank to activate the offer.`;
 }
 
-function percentAllowed(percent: number) {
-  if (!Number.isFinite(percent)) return false;
-  const scaled = percent * 100;
+function amountAllowed(kind: PromoKind, amount: number) {
+  if (!Number.isFinite(amount)) return false;
+  const scaled = amount * 100;
   const rounded = Math.round(scaled);
-  return Math.abs(scaled - rounded) < 1e-6 && rounded >= 1 && rounded <= 10_000;
+  if (Math.abs(scaled - rounded) >= 1e-6) return false;
+  if (kind === "points") return rounded >= 10 && rounded <= 5_000;
+  return rounded >= 1 && rounded <= 10_000;
 }
 
 function realCalendarDate(iso: string) {
@@ -199,7 +231,8 @@ function checkFields(input: PromoInput, ctx: PromoContext, today: string): { ok:
   if (!merchantId) return { ok: false, issue: "shop_required" };
   if (!ctx.merchantIds.has(merchantId)) return { ok: false, issue: "unknown_shop" };
   if (!cardId || !ctx.cardIds.has(cardId)) return { ok: false, issue: "unknown_card" };
-  if (!percentAllowed(input.percent)) return { ok: false, issue: "percent" };
+  const kind: PromoKind = input.kind === "points" ? "points" : "cashback";
+  if (!amountAllowed(kind, input.percent)) return { ok: false, issue: kind === "points" ? "multiplier" : "percent" };
   if (input.expiresOn !== null) {
     if (!realCalendarDate(input.expiresOn)) return { ok: false, issue: "date" };
     if (input.expiresOn < today) return { ok: false, issue: "date_passed" };
@@ -211,6 +244,7 @@ function checkFields(input: PromoInput, ctx: PromoContext, today: string): { ok:
       merchantId,
       percent: Math.round(input.percent * 100) / 100,
       expiresOn: input.expiresOn,
+      kind,
     },
   };
 }
@@ -252,7 +286,12 @@ export function upsertPromo(
     current = current.filter((promo) => promo.id !== stamp.editingId);
   }
 
-  const existing = current.find((promo) => promo.cardId === checked.value.cardId && promo.merchantId === checked.value.merchantId);
+  const existing = current.find(
+    (promo) =>
+      promo.cardId === checked.value.cardId &&
+      promo.merchantId === checked.value.merchantId &&
+      promoKind(promo) === promoKind(checked.value),
+  );
   const onCard = current.filter((promo) => promo.cardId === checked.value.cardId).length;
   if (!existing && onCard >= MAX_PROMOS_PER_CARD) return { ok: false, issue: "too_many" };
 

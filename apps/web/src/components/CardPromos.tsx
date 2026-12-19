@@ -5,17 +5,20 @@ import type { Merchant } from "@engine";
 import ShopLogo from "@/components/ShopLogo";
 import {
   daysLeftLabel,
-  formatPromoPercent,
+  formatPromoOffer,
   promoIssueMessage,
+  promoKind,
   type PersonalPromo,
   type PromoInput,
   type PromoIssue,
+  type PromoKind,
 } from "@/lib/access-rules";
 
 type Draft = {
   editingId: string | null;
   shopText: string;
   merchantId: string | null;
+  kind: PromoKind;
   percent: string;
   expiresOn: string;
 };
@@ -91,7 +94,7 @@ export default function CardPromos({
     setError("");
     setNotice("");
     setOffersOpen(true);
-    setDraft({ editingId: null, shopText: "", merchantId: null, percent: "", expiresOn: "" });
+    setDraft({ editingId: null, shopText: "", merchantId: null, kind: "cashback", percent: "", expiresOn: "" });
     setListOpen(false);
   }
 
@@ -102,6 +105,7 @@ export default function CardPromos({
       editingId: promo.id,
       shopText: shopName(promo.merchantId),
       merchantId: promo.merchantId,
+      kind: promoKind(promo),
       percent: String(promo.percent),
       expiresOn: promo.expiresOn ?? "",
     });
@@ -131,13 +135,14 @@ export default function CardPromos({
     const match = draft.percent.trim().match(/^\d+(\.\d{1,2})?$/);
     const percent = match ? Number(match[0]) : NaN;
     if (!match || !Number.isFinite(percent)) {
-      setError(promoIssueMessage("percent"));
+      setError(promoIssueMessage(draft.kind === "points" ? "multiplier" : "percent"));
       return;
     }
     const issue = onSave(
       {
         cardId,
         merchantId: chosen.id,
+        kind: draft.kind,
         percent,
         expiresOn: draft.expiresOn.trim() || null,
       },
@@ -147,7 +152,7 @@ export default function CardPromos({
       setError(promoIssueMessage(issue));
       return;
     }
-    setNotice(`Saved ${formatPromoPercent(percent)} at ${chosen.name}.`);
+    setNotice(`Saved ${formatPromoOffer({ kind: draft.kind, percent })} at ${chosen.name}.`);
     setDraft(null);
     setListOpen(false);
   }
@@ -224,8 +229,30 @@ export default function CardPromos({
             )}
           </div>
 
+          <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-white p-1 ring-1 ring-stone-200" role="group" aria-label="Offer type">
+            {(
+              [
+                ["cashback", "Cashback"],
+                ["points", "Points multiplier"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={draft.kind === value}
+                onClick={() => {
+                  setError("");
+                  setDraft({ ...draft, kind: value });
+                }}
+                className={`min-h-11 rounded-lg px-2 text-sm font-medium ${draft.kind === value ? "bg-clay text-white" : "text-stone-700"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
           <label htmlFor={`promo-percent-${cardId}`} className="mt-3 block text-sm font-medium text-stone-700">
-            Cashback percent
+            {draft.kind === "points" ? "Points multiplier" : "Cashback percent"}
           </label>
           <input
             id={`promo-percent-${cardId}`}
@@ -238,6 +265,11 @@ export default function CardPromos({
             }}
             className="mt-2 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-base outline-none focus:border-clay focus:ring-2 focus:ring-clay/20"
           />
+          {draft.kind === "points" && (
+            <p className="mt-2 text-sm leading-relaxed text-stone-600">
+              5 means five times the points at this shop. We do not turn this into pounds, and it does not change which card wins.
+            </p>
+          )}
 
           <label htmlFor={`promo-date-${cardId}`} className="mt-3 block text-sm font-medium text-stone-700">
             End date, if you know it
@@ -302,7 +334,7 @@ export default function CardPromos({
               {!offersOpen && (
                 <span className="flex min-h-11 items-center justify-between gap-3 pl-5">
                   <span className="min-w-0 truncate text-sm font-normal text-stone-600">
-                    {sorted[0] ? `${shopName(sorted[0].merchantId)} · ${formatPromoPercent(sorted[0].percent)}` : ""}
+                    {sorted[0] ? `${shopName(sorted[0].merchantId)} · ${formatPromoOffer(sorted[0])}` : ""}
                   </span>
                   <span className="shrink-0 text-sm font-medium text-clay-ink underline decoration-clay/40 underline-offset-4">Show</span>
                 </span>
@@ -349,7 +381,7 @@ export default function CardPromos({
                   </div>
                   <p className="col-start-2 truncate text-sm font-medium leading-5 text-stone-950">{name}</p>
                   <p className="col-start-3 row-start-1 justify-self-end font-serif text-base font-semibold tabular-nums leading-5 tracking-tight text-stone-950 @min-[32rem]:col-start-4">
-                    {formatPromoPercent(promo.percent)}
+                    {formatPromoOffer(promo)}
                   </p>
                   <p className="col-start-2 row-start-2 truncate text-xs leading-5 text-stone-600 @min-[32rem]:col-start-3 @min-[32rem]:row-start-1 @min-[32rem]:text-sm">
                     {meta}
@@ -394,7 +426,7 @@ export default function CardPromos({
 
       {(sorted.length > 0 || draft) && (
         <p className="mt-1 text-sm leading-snug text-stone-600">
-          You may need to log into your bank to activate the offer. It stays on this device, and it does not change which card wins.
+          You may need to log into your bank to activate the offer. It does not change which card wins.
         </p>
       )}
         </div>
