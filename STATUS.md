@@ -1,8 +1,8 @@
 # STATUS.md: Cardmaxxer
 
-Last updated: 2026-12-16
+Last updated: 2026-12-19
 
-**Standing reminder:** The Supabase account exists (founders, 2026-12-16). It is not connected. Wallets, points, and personalised offers stay on each device until a walk-through puts the keys in Vercel only (never in GitHub) and a preview works. Mention this reminder when the work touches accounts, the wallet, or offers.
+**Standing reminder:** The Supabase account exists and the London region is confirmed. The project URL and public key are in Vercel. The website code on branch `cursor/supabase-accounts` can use them, but the live site is unchanged until a preview works. Mention this reminder when the work touches accounts, the wallet, or offers.
 
 ## Snapshot
 
@@ -16,13 +16,14 @@ Last updated: 2026-12-16
 
 - Rebuilding from scratch. The old prototype (cardmaxxer.vercel.app) belongs to the former tech partner; we don't control its code, hosting or domain.
 - **Live site:** https://cardmaxxer.com (domain added in Vercel, Dec 2026; the old https://cardmaxxer-chi.vercel.app still works). Shop search with three tiles, on-device sign-up and log-in, a wallet page, points balances, a signed-in point value, and an admin page. Site analytics are built and waiting for a PostHog account. Until that account is connected, the figures stay unknown. No other admin tools will be added. Hosted on Akeem's personal Vercel account, free Hobby plan. The Contact page is not live.
-- **This computer:** branch `cursor/wallet-first-and-consent`, pushed. Search leads with the card you own. The answer is short. Cards with less to show are shorter. Lounge and travel cover are labels only. 442 shops have an icon. Supabase exists and is not connected. Not on the live site. Handoff for the next chat is `HANDOFF.md`.
+- **This computer:** branch `cursor/supabase-accounts`, not pushed. Sign-up asks for first name, last name, email, and password. Accounts, wallets, points, and offers are written for Supabase. The live site still uses the old browser login. Founders still need to run `scripts/supabase-setup.sql`, add the two public settings on this computer, and check a preview.
 - **Repo:** github.com/AkeemBK/cardmaxxer, public. Cofounder invited as a collaborator.
 - Website code is in `apps/web` (Next.js). Vercel Root Directory is set to `apps/web`.
 - Card data: converted from the private Google Sheet into `data/cards.json` (71 cards), `data/merchants.json` (462 shops), `data/programs.json` (17 programmes). Blocking problems in the Sheet are down to 18. Six foreign fees still need a founder to look them up.
 
 ## Shipped
 
+- 2026-12-19: Started connecting Supabase accounts on branch `cursor/supabase-accounts`. Not on the live site. Sign-up asks for first name, last name, and email. Wallets, points, and offers are saved in Supabase after the tables exist. An older browser account can be moved across by signing up with the same email on that browser. Password-reset email still needs a sender on cardmaxxer.com before real users can rely on it.
 - 2026-12-16: More shop logos. 442 of 462 shops now have a small icon from their own website. 20 still show a letter: the site was blocked, the picture was not clearly that brand, or the shop has closed or folded into a different brand (Wiggle, BritBox UK, Shell Energy household, Pep&Co, Empire Cinemas, and Motor Fuel Group). Which card wins is unchanged. Pushed on this branch. Not on the live site.
 - 2026-12-16: The answer line names the card and the percent, then "Best you own" and "Best overall". The note under it says "One source is still unchecked" and no longer repeats the yearly fee. A tied return says "Already the best return." Card pictures have a shadow and no grey panel. Pushed on this branch. Not on the live site.
 - 2026-12-16: The shop form sits beside the headline. Under the title, one sentence says we will never ask for a card number, a PIN, or a bank login. The old "saved on this phone or computer" line is gone from the search. A card with less to show is shorter, so the three tiles no longer keep a blank gap. Pushed on this branch. Not on the live site.
@@ -61,9 +62,9 @@ Last updated: 2026-12-16
 
 ## Next 3 tasks
 
-1. Founders: work through the problems report (start with "Blocks correct recommendations"), especially the category_ids column on Merchants, then ask Claude to re-import.
-2. Founders: create the PostHog account in the EU and add the Vercel settings in README "Site analytics". Then redeploy. The analytics code is on pull request #13, not on the live site. Until PostHog is connected, the figures stay unknown.
-3. Show the site to 5 people and note what confuses them (Learnings section).
+1. Founders: run `scripts/supabase-setup.sql` in the Supabase SQL editor, add the two public Supabase settings on this computer, and check sign-up on the local site.
+2. Founders: choose a sender on cardmaxxer.com before real password-reset emails. Do not use a `@proton.me` address as the sender.
+3. Founders: work through the problems report (start with "Blocks correct recommendations"), especially the category_ids column on Merchants, then ask Claude to re-import.
 
 ## Founder data to-do (from the problems report)
 
@@ -123,6 +124,7 @@ Last updated: 2026-12-16
 - 2026-12-01: The button "Make this account an admin on this computer" is removed. A normal account cannot promote itself, even when the site is running on a computer. Admin access is only the private server list.
 - 2026-12-03: The wallet pound total, the page design, the private admin list, and site analytics are on branch `cursor/enhanced-admin-site` and pull request #12. They are not on the live site. Pull request #12 is titled "Cursor/Private admin list" and has no description. GitHub's command-line tool is not installed on this computer, so the title was not changed from here.
 - 2026-12-16: Founders said the Supabase account and an email exist. Do not connect them until the setup is walked through. Keys go in Vercel only, never in GitHub. The project must be in the EU. The on-device login stays until a preview works.
+- 2026-12-19: Supabase region is West Europe (London). Vercel now has `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for all environments. Sign-up will collect email, first name, and last name. Wallets, points, and offers will live in Supabase. The old on-device login is replaced after a person signs up on the original browser. Live site stays on the old login until a preview works. Password-reset mail cannot come from `cardmaxxer@proton.me`.
 - 2026-12-16: Lounge access and travel cover are separate labels on every shop. They sit in Other benefits and never change the pound return or which card wins. Cards with an empty benefits list in the Sheet stay without those labels.
 - 2026-12-03: Shop promos stay on the device. Supabase is the planned cloud store and is not connected. When it is connected, it is ordinary Postgres plus sign-in. Who may read or change a person's data stays in `apps/web/src/lib/access-rules.ts`, not in Supabase row policies. Wallets will point at our own users table. No Supabase Storage and no Realtime. Passwords stay the host's normal bcrypt sign-in. The founders have now said the account exists. Still do not connect it until the walk-through.
 

@@ -1,24 +1,18 @@
 "use client";
 
 /**
- * Device store for shop promos.
+ * Cloud store for shop promos.
  *
- * Access rules live in access-rules.ts. This file only reads and writes
- * this browser. A Supabase store, or a store that replaces Supabase, must
- * be a separate file and must call those same rules. Do not import a
- * database vendor here.
- *
- * platformStore.mode stays "device" until the founders say they have
- * signed up to Supabase. Remind them when this file comes up.
+ * Access rules live in access-rules.ts. This file reads and writes Supabase
+ * and calls those same rules before it saves.
  */
 
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import {
   canAccess,
   deletePromo,
   dropExpired,
   localDateISO,
-  platformStore,
   upsertPromo,
   visiblePromos,
   type Actor,
@@ -27,20 +21,11 @@ import {
   type PromoInput,
   type PromoIssue,
 } from "@/lib/access-rules";
+import { ensurePersonal, readPersonalCache, savePromos, subscribePersonal } from "@/lib/personal-store";
 
 const KEY = "cardmaxxer.promos.v1";
-const EVENT = "cardmaxxer-promos-change";
 
 type Store = Record<string, PersonalPromo[]>;
-
-function subscribe(onChange: () => void) {
-  window.addEventListener("storage", onChange);
-  window.addEventListener(EVENT, onChange);
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(EVENT, onChange);
-  };
-}
 
 function subscribeToday(onChange: () => void) {
   const id = window.setInterval(onChange, 60_000);
@@ -53,10 +38,6 @@ function read(): string {
   } catch {
     return "";
   }
-}
-
-function notify() {
-  window.dispatchEvent(new Event(EVENT));
 }
 
 function isPromo(value: unknown): value is PersonalPromo {
@@ -90,63 +71,69 @@ function parse(raw: string | null): Store {
   }
 }
 
-function persist(actor: Actor, ownerEmail: string, promos: PersonalPromo[]) {
-  if (platformStore.mode !== "device") return false;
-  if (!canAccess(actor, ownerEmail, "write", "promo")) return false;
-  const all = parse(read());
-  all[ownerEmail] = promos;
-  try {
-    window.localStorage.setItem(KEY, JSON.stringify(all));
-  } catch {
-    return false;
-  }
-  notify();
-  return true;
+/** Shop promos in the old browser copy, keyed by email. */
+export function readAllPromos(): Store {
+  return parse(read());
 }
 
 /** Shop promos for the signed-in person. Empty until sign-in, and only the ones still in date. */
 export function usePromos(email: string | null, catalogue: PromoContext) {
-  const raw = useSyncExternalStore(subscribe, read, () => null);
+  const cache = useSyncExternalStore(subscribePersonal, readPersonalCache, () => null);
   const today = useSyncExternalStore(subscribeToday, localDateISO, () => null);
-  const ready = raw !== null && today !== null;
+  const [loaded, setLoaded] = useState(!email);
+  const ready = loaded && today !== null;
   const actor: Actor = email ? { email } : null;
-  const mine = email ? (parse(raw)[email] ?? []) : [];
+  const mine = email && cache?.email === email ? cache.promos : [];
   const promos = email && today ? visiblePromos(actor, email, mine, today) : [];
 
   useEffect(() => {
-    if (!email || !today) return;
+    if (!email) {
+      setLoaded(true);
+      return;
+    }
+    let active = true;
+    setLoaded(false);
+    ensurePersonal(email).finally(() => {
+      if (active) setLoaded(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [email]);
+
+  useEffect(() => {
+    if (!email || !today || !cache || cache.email !== email) return;
     if (!canAccess({ email }, email, "write", "promo")) return;
-    const current = parse(read())[email] ?? [];
-    const swept = dropExpired(current, today);
-    if (swept.removed > 0) persist({ email }, email, swept.promos);
-  }, [email, today]);
+    const swept = dropExpired(cache.promos, today);
+    if (swept.removed > 0) void savePromos(email, swept.promos);
+  }, [cache, email, today]);
 
   const save = useCallback(
     (input: PromoInput, editingId?: string | null): PromoIssue | null => {
       if (!email || !today) return "sign_in";
-      const current = parse(read())[email] ?? [];
+      const current = cache?.email === email ? cache.promos : [];
       const result = upsertPromo({ email }, email, current, input, catalogue, today, {
         id: crypto.randomUUID(),
         updatedAt: new Date().toISOString(),
         editingId,
       });
       if (!result.ok) return result.issue;
-      persist({ email }, email, result.promos);
+      void savePromos(email, result.promos);
       return null;
     },
-    [catalogue, email, today],
+    [cache, catalogue, email, today],
   );
 
   const remove = useCallback(
     (id: string): PromoIssue | null => {
       if (!email) return "sign_in";
-      const current = parse(read())[email] ?? [];
+      const current = cache?.email === email ? cache.promos : [];
       const result = deletePromo({ email }, email, current, id);
       if (!result.ok) return result.issue;
-      persist({ email }, email, result.promos);
+      void savePromos(email, result.promos);
       return null;
     },
-    [email],
+    [cache, email],
   );
 
   return { promos, ready, today, save, remove };

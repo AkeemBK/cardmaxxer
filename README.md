@@ -16,6 +16,7 @@ The best card for every purchase. A UK website that shows which of your cards is
 
 - **GitHub:** repo `AkeemBK/cardmaxxer`, owned by Akeem. Cofounder is a collaborator (can make changes).
 - **Vercel:** Akeem's personal account, project connected to this repo. Free plan. Settings: Root Directory = `apps/web`, Framework = Next.js.
+- **Supabase:** London project for accounts. The website address and public key live in Vercel as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Never put the secret key in GitHub. The tables are created by running `scripts/supabase-setup.sql` once in the Supabase SQL editor.
 
 ## Updating the card data
 

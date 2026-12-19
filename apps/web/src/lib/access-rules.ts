@@ -5,9 +5,8 @@
  * shop promo is allowed to contain. The device store calls these functions.
  * A later cloud store must call them too, before it reads or writes.
  *
- * Supabase is the planned host. It is not connected. The founders will
- * sign up later. Until they say the account exists, keep platformStore.mode
- * as "device" and remind them when work touches accounts, the wallet, or promos.
+ * Supabase is the host. The website still decides who may read or write.
+ * Remind the founders when work touches accounts, the wallet, or promos.
  *
  * When Supabase is connected, use it only as ordinary Postgres plus sign-in.
  * That is what makes a later move small:
@@ -26,7 +25,7 @@
  */
 
 export const platformStore = {
-  mode: "device",
+  mode: "cloud",
   plannedHost: "Supabase",
   /** Ordinary database plus sign-in. Not a place that owns the access rules. */
   cloudRole: "postgres_and_sign_in",
@@ -127,7 +126,7 @@ export const MAX_PROMOS_PER_CARD = 40;
 export function promoIssueMessage(issue: PromoIssue) {
   switch (issue) {
     case "sign_in":
-      return "Sign in to save a promo on this device.";
+      return "Sign in to save a promo.";
     case "forbidden":
       return "You can only change your own promos.";
     case "shop_required":

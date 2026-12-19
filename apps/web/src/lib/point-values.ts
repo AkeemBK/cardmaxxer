@@ -1,23 +1,14 @@
 "use client";
 
-// What one point is worth, for the signed-in person only. Saved on this device. Guests keep the default.
+// What one point is worth, for the signed-in person only. Saved in Supabase. Guests keep the default.
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { canAccess } from "@/lib/access-rules";
+import { ensurePersonal, readPersonalCache, savePointValue, subscribePersonal } from "@/lib/personal-store";
 
 const KEY = "cardmaxxer.point-values.v1";
-const EVENT = "cardmaxxer-point-values-change";
 
 type Store = Record<string, Record<string, number>>;
-
-function subscribe(onChange: () => void) {
-  window.addEventListener("storage", onChange);
-  window.addEventListener(EVENT, onChange);
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(EVENT, onChange);
-  };
-}
 
 function read(): string {
   try {
@@ -25,6 +16,10 @@ function read(): string {
   } catch {
     return "";
   }
+}
+
+export function readAllPointValues(): Store {
+  return parse(read());
 }
 
 function parse(raw: string | null): Store {
@@ -52,30 +47,37 @@ function parse(raw: string | null): Store {
 
 /** Pence per point the signed-in person chose. Empty when nobody is signed in. */
 export function usePointValues(email: string | null) {
-  const raw = useSyncExternalStore(subscribe, read, () => null);
-  const ready = raw !== null;
-  const values = email ? (parse(raw)[email] ?? {}) : {};
+  const cache = useSyncExternalStore(subscribePersonal, readPersonalCache, () => null);
+  const [ready, setReady] = useState(!email);
+
+  useEffect(() => {
+    if (!email) {
+      setReady(true);
+      return;
+    }
+    let active = true;
+    setReady(false);
+    ensurePersonal(email).finally(() => {
+      if (active) setReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [email]);
+
+  const values = email && cache?.email === email ? cache.pointValues : {};
 
   const setValue = useCallback(
     (programId: string, pence: number | null) => {
       if (!email || !canAccess({ email }, email, "write", "pointValue")) return;
-      const all = parse(read());
-      const mine = { ...(all[email] ?? {}) };
-      if (pence === null) {
-        delete mine[programId];
-      } else {
+      if (pence !== null) {
         if (!Number.isFinite(pence)) return;
         const rounded = Math.round(pence * 100) / 100;
         if (rounded < 0.01 || rounded > 10) return;
-        mine[programId] = rounded;
+        void savePointValue(email, programId, rounded);
+        return;
       }
-      all[email] = mine;
-      try {
-        window.localStorage.setItem(KEY, JSON.stringify(all));
-      } catch {
-        // Can't save: the number stays on screen until the page is refreshed.
-      }
-      window.dispatchEvent(new Event(EVENT));
+      void savePointValue(email, programId, null);
     },
     [email],
   );
