@@ -1,6 +1,6 @@
 # STATUS.md: Cardmaxxer
 
-Last updated: 2026-12-16
+Last updated: 2026-12-20
 
 **Standing reminder:** The Supabase account exists (founders, 2026-12-16). It is not connected. Wallets, points, and personalised offers stay on each device until a walk-through puts the keys in Vercel only (never in GitHub) and a preview works. Mention this reminder when the work touches accounts, the wallet, or offers.
 
@@ -16,13 +16,15 @@ Last updated: 2026-12-16
 
 - Rebuilding from scratch. The old prototype (cardmaxxer.vercel.app) belongs to the former tech partner; we don't control its code, hosting or domain.
 - **Live site:** https://cardmaxxer.com (domain added in Vercel, Dec 2026; the old https://cardmaxxer-chi.vercel.app still works). Shop search with three tiles, on-device sign-up and log-in, a wallet page, points balances, a signed-in point value, and an admin page. Site analytics are built and waiting for a PostHog account. Until that account is connected, the figures stay unknown. No other admin tools will be added. Hosted on Akeem's personal Vercel account, free Hobby plan. The Contact page is not live.
-- **This computer:** branch `cursor/wallet-first-and-consent`, pushed. Search leads with the card you own. The answer is short. Cards with less to show are shorter. Lounge and travel cover are labels only. 442 shops have an icon. Supabase exists and is not connected. Not on the live site. Handoff for the next chat is `HANDOFF.md`.
+- **This computer:** branch `cursor/admin-web-and-product-analytics`, started from the latest `main`. The admin page splits live-site numbers into Web analytics and Product analytics, with line charts, a visit-to-wallet funnel, new vs returning visitors, phone vs computer, and signed-in people counted once across devices. The figures can cover 30 days, 90 days, 6 months, or 1 year. Click recordings are ready, and still start only after Accept. Saved on this computer. Not pushed, and not on the live site. Handoff for the next chat is `HANDOFF.md`.
 - **Repo:** github.com/AkeemBK/cardmaxxer, public. Cofounder invited as a collaborator.
 - Website code is in `apps/web` (Next.js). Vercel Root Directory is set to `apps/web`.
 - Card data: converted from the private Google Sheet into `data/cards.json` (71 cards), `data/merchants.json` (462 shops), `data/programs.json` (17 programmes). Blocking problems in the Sheet are down to 18. Six foreign fees still need a founder to look them up.
 
 ## Shipped
 
+- 2026-12-20: Admin charts added. Web analytics shows visitors over time, new and returning visitors, and phone or computer. Product analytics shows searches over time, a visit-to-wallet funnel, UK pounds or foreign currency, signed-in people counted once, and whether those people used a phone, a computer, or both. A signed-in person on two devices counts as one person and two devices. Guest visits stay counted as browsers. On this branch. Not on the live site.
+- 2026-12-19: Admin page splits live-site numbers into Web analytics and Product analytics. The figures can cover 30 days, 90 days, 6 months, or 1 year. Weekly active users stays a 7-day figure. The site now sends page-leave events so PostHog can measure bounce rate and time on site. Click recordings start only after Accept, stay off on sign-in and admin, hide typed text, and hide points balances on the page. Recordings are kept for 30 days. On this branch. Not on the live site.
 - 2026-12-16: More shop logos. 442 of 462 shops now have a small icon from their own website. 20 still show a letter: the site was blocked, the picture was not clearly that brand, or the shop has closed or folded into a different brand (Wiggle, BritBox UK, Shell Energy household, Pep&Co, Empire Cinemas, and Motor Fuel Group). Which card wins is unchanged. Pushed on this branch. Not on the live site.
 - 2026-12-16: The answer line names the card and the percent, then "Best you own" and "Best overall". The note under it says "One source is still unchecked" and no longer repeats the yearly fee. A tied return says "Already the best return." Card pictures have a shadow and no grey panel. Pushed on this branch. Not on the live site.
 - 2026-12-16: The shop form sits beside the headline. Under the title, one sentence says we will never ask for a card number, a PIN, or a bank login. The old "saved on this phone or computer" line is gone from the search. A card with less to show is shorter, so the three tiles no longer keep a blank gap. Pushed on this branch. Not on the live site.
@@ -62,7 +64,7 @@ Last updated: 2026-12-16
 ## Next 3 tasks
 
 1. Founders: work through the problems report (start with "Blocks correct recommendations"), especially the category_ids column on Merchants, then ask Claude to re-import.
-2. Founders: create the PostHog account in the EU and add the Vercel settings in README "Site analytics". Then redeploy. The analytics code is on pull request #13, not on the live site. Until PostHog is connected, the figures stay unknown.
+2. Founders: create the PostHog account in the EU and add the Vercel settings in README "Site analytics". Turn on IP data capture and session replay. Then redeploy. Until PostHog is connected, the figures stay unknown.
 3. Show the site to 5 people and note what confuses them (Learnings section).
 
 ## Founder data to-do (from the problems report)
@@ -87,7 +89,10 @@ Last updated: 2026-12-16
 ## Decision log
 
 - 2026-12-16: Personal data rule changed (both founders): basic account details (email, first name, last name) may be collected and linked to analytics, GDPR-compliant (consent/privacy notice, minimal data, UK/EU storage, access and deletion on request). Never card numbers, CVV or expiry, so no PCI DSS. Supabase (EU region) is the likely account store, later. Replaces "No personal data in events".
-- 2026-12-16: Cookie banner: Accept may count visits, record clicks, and link the signed-in email. Typed text, including passwords, stays hidden. Reject still leaves the site working. Click recordings stay off on the sign-in and admin pages. Do not turn session replay on by hand in PostHog. Forgot password only works on the device where the account was created, until email and Supabase exist.
+- 2026-12-16: Cookie banner: Accept may count visits, record clicks, and link the signed-in email. Typed text, including passwords, stays hidden. Reject still leaves the site working. Click recordings stay off on the sign-in and admin pages. Forgot password only works on the device where the account was created, until email and Supabase exist.
+- 2026-12-19: Founders asked to split admin analytics into Web analytics and Product analytics, and to turn click recordings on. Session replay must be switched on in PostHog, or recordings stay empty. The website still waits for Accept. Free plan: 5,000 recordings a month, kept 30 days. Do not add a payment card. Points balances on the page are hidden in a recording.
+- 2026-12-19: Admin visit and product counts can look back 30 days, 90 days, 6 months, or 1 year. PostHog keeps those counts for 1 year on the free plan. Click recordings stay at 30 days. Weekly active users stays 7 days.
+- 2026-12-20: Founders asked for admin charts, not only totals. Count a signed-in person once across devices, and still show that they used two devices. New vs returning visitors counts browsers. Shared login stays a separate job.
 - 2026-12-16: Domain cardmaxxer.com added in Vercel. Analytics now count visits on cardmaxxer.com and www.cardmaxxer.com (Vercel setting NEXT_PUBLIC_SITE_HOST).
 
 - 2026-11-28: Rebuild from scratch; old code is not ours.

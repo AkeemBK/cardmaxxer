@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { analyticsStatus, loadSiteStats, passwordMatches } from "@/lib/site-analytics";
+import { analyticsStatus, loadSiteStats, passwordMatches, readAnalyticsDays } from "@/lib/site-analytics";
 
 const fails = new Map<string, number[]>();
 
@@ -41,11 +41,13 @@ export async function POST(request: Request) {
   }
 
   let password = "";
+  let days = readAnalyticsDays(undefined);
   try {
     const text = await request.text();
     if (text.length > 2000) throw new Error("too long");
-    const body = JSON.parse(text) as { password?: unknown };
+    const body = JSON.parse(text) as { password?: unknown; days?: unknown };
     password = typeof body.password === "string" ? body.password : "";
+    days = readAnalyticsDays(body.days);
   } catch {
     return Response.json({ status, error: "Enter the private password." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
@@ -58,6 +60,6 @@ export async function POST(request: Request) {
     );
   }
 
-  const stats = await loadSiteStats();
+  const stats = await loadSiteStats(days);
   return Response.json({ status, stats }, { headers: { "Cache-Control": "no-store" } });
 }
