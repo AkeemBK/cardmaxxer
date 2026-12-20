@@ -156,7 +156,7 @@ export default function AdminEmails({ signedInEmail }: { signedInEmail: string }
 
       {status === "password_missing" && (
         <p className="mt-4 text-base font-medium text-stone-800">
-          The private password is missing, or it is shorter than 12 characters, so this list stays hidden. Use the same password as Site analytics.
+          The private password is missing, or it is shorter than 12 characters, so this list stays hidden. Use the same password as the live site numbers.
         </p>
       )}
 

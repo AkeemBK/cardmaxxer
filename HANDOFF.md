@@ -1,56 +1,32 @@
 # Handoff
 
-Last updated: 2026-12-16. Paste this into a new chat.
+Last updated: 2026-12-20. Paste this into a new chat.
 
-**Standing reminder:** The Supabase account exists (founders, 2026-12-16). It is not connected in the app. Wallets, points, and personalised offers stay on each device until a walk-through puts the keys in Vercel only (never in GitHub) and a preview works. Mention this when the work touches accounts, the wallet, or offers.
+**Standing reminder:** The Supabase account exists (founders, 2026-12-16). It is not connected on this branch. Wallets, points, and personalised offers stay on each device. Mention this when the work touches accounts, the wallet, or offers. Supabase sign-up is a separate branch, `cursor/supabase-accounts`, pull request 19. Do not mix that work into this branch.
 
 ## Where things stand
 
-- Branch `cursor/wallet-first-and-consent`. The shop icons, the search layout, the wallet, the cookie banner, the privacy page, and the card results are committed and pushed. Live site https://cardmaxxer.com does not have this work.
-- Local site: http://localhost:3000. If the connection is refused, start it from `apps/web` with `npm run dev` and wait until it says Ready. Do not start a second one.
-- The browser on this computer is signed in, with 7 cards in the wallet. Do not log out. Do not untick cards. Do not change saved points balances or saved shop offers.
-- `npm test` from the repo root passed on 16 Dec 2026 (engine 58, web 18).
+- Branch `cursor/admin-web-and-product-analytics`, started from the latest `main`. The analytics changes are committed on this computer. They are not pushed, and not on https://cardmaxxer.com.
+- The founder is already signed in on this computer. Do not ask them to log in again. Do not log out. Do not untick cards, and do not change saved points or shop offers.
+- Local site: http://localhost:3000. Admin page: http://localhost:3000/admin. If the connection is refused, start it from `apps/web` with `npm run dev` and wait until it says Ready. Do not start a second one.
+- PostHog is not connected on this computer, so the admin figures stay as dashes. The date buttons are visible and greyed out until PostHog is connected and the private password is entered. The chart layout is still visible.
 
-## What is on this branch, and not on the live site
+## What this branch adds
 
-- Search order is the best card you own, then best overall, then best with no fee. The wallet card has the blue outline. The pound figures line up. A card with less to show is shorter, so it does not keep a blank gap.
-- The yearly fee and the points you hold are two short facts (for example £290, "a year, not taken off", and 5,975, "You hold these points").
-- The green box is titled Other benefits and sits under the point-value box. Lounge access and travel cover are separate lines. They are not part of the £. Cards with an empty benefits list in the Sheet still show none. HSBC Premier World Elite and Amazon Barclaycard have empty lists. Barclaycard Avios Plus has Airport lounge passes.
-- Card pictures sit on the white tile with a shadow under them. The grey panel was the old shadow trapped in a box.
-- The shop form sits beside the headline. Under the title: "We'll never ask for your card number, your PIN, or a bank login." The phrase "saved on this phone or computer" is gone from the search, the wallet, and sign-up. The privacy page still says the account stays in this browser, because that is still true.
-- The answer on Amazon UK at £100 reads: the card name, the percent, "Best you own", then the other card, "Best overall." Under it: "One source is still unchecked." The yearly fee is not repeated in that line. When there is nothing to gain, the card says "Already the best return."
-- Also on this branch, from earlier in the session: a points-multiplier offer (not turned into pounds), a cookie banner, on-device password reset, a privacy page, and the Cardmaxxer tab icon. Password reset cannot email a link until Supabase mail is connected.
+- Admin live-site numbers are split into **Web analytics** and **Product analytics**.
+- Date buttons: 30 days, 90 days, 6 months, and 1 year. Weekly active users always means the last 7 days.
+- Web analytics charts: visitors over time, new and returning visitors, phone or computer, plus the existing source, page, and place bars.
+- Product analytics charts: searches over time, a visit-to-wallet funnel, UK pounds or foreign currency, signed-in people counted once, devices used by those people, searches by device, plus popular shops and the card that came out top.
+- A signed-in person who clicks Accept and uses the same email on two devices counts as one person, and as two devices. Guest visits stay counted as browsers.
+- The site sends a page view and a page leave, so PostHog Web analytics can measure bounce rate and time on site.
+- Click recordings start only after Accept. They stay off on sign-in and admin. Typed text stays hidden. Points balances on the page are hidden in a recording. On the free plan, recordings last 30 days, up to 5,000 a month. Do not add a payment card.
+- In PostHog, session replay must be switched on, or recordings stay empty. IP data capture must be on, or every country stays unknown. The Vercel settings are listed in README "Site analytics".
 
-## Copy the founders have not approved
+## Next, when a founder asks
 
-Do not shorten anything else unless they ask. Still long, on purpose, until they pick more:
-
-- "1.5% of this purchase" under the big £.
-- "This changes the ranking for you only."
-- The long Section 75 line under Purchase protection.
-- "You'd gain £X on this purchase with the best overall card."
-- "Nothing to pay each year."
-- The paragraph under the three cards about what the pounds include.
-- The footer legal line.
-
-## Supabase, when they say go
-
-They said the project is in the EU and is already linked to GitHub and Vercel. The website code does not use it yet. Next, one screen at a time, and wait for "done":
-
-1. In Vercel, Settings, Environment Variables: confirm the Supabase address and the public key are there, including Preview. Do not paste keys into the chat or the repo.
-2. In Supabase, Authentication, Email: the built-in mail is only for testing. Set the sender to the address they already have before real password-reset emails.
-3. Only then switch sign-up, log-in, and forgot-password to Supabase, on a preview, before the live site. The on-device wallet cannot be copied to another phone by us.
-
-PostHog is separate. Leave session replay off in the PostHog screens. Counting stays off until the EU project and the Vercel settings in the README are in place.
-
-## How to check
-
-1. http://localhost:3000/?shop=M0063&amount=100 (Amazon UK, £100). Headline on the left, shop form on the right. Answer names HSBC and Avios, with the percent in bold. Note says one source is still unchecked. Three cards. HSBC picture has a shadow and no grey box. Avios shows Lounge access. Amazon Barclaycard is the short card.
-2. http://localhost:3000/?shop=M0112&amount=200 (British Airways, £200). Credit cards over £100 show Purchase protection in Other benefits.
-
-## Shop logos, checked in the browser on 16 Dec
-
-442 of 462 shops now have an icon. 20 still show a letter, on purpose: the picture was not clearly that brand, or the shop has closed or folded into a different brand (Wiggle, BritBox UK, Shell Energy household, Pep&Co, Empire Cinemas, Motor Fuel Group, plus Gulf, Wasabi, Johnsons Cleaners, The Range, Liberty, COS, Dyson, Topps Tiles, Northern, Virgin Holidays, iD Mobile, Curzon, Third Space, and Timpson). Do not put the Virgin Atlantic mark on Virgin Holidays. Which card wins is unchanged. Logo tests passed. The search page was checked: Virgin Holidays shows a V, and Virgin Atlantic keeps its own mark. Committed and pushed.
+1. Open a pull request only if a founder asks. Do not merge until they have checked the preview.
+2. Walk through the PostHog EU account one screen at a time, then the Vercel settings, then turn on IP data capture and session replay. Wait for "done" between screens.
+3. After that, the four date buttons should load real figures. Click recordings are watched in PostHog, not on the admin page.
 
 ## Do not
 
@@ -58,4 +34,5 @@ PostHog is separate. Leave session replay off in the PostHog screens. Counting s
 - Do not turn lounge, insurance, or a points multiplier into pounds, and do not let them change which card wins.
 - Do not put keys or personal data in the public repo.
 - Do not commit or open a pull request unless a founder asks.
+- Do not ask the founder to log in. They are already signed in.
 - Do not log out the signed-in browser or edit the saved wallet.
