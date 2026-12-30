@@ -5,7 +5,7 @@ import { loadData } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Admin · Cardmaxxer",
-  description: "Site analytics and the card list, for an admin account.",
+  description: "Web analytics, product analytics, and the card list, for an admin account.",
 };
 
 export default function Page() {

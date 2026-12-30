@@ -37,7 +37,7 @@ For this to work, the person running the session needs Google Sheets connected t
 
 ## Admin
 
-The admin page is at `/admin`. Site analytics cover the live site. Separate bar charts show how many accounts on this computer have 0 to 5 cards or 6 or more, and which points balances those accounts have saved (Avios, Marriott Bonvoy, Membership Rewards, and the other points types in the card data). An admin can also disable or archive a card, edit its name, picture, and earning rules, or add a card. A picture can be uploaded or pasted as a link. A rate is shown only when it has a source link and a checked date. All of this stays on this computer. It does not change the Google Sheet, and it does not see other people's visits.
+The admin page is at `/admin`. **Web analytics** covers visits to the live site. **Product analytics** covers searches, recommendations, wallets, and points. Separate bar charts show how many accounts on this computer have 0 to 5 cards or 6 or more, and which points balances those accounts have saved (Avios, Marriott Bonvoy, Membership Rewards, and the other points types in the card data). An admin can also disable or archive a card, edit its name, picture, and earning rules, or add a card. A picture can be uploaded or pasted as a link. A rate is shown only when it has a source link and a checked date. All of this stays on this computer. It does not change the Google Sheet, and it does not see other people's visits.
 
 On the admin page, the **Admins** section adds or removes an email. It asks for the private password `ADMIN_ANALYTICS_PASSWORD` (at least 12 characters). Keep that password in Vercel, or in `apps/web/.env.local` on a computer. Never put it in GitHub. Changes on a computer save in the private file `apps/web/data/admin-emails.json`, which Git ignores. `ADMIN_EMAILS` is the starting list, comma-separated. Its name must not start with `NEXT_PUBLIC_`.
 
@@ -45,9 +45,9 @@ An account is an admin only when its email is on that private list. There is no 
 
 ## Site analytics
 
-The admin page has a **Site analytics** section for the live site: visitors, searches, recommendations, cards added to a wallet, points balances saved, where visits came from, popular shops, the card that came out top, parts of the UK, cities, and countries. People are counted only after they click **Accept** on the cookie banner. Visits from before that stay unknown. A country comes from the internet connection and can be wrong. If they accept, the live site can also record clicks and link the email they used to sign in. Typed passwords and other text in a box stay hidden. Card numbers are never collected.
+The admin page has two live-site sections. **Web analytics** shows visitors, page views, sessions, bounce rate, time on site, new and returning visitors, a visitors line chart, phone or computer, pages opened, where visits came from, parts of the UK, cities, and countries. **Product analytics** shows searches, recommendations, weekly active users, cards added to a wallet, points balances saved, signed-in people, guest browsers, a searches line chart, a visit-to-wallet funnel, UK pounds or foreign currency, devices used by signed-in people, searches by device, popular shops, and the card that came out top. A signed-in person who accepted cookies and used the same email on two devices counts as one person, and as two devices. Guest visits stay counted as browsers. The figures can cover the last 30 days, 90 days, 6 months, or 1 year. Weekly active users always uses the last 7 days. Click recordings stay available for 30 days. People are counted only after they click **Accept** on the cookie banner. Visits from before that stay unknown. A country comes from the internet connection and can be wrong. If they accept, the live site can also record clicks and link the email they used to sign in. Typed passwords and other text in a box stay hidden. Points balances on the page are hidden in a recording. Card numbers are never collected. Click recordings are watched in PostHog, not on the admin page.
 
-Until the settings below are saved in Vercel, that section says the figures are unknown. The counting tool is PostHog on the free EU plan. Do not add a payment card. The free plan includes 1 million events a month. If the site goes over that, extra events are dropped, so it does not start charging.
+Until the settings below are saved in Vercel, those sections say the figures are unknown. The counting tool is PostHog on the free EU plan. Do not add a payment card. The free plan includes 1 million events a month, and 5,000 click recordings a month. If the site goes over either amount, the extra events or recordings are dropped, so it does not start charging.
 
 In the Vercel project settings, add these for Production, then redeploy:
 
@@ -60,7 +60,7 @@ In the Vercel project settings, add these for Production, then redeploy:
 | `ADMIN_ANALYTICS_PASSWORD` | A private password of at least 12 characters. The admin page asks for it. |
 | `NEXT_PUBLIC_SITE_HOST` | `cardmaxxer.com` (www. is included automatically; several addresses can be listed, comma-separated) |
 
-In PostHog, turn on IP data capture for the project, or the country stays unknown. Leave session replay off in the PostHog settings. The site turns click recordings on only after Accept, and only with typed text hidden. The walk-through for creating the account is done one screen at a time in chat.
+In PostHog, turn on IP data capture for the project, or the country stays unknown. Turn session replay on in the PostHog settings, or recordings stay empty. The site still starts a recording only after Accept, keeps typed text hidden, and leaves recordings off on sign-in and admin. The same visit figures also appear in PostHog under Web analytics. The walk-through for creating the account is done one screen at a time in chat.
 
 ## Running it on a computer (optional, for developers)
 

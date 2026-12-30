@@ -25,7 +25,7 @@ export function PointsHeld({
   const held = heldPoints(card, programs, balances);
   if (!held) return null;
   return (
-    <div className="min-w-0 rounded-xl bg-clay/10 px-3 py-2.5">
+    <div className="ph-mask min-w-0 rounded-xl bg-clay/10 px-3 py-2.5">
       <p className="font-serif text-xl leading-none tabular-nums text-stone-950">{held.amount.toLocaleString("en-GB")}</p>
       <p className="mt-1.5 text-xs leading-snug text-stone-700">You hold these points</p>
     </div>
