@@ -1,4 +1,5 @@
 import { loadData } from "@/lib/data";
+import Link from "next/link";
 import { Suspense } from "react";
 import { ChangeCounting } from "@/components/ConsentBanner";
 import HomeIntro from "@/components/HomeIntro";
@@ -8,7 +9,7 @@ import SiteHeader from "@/components/SiteHeader";
 const steps = [
   {
     title: "Add your cards once",
-    body: "Sign up or log in, then tick the cards you own. They stay on this device.",
+    body: "Sign up or log in, then tick the cards you own. We only keep the name of the card.",
   },
   {
     title: "Enter the shop",
@@ -16,7 +17,7 @@ const steps = [
   },
   {
     title: "See your best card",
-    body: "We show the best overall card, the best card with no fee, and the best one you already saved.",
+    body: "We show the best card you already own, then the best card overall, and the best card with no fee.",
   },
 ];
 
@@ -31,7 +32,7 @@ const promises = [
   },
   {
     title: "No card numbers",
-    body: "Your sign-up and your cards stay on this device. We never ask for a card number or a bank login.",
+    body: "We'll never ask for your card number, your PIN, or a bank login.",
   },
 ];
 
@@ -39,9 +40,8 @@ function SearchFallback() {
   return (
     <>
       <p className="sr-only">Loading the shop search</p>
-      <div className="grid w-full items-start gap-8 px-5 pt-8 pb-8 sm:px-8 sm:pt-10 lg:grid-cols-2 lg:gap-14 lg:pt-12 lg:pb-10">
+      <div className="grid w-full items-start gap-8 px-5 pt-8 pb-2 sm:px-8 sm:pt-10 md:grid-cols-2 md:gap-x-14 lg:pt-12">
         <HomeIntro />
-        <div className="min-h-64 rounded-2xl bg-paper" aria-hidden />
       </div>
     </>
   );
@@ -113,6 +113,11 @@ export default function Home() {
             Where something depends on you (like yearly spend or intro offers), we use the standard, lower figure.
           </p>
           <p className="mt-1">Data updated {data.generatedOn}.</p>
+          <p className="mt-4">
+            <Link href="/privacy" className="font-medium underline decoration-white/50 underline-offset-4">
+              Privacy and cookies
+            </Link>
+          </p>
           <div className="[&_button]:text-white [&_button]:decoration-white/50">
             <ChangeCounting />
           </div>

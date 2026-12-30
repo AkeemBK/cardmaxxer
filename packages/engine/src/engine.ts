@@ -14,7 +14,6 @@ type Verdict = "yes" | "no" | "unknown";
 
 const EVERYDAY_RULE_TYPES = new Set(["base", "tier", "category", "merchant"]);
 const OFFER_RULE_TYPES = new Set(["promotion", "event"]);
-const TRAVEL_GROUPS = new Set(["Airlines", "Travel and Accommodation", "Ferries and Cruises", "Car Rental"]);
 const SHAKY_SOURCE = new Set(["conflicting", "needs_review", "expired"]);
 
 // ---------- formatting ----------
@@ -464,12 +463,14 @@ export function evaluateCard(card: Card, p: Purchase, data: Data, overrides?: Re
   else if (maths.length === 0) maths.push("Earn: unknown");
 
   // 5. Benefits (labels only, never part of the score).
+  // Lounge access and travel cover are separate labels on every shop. We never turn them into pounds.
   for (const b of card.benefits) {
     const name = b.name ?? b.type ?? "Benefit";
-    if (b.type === "purchase_protection") labels.push({ kind: "benefit", text: name });
-    else if ((b.type === "insurance" || b.type === "travel" || b.type === "lounge") && TRAVEL_GROUPS.has(p.merchant.group ?? "")) {
-      labels.push({ kind: "benefit", text: name });
-    } else if (b.type === "fx" && p.foreignCurrency) labels.push({ kind: "benefit", text: name });
+    const travelCover = (b.type === "insurance" || b.type === "travel") && /insur|cover/i.test(name) && /travel|trip/i.test(name);
+    if (b.type === "lounge") labels.push({ kind: "benefit", text: name, perk: "lounge" });
+    else if (travelCover) labels.push({ kind: "benefit", text: name, perk: "cover" });
+    else if (b.type === "purchase_protection" || b.type === "insurance" || b.type === "travel") labels.push({ kind: "benefit", text: name });
+    else if (b.type === "fx" && p.foreignCurrency) labels.push({ kind: "benefit", text: name });
   }
   if (p.amount > 100 && p.amount <= 30000) {
     if (card.card_type === "credit") labels.push({ kind: "benefit", text: "Section 75 protection (credit card, £100 to £30,000)" });
@@ -592,7 +593,7 @@ function hasPoundReturn(r: CardResult): boolean {
 }
 
 /**
- * Three tiles: best overall, best free card, best card in the wallet.
+ * Three tiles: best card in the wallet, then best overall, then best free card.
  * The same card is shown again when it wins more than one tile.
  * gainVsOverall is how many pounds more the best overall card returns on this purchase.
  */
@@ -611,50 +612,43 @@ export function pickTiles(results: CardResult[], walletIds: readonly string[]): 
     return Math.round((overall.netAmount - wallet.netAmount) * 100) / 100;
   };
 
-  const tiles: ComparisonTile[] = [];
+  const overallTile: ComparisonTile = !overall
+    ? { kind: "empty", slot: "overall", reason: "none", cardId: null, gainVsOverall: null }
+    : {
+        kind: "card",
+        slot: "overall",
+        result: overall,
+        badges: ["overall"],
+        gainVsOverall: null,
+        inWallet: owned.has(overall.card.id),
+      };
 
-  if (!overall) {
-    tiles.push({ kind: "empty", slot: "overall", reason: "none", cardId: null, gainVsOverall: null });
-  } else {
-    tiles.push({
-      kind: "card",
-      slot: "overall",
-      result: overall,
-      badges: ["overall"],
-      gainVsOverall: null,
-      inWallet: owned.has(overall.card.id),
-    });
-  }
+  const freeTile: ComparisonTile = !bestFree
+    ? { kind: "empty", slot: "free", reason: "none", cardId: null, gainVsOverall: null }
+    : {
+        kind: "card",
+        slot: "free",
+        result: bestFree,
+        badges: ["free"],
+        gainVsOverall: null,
+        inWallet: owned.has(bestFree.card.id),
+      };
 
-  if (!bestFree) {
-    tiles.push({ kind: "empty", slot: "free", reason: "none", cardId: null, gainVsOverall: null });
-  } else {
-    tiles.push({
-      kind: "card",
-      slot: "free",
-      result: bestFree,
-      badges: ["free"],
-      gainVsOverall: null,
-      inWallet: owned.has(bestFree.card.id),
-    });
-  }
+  const walletTile: ComparisonTile =
+    walletIds.length === 0
+      ? { kind: "empty", slot: "wallet", reason: "no_wallet", cardId: null, gainVsOverall: null }
+      : !bestWallet
+        ? { kind: "empty", slot: "wallet", reason: "none", cardId: null, gainVsOverall: null }
+        : {
+            kind: "card",
+            slot: "wallet",
+            result: bestWallet,
+            badges: ["wallet"],
+            gainVsOverall: gain(bestWallet),
+            inWallet: true,
+          };
 
-  if (walletIds.length === 0) {
-    tiles.push({ kind: "empty", slot: "wallet", reason: "no_wallet", cardId: null, gainVsOverall: null });
-  } else if (!bestWallet) {
-    tiles.push({ kind: "empty", slot: "wallet", reason: "none", cardId: null, gainVsOverall: null });
-  } else {
-    tiles.push({
-      kind: "card",
-      slot: "wallet",
-      result: bestWallet,
-      badges: ["wallet"],
-      gainVsOverall: gain(bestWallet),
-      inWallet: true,
-    });
-  }
-
-  return tiles;
+  return [walletTile, overallTile, freeTile];
 }
 
 function explain(results: CardResult[]): string {

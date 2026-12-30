@@ -1,7 +1,7 @@
 "use client";
 
-// Visit counting for the live site only. The library is loaded after a visitor says yes.
-// Nothing here sends a name, an email address, or a card number. We never call identify.
+// Visit counting and click recordings for the live site only. The library is loaded after a visitor says yes.
+// A signed-in email can be linked after that yes. Passwords and typed text are hidden. Card numbers are never sent.
 
 import { readConsent } from "@/lib/consent";
 
@@ -17,8 +17,11 @@ const LIVE_HOSTS = (process.env.NEXT_PUBLIC_SITE_HOST || "cardmaxxer.com")
 type Counter = {
   init: (key: string, options: Record<string, unknown>) => unknown;
   capture: (event: string, properties?: Record<string, unknown>) => void;
+  identify: (id: string, properties?: Record<string, string>) => void;
   opt_out_capturing: () => void;
   reset: () => void;
+  startSessionRecording?: () => void;
+  stopSessionRecording?: () => void;
 };
 
 let client: Counter | null = null;
@@ -54,7 +57,11 @@ export function startAnalytics() {
           capture_pageview: false,
           capture_pageleave: false,
           autocapture: false,
-          disable_session_recording: true,
+          disable_session_recording: false,
+          session_recording: {
+            maskAllInputs: true,
+            maskInputOptions: { password: true, email: true },
+          },
           advanced_disable_feature_flags: true,
           persistence: "localStorage+cookie",
           respect_dnt: true,
@@ -66,6 +73,37 @@ export function startAnalytics() {
       });
   }
   return starting;
+}
+
+/** Click recordings stay off on the sign-in and admin pages, where a password can be on screen. */
+export function setClickRecording(on: boolean) {
+  if (!client) return;
+  try {
+    if (on) client.startSessionRecording?.();
+    else client.stopSessionRecording?.();
+  } catch {
+    // Recording was already in this state.
+  }
+}
+
+/** Links the signed-in email after the visitor has allowed cookies. Nothing else is attached. */
+export function linkAccountEmail(email: string) {
+  if (!analyticsReadyOnThisSite() || readConsent() !== "yes") return;
+  const clean = email.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) return;
+  void startAnalytics().then(() => {
+    client?.identify(clean, { email: clean });
+  });
+}
+
+/** Drops the linked email when the person logs out, without turning counting off. */
+export function unlinkAccount() {
+  if (!client || readConsent() !== "yes") return;
+  try {
+    client.reset();
+  } catch {
+    // The counter was already cleared.
+  }
 }
 
 export function stopAnalytics() {

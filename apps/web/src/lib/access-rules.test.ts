@@ -115,6 +115,25 @@ test("saving the same shop again replaces the percent, and a second shop is kept
   assert.equal(second.promos.length, 2);
 });
 
+test("a points multiplier sits beside cashback at the same shop and is not a percent", () => {
+  const cash = upsertPromo(owner, owner.email, [], { cardId: "card", merchantId: "M1", percent: 8, kind: "cashback", expiresOn: null }, ctx, today, { id: "cash", updatedAt: today });
+  assert.equal(cash.ok, true);
+  if (!cash.ok) return;
+  const points = upsertPromo(owner, owner.email, cash.promos, { cardId: "card", merchantId: "M1", percent: 5, kind: "points", expiresOn: null }, ctx, today, { id: "pts", updatedAt: today });
+  assert.equal(points.ok, true);
+  if (!points.ok) return;
+  assert.equal(points.promos.length, 2);
+  assert.equal(points.promos.find((item) => item.kind === "points")?.percent, 5);
+
+  const low = upsertPromo(owner, owner.email, points.promos, { cardId: "card", merchantId: "M1", percent: 0.05, kind: "points", expiresOn: null }, ctx, today, { id: "bad", updatedAt: today });
+  assert.equal(low.ok, false);
+  if (!low.ok) assert.equal(low.issue, "multiplier");
+
+  const sentence = promoReminderSentence({ kind: "points", percent: 5, expiresOn: null, today });
+  assert.match(sentence, /5x points at this shop/);
+  assert.doesNotMatch(sentence, /%|£/);
+});
+
 test("an expired promo disappears", () => {
   const list = [promo({ expiresOn: "2026-12-02" }), promo({ id: "p2", merchantId: "M2", expiresOn: null })];
   assert.equal(promoIsLive("2026-12-02", today), false);

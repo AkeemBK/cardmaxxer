@@ -138,6 +138,8 @@ export type Purchase = {
 export type Label = {
   kind: "benefit" | "info" | "warning";
   text: string;
+  /** Lounge access and travel cover stay separate. Absent for every other label. */
+  perk?: "lounge" | "cover";
 };
 
 export type ShownSource = {
@@ -217,7 +219,7 @@ export type PointValueUsed = {
 };
 
 /**
- * The three comparison tiles, in order: best overall, best free card, best card in the wallet.
+ * The three comparison tiles, in order: best card in the wallet, best overall, best free card.
  * The same card can appear in more than one tile.
  */
 export type ComparisonTile =

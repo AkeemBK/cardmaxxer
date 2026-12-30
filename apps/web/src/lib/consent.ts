@@ -4,7 +4,7 @@
 
 import { useSyncExternalStore } from "react";
 
-const KEY = "cardmaxxer.analytics-consent.v1";
+const KEY = "cardmaxxer.analytics-consent.v2";
 const EVENT = "cardmaxxer-consent-change";
 
 export type Consent = "yes" | "no" | "unknown";

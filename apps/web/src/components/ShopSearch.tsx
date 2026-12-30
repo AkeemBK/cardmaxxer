@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { fmtPounds, recommend, pickTiles } from "@engine";
+import { recommend, pickTiles } from "@engine";
 import type { ComparisonTile, Merchant } from "@engine";
 import type { SiteData } from "@/lib/data";
 import { useAccount } from "@/lib/account";
@@ -21,10 +21,10 @@ function SaveCards({ count, loggedIn, onOpen }: { count: number; loggedIn: boole
   const saved = loggedIn && count > 0;
   const title = saved ? "Your cards are saved" : "Add your cards once";
   const body = saved
-    ? `${count === 1 ? "1 card is" : `${count} cards are`} saved on this device. We use them to pick the best card you own.`
+    ? `We use ${count === 1 ? "that card" : "those cards"} to pick the best one you own. We never ask for the number on the card.`
     : loggedIn
-      ? "Tick the cards you own. They stay on this device, so the next search already knows which cards to compare."
-      : "Sign up or log in first. Then tick the cards you own. They stay on this device.";
+      ? "Tick the cards you own. We only keep the name, so the next search already knows which cards to compare."
+      : "Sign up or log in first. Then tick the cards you own. We'll never ask for the number on the card.";
 
   return (
     <section className="flex flex-col gap-4 border-t border-stone-200 pt-6 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="save-cards-title">
@@ -66,28 +66,38 @@ function parseAmount(text: string): { ok: true; amount: number; assumed: boolean
   return { ok: true, amount, assumed: false };
 }
 
-function money(amount: number) {
-  return Number.isInteger(amount) ? `£${amount.toLocaleString("en-GB")}` : fmtPounds(amount);
+function AnswerLine({ tiles, why }: { tiles: ComparisonTile[]; why: string }) {
+  const wallet = tiles.find((tile) => tile.slot === "wallet");
+  const overall = tiles.find((tile) => tile.slot === "overall" && tile.kind === "card");
+  if (!wallet || wallet.kind !== "card") return why;
+  const name = wallet.result.card.name ?? "Your card";
+  const back = wallet.result.headline;
+  const same = overall?.kind === "card" && overall.result.card.id === wallet.result.card.id;
+  const best = overall?.kind === "card" ? overall.result.card.name ?? "Another card" : null;
+  return (
+    <>
+      <strong className="font-semibold text-stone-950">{name}</strong>
+      {", "}
+      <strong className="font-semibold text-stone-950">{back}</strong>
+      {same ? ". Best you own, and best overall." : ". Best you own."}
+      {!same && best && (
+        <>
+          {" "}
+          <strong className="font-semibold text-stone-950">{best}</strong>
+          {". Best overall."}
+        </>
+      )}
+    </>
+  );
 }
 
 function resultNotes(tiles: ComparisonTile[]): string[] {
   const notes: string[] = [];
-  const overall = tiles.find((tile) => tile.kind === "card" && tile.slot === "overall");
-  if (overall && overall.kind === "card") {
-    const fee = overall.result.card.annual_fee;
-    const monthly = overall.result.card.monthly_fee;
-    if (typeof fee === "number" && fee > 0) {
-      notes.push(`Yearly fee ${money(fee)}. That is not taken off this purchase.`);
-    }
-    if (typeof monthly === "number" && monthly > 0) {
-      notes.push(`Monthly fee ${money(monthly)}. That is not taken off this purchase.`);
-    }
-  }
   for (const tile of tiles) {
     if (tile.kind !== "card") continue;
     for (const label of tile.result.labels) {
       if (/best guess/i.test(label.text)) notes.push("The shop category is our best guess, and has not been checked yet.");
-      if (/needs review|conflicting|expired/i.test(label.text)) notes.push("We have not finished checking one source for this card.");
+      if (/needs review|conflicting|expired/i.test(label.text)) notes.push("One source is still unchecked.");
     }
   }
   return [...new Set(notes)];
@@ -226,9 +236,9 @@ export default function ShopSearch({ data }: { data: SiteData }) {
 
   return (
     <>
-      <div className="grid w-full items-start gap-8 px-5 pt-8 pb-8 sm:px-8 sm:pt-10 lg:grid-cols-2 lg:gap-14 lg:pt-12 lg:pb-10">
+      <div className="grid w-full items-start gap-8 px-5 pt-8 pb-2 sm:px-8 sm:pt-10 md:grid-cols-2 md:gap-x-14 lg:pt-12">
         <HomeIntro />
-        <div id="shop-search" className="scroll-mt-24 lg:pt-1">
+        <div id="shop-search" className="scroll-mt-24">
         <label htmlFor="shop" className="block text-sm font-medium text-stone-700">
           Shop
         </label>
@@ -382,7 +392,7 @@ export default function ShopSearch({ data }: { data: SiteData }) {
               <div key={merchant.id}>
                 {amountAssumed && <p className="mb-3 text-base font-medium text-stone-800">No amount typed, so this uses £100.</p>}
                 <div className="mb-6">
-                  <p className="text-lg leading-snug text-stone-900">{rec.why}</p>
+                  <p className="text-lg leading-snug text-stone-900"><AnswerLine tiles={tiles} why={rec.why} /></p>
                   {resultNotes(tiles).length > 0 && (
                     <p className="mt-2 text-sm leading-snug text-stone-600">{resultNotes(tiles).join(" ")}</p>
                   )}

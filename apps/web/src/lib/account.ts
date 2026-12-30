@@ -125,6 +125,38 @@ export async function signUp(emailRaw: string, password: string, confirm: string
   }
 }
 
+/**
+ * Sets a new password for an account that already exists on this device.
+ * We cannot email a reset link: the account is not stored on a server.
+ * Signing in happens here, because the person is already on that device.
+ */
+export async function resetPassword(emailRaw: string, password: string, confirm: string): Promise<AuthResult> {
+  const email = normaliseEmail(emailRaw);
+  if (!validEmail(email)) return { ok: false, error: "Enter a valid email address." };
+  if (password.length < 8) return { ok: false, error: "Use a password of at least 8 characters." };
+  if (password !== confirm) return { ok: false, error: "Those passwords do not match." };
+  if (!globalThis.crypto?.subtle) return { ok: false, error: "This browser could not save a password. Try Chrome." };
+  try {
+    const accounts = readAccounts();
+    const index = accounts.findIndex((account) => account.email === email);
+    if (index < 0) {
+      return {
+        ok: false,
+        error: "That email is not signed up in this browser. A reset only works in the browser where you created the account.",
+      };
+    }
+    const salt = new Uint8Array(16);
+    crypto.getRandomValues(salt);
+    const hash = await hashPassword(password, salt);
+    accounts[index] = { email, salt: bytesToHex(salt), hash };
+    writeAccounts(accounts);
+    startSession(email);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "Could not save the new password on this device. Check that the browser allows saved site data." };
+  }
+}
+
 export async function logIn(emailRaw: string, password: string): Promise<AuthResult> {
   const email = normaliseEmail(emailRaw);
   if (!validEmail(email) || !password) return { ok: false, error: "Enter the email and password you used on this device." };
