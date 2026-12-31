@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-30
 
-**Standing reminder:** The founders now prefer Clerk over Supabase for accounts (Dec 2026); see Open questions. The Supabase account exists (2026-12-16) but is not connected. Wallets, points, and personalised offers stay on each device until a walk-through puts the keys in Vercel only (never in GitHub) and a preview works. Mention this reminder when the work touches accounts, the wallet, or offers.
+**Standing reminder:** Accounts will use Supabase for now (decision 2026-12-31, Clerk maybe later); see Open questions. The Supabase account exists (2026-12-16) but is not connected yet: pull request #19 does that. Wallets, points, and personalised offers stay on each device until a walk-through puts the keys in Vercel only (never in GitHub) and a preview works. Mention this reminder when the work touches accounts, the wallet, or offers.
 
 ## Snapshot
 
@@ -78,11 +78,11 @@ Last updated: 2026-12-30
 
 - **Review 2026-12-30 (Claude), pull requests waiting:**
   - #20 "Admin analytics charts" (cofounder): tests pass (80), builds, keeps the admin password, no Supabase. Safe to merge. Figures stay as dashes until PostHog is connected.
-  - #19 "Save accounts, wallets, and offers in Supabase" (cofounder): founders now prefer **Clerk** over Supabase. Do not merge; keep it open for reference or close it once the Clerk plan is agreed.
+  - #19 "Save accounts, wallets, and offers in Supabase" (cofounder): back in play (see the 2026-12-31 decision). Quick safety check passed: Row Level Security on all 5 tables with "own row only" rules, only the public (publishable) key in the code, no secrets committed. Needs a full review, the Supabase setup steps and a preview check before merging. Merge #20 first; #19 will then need a small fix in README/STATUS/privacy page.
   - #16 "Remove the admin password": still not safe (see below). Once Clerk sign-in checks emails on the server, it can be redone safely.
   - #15 "Instrument application with PostHog" (PostHog's own setup bot): superseded by the cofounder's analytics work. Close it, do not merge.
   - Repo size: 26 MB, nowhere near GitHub's limits (files must be under 100 MB each; a repo is best kept under about 1 GB).
-- **Accounts: Clerk instead of Supabase (founders, Dec 2026):** not decided in detail yet. Open points: where Clerk stores data (our rule says UK/EU), Clerk's free-plan limits, and where wallets/points/offers live (Clerk's per-user metadata, or a small database). Ask Claude for a plan before building.
+- **Accounts (decision 2026-12-31): use Supabase now, possibly switch to Clerk later.** Keep all Supabase code inside a few files (`apps/web/src/lib/supabase.ts`, `personal-store.ts`, `account.ts`) so a later switch only touches those. A later switch means moving people's accounts across (they may need to reset passwords), so decide early if it will happen. Before real users: London (EU) region, RLS on, own email sender (Supabase's free built-in email only sends a few emails an hour), site address set to https://cardmaxxer.com in Supabase's auth settings, privacy page updated, a way to delete an account.
 
 - PR #16 ("Remove the admin password so the email list is the only check", 16 Dec): reviewed by Claude, NOT safe to merge yet. Sign-in only exists on each device, so the server cannot check that someone really owns an email. Without the password, anyone who types an admin's email could see the admin list and site figures and add themselves as an admin. Keep the password until real sign-in (e.g. Supabase Auth) checks emails.
 
