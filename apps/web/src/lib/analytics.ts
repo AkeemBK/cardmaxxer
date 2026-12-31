@@ -2,7 +2,9 @@
 
 // Visit counting and click recordings for the live site only. The library is loaded after a visitor says yes.
 // A signed-in email can be linked after that yes. Passwords and typed text are hidden. Card numbers are never sent.
+// Page views and page leaves are both sent, so PostHog Web analytics can measure bounce rate and time on site.
 
+import type { CaptureResult } from "posthog-js";
 import { readConsent } from "@/lib/consent";
 
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY ?? "";
@@ -32,6 +34,10 @@ export function analyticsReadyOnThisSite() {
   return Boolean(KEY) && typeof window !== "undefined" && LIVE_HOSTS.includes(window.location.hostname.toLowerCase().replace(/^www\./, ""));
 }
 
+function onAdminPage() {
+  return typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
+}
+
 function cleanText(value: string) {
   const trimmed = value.replace(/\s+/g, " ").trim().slice(0, 80);
   if (!trimmed || trimmed.includes("@")) return "Unknown";
@@ -55,16 +61,22 @@ export function startAnalytics() {
           ui_host: "https://eu.posthog.com",
           person_profiles: "identified_only",
           capture_pageview: false,
-          capture_pageleave: false,
+          capture_pageleave: true,
           autocapture: false,
-          disable_session_recording: false,
+          disable_session_recording: true,
           session_recording: {
             maskAllInputs: true,
             maskInputOptions: { password: true, email: true },
+            maskTextSelector: ".ph-mask",
           },
           advanced_disable_feature_flags: true,
           persistence: "localStorage+cookie",
           respect_dnt: true,
+          before_send: (event: CaptureResult | null) => {
+            if (!event) return event;
+            if (onAdminPage() && (event.event === "$pageview" || event.event === "$pageleave")) return null;
+            return event;
+          },
         });
         client = posthog as Counter;
       })
@@ -109,6 +121,7 @@ export function unlinkAccount() {
 export function stopAnalytics() {
   if (!client) return;
   try {
+    client.stopSessionRecording?.();
     client.opt_out_capturing();
     client.reset();
   } catch {
@@ -128,7 +141,7 @@ function recentlySent(key: string) {
 
 export function capturePageview() {
   if (!analyticsReadyOnThisSite() || readConsent() !== "yes") return;
-  if (window.location.pathname.startsWith("/admin")) return;
+  if (onAdminPage()) return;
   if (recentlySent("$pageview")) return;
   void startAnalytics().then(() => {
     client?.capture("$pageview");

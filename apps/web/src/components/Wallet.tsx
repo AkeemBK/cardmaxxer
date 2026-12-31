@@ -167,7 +167,7 @@ function PointsFigure({
   const note = rateNote(worth.how);
   const link = "inline-flex min-h-11 items-center text-sm font-medium text-clay-ink underline decoration-clay/40 underline-offset-4";
   return (
-    <div className="mt-4">
+    <div className="ph-mask mt-4">
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-xl bg-stone-50 px-3 py-3 sm:px-4">
           <p className="font-serif text-3xl font-semibold tabular-nums leading-none tracking-tight text-stone-950 sm:text-4xl">
@@ -435,14 +435,14 @@ function WalletTotal({ total }: { total: WalletPointsTotal }) {
   const band = "-mx-5 -mt-8 mb-8 border-b border-stone-200 bg-stone-50 px-5 pt-8 pb-7 sm:-mx-8 sm:px-8";
   if (total.lines.length === 0) {
     return (
-      <div className={band}>
-        <p className="font-serif text-3xl font-semibold tracking-tight text-stone-950">What your points are worth</p>
+    <div className={`${band} ph-mask`}>
+      <p className="font-serif text-3xl font-semibold tracking-tight text-stone-950">What your points are worth</p>
         <p className="mt-3 max-w-xl text-base leading-relaxed text-stone-600">Enter a points balance to see the total.</p>
       </div>
     );
   }
   return (
-    <div className={band}>
+    <div className={`${band} ph-mask`}>
       <p className={`font-serif text-5xl font-semibold tabular-nums leading-none tracking-tight sm:text-6xl ${total.pounds === null ? "text-amber-800" : "text-stone-950"}`}>
         {total.pounds === null ? "Unknown" : fmtPounds(total.pounds)}
       </p>
