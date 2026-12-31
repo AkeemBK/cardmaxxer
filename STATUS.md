@@ -1,8 +1,8 @@
 # STATUS.md: Cardmaxxer
 
-Last updated: 2026-12-20
+Last updated: 2026-12-31
 
-**Standing reminder:** The Supabase account exists (founders, 2026-12-16). It is not connected. Wallets, points, and personalised offers stay on each device until a walk-through puts the keys in Vercel only (never in GitHub) and a preview works. Mention this reminder when the work touches accounts, the wallet, or offers.
+**Standing reminder:** Accounts will use Supabase for now (decision 2026-12-31, Clerk maybe later); see Open questions. The Supabase account exists (2026-12-16) but is not connected yet: pull request #19 does that. Wallets, points, and personalised offers stay on each device until a walk-through puts the keys in Vercel only (never in GitHub) and a preview works. Mention this reminder when the work touches accounts, the wallet, or offers.
 
 ## Snapshot
 
@@ -78,6 +78,16 @@ Last updated: 2026-12-20
 
 ## Open questions for the founders
 
+- **Review 2026-12-30 (Claude), pull requests waiting:**
+  - #20 "Admin analytics charts": merged 2026-12-30.
+  - #19 "Save accounts, wallets, and offers in Supabase" (cofounder): back in play (see the 2026-12-31 decision). Quick safety check passed: Row Level Security on all 5 tables with "own row only" rules, only the public (publishable) key in the code, no secrets committed. Full review 2026-12-31 (Claude): good overall. Two fixes before merging: (1) bring in the latest main (clashes in STATUS.md and the privacy page), (2) in scripts/supabase-setup.sql, let signed-in people only read their row in public.users, not edit it, so nobody can change their stored email to someone else's (that would block that person signing up, and would be unsafe once admin is decided by email). Then: run the SQL in Supabase, set Site URL and Redirect URLs in Supabase Authentication, test on the Vercel preview.
+  - #16 "Remove the admin password": still not safe (see below). Once Clerk sign-in checks emails on the server, it can be redone safely.
+  - #15 "Instrument application with PostHog" (PostHog's own setup bot): superseded by the cofounder's analytics work. Close it, do not merge.
+  - Repo size: 26 MB, nowhere near GitHub's limits (files must be under 100 MB each; a repo is best kept under about 1 GB).
+- **Accounts (decision 2026-12-31): use Supabase now, possibly switch to Clerk later.** Keep all Supabase code inside a few files (`apps/web/src/lib/supabase.ts`, `personal-store.ts`, `account.ts`) so a later switch only touches those. A later switch means moving people's accounts across (they may need to reset passwords), so decide early if it will happen. Before real users: London (EU) region, RLS on, own email sender (Supabase's free built-in email only sends a few emails an hour), site address set to https://cardmaxxer.com in Supabase's auth settings, privacy page updated, a way to delete an account.
+
+- PR #16 ("Remove the admin password so the email list is the only check", 16 Dec): reviewed by Claude, NOT safe to merge yet. Sign-in only exists on each device, so the server cannot check that someone really owns an email. Without the password, anyone who types an admin's email could see the admin list and site figures and add themselves as an admin. Keep the password until real sign-in (e.g. Supabase Auth) checks emails.
+
 - Founder to look up 6 foreign fees not available online to Claude (John Lewis Partnership, M&S Rewards, M&S Purchase Plus, Virgin Money All Round, Lloyds Everyday Spending, Lloyds Visa Debit): the only remaining "blocks" item.
 
 - Logins / accounts: wanted? They're outside the MVP (need a database, personal data, privacy policy). Decide on your call and log the decision.
@@ -93,7 +103,7 @@ Last updated: 2026-12-20
 - 2026-12-19: Founders asked to split admin analytics into Web analytics and Product analytics, and to turn click recordings on. Session replay must be switched on in PostHog, or recordings stay empty. The website still waits for Accept. Free plan: 5,000 recordings a month, kept 30 days. Do not add a payment card. Points balances on the page are hidden in a recording.
 - 2026-12-19: Admin visit and product counts can look back 30 days, 90 days, 6 months, or 1 year. PostHog keeps those counts for 1 year on the free plan. Click recordings stay at 30 days. Weekly active users stays 7 days.
 - 2026-12-20: Founders asked for admin charts, not only totals. Count a signed-in person once across devices, and still show that they used two devices. New vs returning visitors counts browsers. Shared login stays a separate job.
-- 2026-12-16: Domain cardmaxxer.com added in Vercel. Analytics now count visits on cardmaxxer.com and www.cardmaxxer.com (Vercel setting NEXT_PUBLIC_SITE_HOST).
+- 2026-12-16: Domain cardmaxxer.com added in Vercel. Analytics now count visits on cardmaxxer.com and www.cardmaxxer.com by default (live from PR #17). The Vercel setting NEXT_PUBLIC_SITE_HOST is optional and was never created.
 
 - 2026-11-28: Rebuild from scratch; old code is not ours.
 - 2026-11-28: Bootstrapped. YC methods, no fundraising planned.
